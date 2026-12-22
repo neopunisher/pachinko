@@ -95,6 +95,9 @@ Roles: `start` (pays, feeds the lottery), `denchu`, `tulip`, `side`, `prize`, `g
 `hex` (field, with `pattern`: `swirl`, `thin`, `rings`), `sweep` and `column` (rail guides), and the
 hand-placed runs `arc`, `line`, `pins`, `block` (`mirror` to place both sides, `fit` to skip nails that would
 land in a keep-out or beside a wall). Field nails keep a ball's width clear of hand-placed runs.
+When the board is built, any nail that would let a ball come to rest is removed, or the gap is closed with an
+extra nail in a hand-placed run. Rails are not changed for you: run `node tools/rest.mjs <id>` to list spots where
+two rails (or a level one) would hold a ball, and `node tools/nudges.mjs 10000 <id> --why` to confirm by simulation.
 
 ### Displays (`display.kind`)
 

@@ -69,7 +69,7 @@
       { "type": "lcd", "x": 0, "y": 8.6, "stage": { "delay": 0.7, "accept": 0.2 } },
       { "type": "warp", "x": -12.55, "y": 8.9, "tx": 0, "ty": 15.95 },
       { "type": "gate", "id": "gate", "x": 15, "y": 9.5, "opens": [ "denchu" ] },
-      { "type": "pocket", "id": "start", "role": "start", "pay": 3, "x": 0, "y": -7, "hw": 1, "funnel": 1.7, "guides": true },
+      { "type": "pocket", "id": "start", "role": "start", "pay": 3, "x": 0, "y": -7, "hw": 1, "funnel": 1.5, "guides": true },
       { "type": "tulip", "id": "denchu", "role": "denchu", "pay": 3, "x": -9.5, "y": -9.8, "hw": 1 },
       { "type": "attacker", "id": "attacker", "x": -9.5, "y": -16.9, "hw": 2.9 },
       { "type": "pocket", "id": "sideL", "role": "side", "pay": 3, "x": -15.2, "y": -12.5, "hw": 0.75, "funnel": 0.3 },

@@ -65,7 +65,7 @@
       { "type": "dome", "id": "north", "x": 0, "y": 12.3, "r": 1.25, "color": "#ffd24a" }
     ],
     "nails": [
-      { "type": "sweep", "cx": 0, "cy": 2.5, "r": 18.78, "a0": 86, "a1": -12, "step": 5.2 },
+      { "type": "sweep", "cx": 0, "cy": 2.5, "r": 18.1, "a0": 86, "a1": -12, "step": 5.2 },
       { "type": "pins", "at": [ [ 0, -1.5 ], [ 1.5, -2.9 ], [ -1.5, -2.9 ] ] },
       { "type": "arc", "cx": 0, "cy": 2.5, "r": 15, "a0": 124, "a1": 168, "gap": 0.82, "mirror": true, "fit": true },
       { "type": "arc", "cx": 0, "cy": 14, "r": 15.4, "a0": 232, "a1": 250, "gap": 0.6, "mirror": true, "fit": true },

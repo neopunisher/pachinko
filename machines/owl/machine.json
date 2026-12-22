@@ -70,7 +70,7 @@
       { "type": "spinner", "x": 10.4, "y": 4.6, "r": 1.2, "face": "art/chip.svg", "style": { "rim": "#101014" } }
     ],
     "nails": [
-      { "type": "sweep", "cx": 0, "cy": 2.5, "r": 18.78, "a0": 86, "a1": 40, "step": 5.2 },
+      { "type": "sweep", "cx": 0, "cy": 2.5, "r": 18.1, "a0": 86, "a1": 40, "step": 5.2 },
       { "type": "pins", "at": [ [ 0, 6.2 ], [ 1.7, 5.4 ], [ -1.7, 5.4 ] ] },
       { "type": "arc", "cx": 0, "cy": 2.5, "r": 15.2, "a0": 130, "a1": 172, "gap": 0.82, "fit": true },
       { "type": "line", "x0": 7, "y0": 0.2, "x1": 4.4, "y1": -2, "gap": 0.42, "mirror": true, "fit": true },
