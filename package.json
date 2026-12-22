@@ -1,0 +1,22 @@
+{
+  "name": "pachinko-parlor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 3D pachinko hall in the browser. Every machine is a zip.",
+  "author": "Carter Cole",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "scripts": {
+    "build": "npm run pack && npm run bundle",
+    "bundle": "esbuild src/main.js --bundle --format=esm --target=es2022 --outfile=dist/main.js --sourcemap --alias:postprocessing=./src/pp-stub.js",
+    "pack": "node tools/pack.mjs",
+    "art": "node tools/make-art.mjs",
+    "check": "node tools/check.mjs",
+    "start": "npm run build && python3 -m http.server 8765 --bind 127.0.0.1"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "n8ao": "^2.1.2",
+    "three": "^0.188.0"
+  }
+}

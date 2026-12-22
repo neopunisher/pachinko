@@ -1,0 +1,75 @@
+{
+  "format": "pachinko-pack/1",
+  "id": "starfall",
+  "name": "STARFALL 1976",
+  "maker": "HOSHIZORA",
+  "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+  "tagline": "星降りクルーン",
+  "era": "antique",
+  "palette": { "a": "#2f5fd0", "b": "#f0c24a", "c": "#e9eefc", "bg1": "#3a66c8", "bg2": "#213f96", "led": [ "#f0c24a", "#e9eefc", "#2f5fd0" ] },
+  "style": { "wood": "#3a2a1c", "accent": "#1d3a8c", "enamel": "#e8ecf4", "metal": "chrome", "rail": "chrome", "nail": "brass" },
+  "display": { "kind": "none" },
+  "story": {
+    "premise": "On the clearest night of the year the observatory leaves its great silver dish open to the sky. Most falling stars skid round the rim and are gone. One in a handful finds the golden well in the middle, and that one is a wish granted.",
+    "howto": "Drop a ball through the hood into the silver dish → it circles, then falls through a hole. The gold-ringed V hole is the jackpot. Any other hole opens the brass catchers.",
+    "cast": [
+      {
+        "name": "The Dish",
+        "role": "the chrome bowl in the centre"
+      },
+      {
+        "name": "The V hole",
+        "role": "gold ring; a wish granted"
+      }
+    ],
+    "lines": {
+      "bowl": [
+        "A star is falling…",
+        "Round and round…"
+      ],
+      "lose": [
+        "Gone. The catchers open",
+        "Missed the well"
+      ],
+      "win": [
+        "A WISH GRANTED  大当り"
+      ],
+      "round": [
+        "The sky opens"
+      ],
+      "end": [
+        "Clouds drift back in"
+      ]
+    }
+  },
+  "physics": { "gravity": 400 },
+  "rules": { "kind": "bowl", "missOpens": [ "catchL", "catchR" ], "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 10, "payRound": 15, "roundTime": 30, "wingOpen": 8 },
+  "board": {
+    "art": "art/board.svg",
+    "frame": { "type": "circle" },
+    "elements": [
+      { "type": "bowl", "id": "bowl", "x": 0, "y": 3.6, "r": 3.3, "holes": 6, "pV": 0.125, "payMiss": 2, "delay": 2.8, "mouth": 1 },
+      { "type": "wall", "arc": { "cx": 0, "cy": 3.6, "r": 5.9, "a0": 28, "a1": 80, "step": 6 }, "mirror": true, "e": 0.35, "keepOut": { "x": 0, "y": 3.6, "r": 7 } },
+      { "type": "pocket", "id": "well", "role": "start", "pay": 3, "x": 0, "y": -5.2, "hw": 0.9, "funnel": 0.5, "opens": [ "catchL", "catchR" ], "style": { "color": "#f0c24a" } },
+      { "type": "tulip", "id": "catchL", "role": "tulip", "pay": 8, "x": -6.8, "y": -5.4, "hw": 0.85, "style": { "petal": "#d9a441", "body": "#1a2a5c", "shield": "brass", "round": true } },
+      { "type": "tulip", "id": "catchR", "role": "tulip", "pay": 8, "x": 6.8, "y": -5.4, "hw": 0.85, "style": { "petal": "#d9a441", "body": "#1a2a5c", "shield": "brass", "round": true } },
+      { "type": "attacker", "id": "attacker", "x": 0, "y": -11.2, "hw": 2.4, "ramp": 1.6 },
+      { "type": "pocket", "id": "sideL", "role": "side", "pay": 5, "x": -12, "y": -6, "hw": 0.8, "funnel": 1, "style": { "color": "#e9eefc" } },
+      { "type": "pocket", "id": "sideR", "role": "side", "pay": 5, "x": 12, "y": -6, "hw": 0.8, "funnel": 1, "style": { "color": "#e9eefc" } },
+      { "type": "spinner", "x": -8.2, "y": 12.2, "r": 1.55, "face": "art/medallion.svg", "style": { "rim": "#101a3c" } },
+      { "type": "spinner", "x": 8.2, "y": 12.2, "r": 1.55, "face": "art/medallion.svg", "style": { "rim": "#101a3c" } },
+      { "type": "spinner", "x": -12.6, "y": 5.2, "r": 1.55, "face": "art/medallion.svg", "style": { "rim": "#101a3c" } },
+      { "type": "spinner", "x": 12.6, "y": 5.2, "r": 1.55, "face": "art/medallion.svg", "style": { "rim": "#101a3c" } },
+      { "type": "spinner", "x": -9.2, "y": -0.2, "r": 1.3, "face": "art/medallion.svg", "style": { "rim": "#101a3c" } },
+      { "type": "spinner", "x": 9.2, "y": -0.2, "r": 1.3, "face": "art/medallion.svg", "style": { "rim": "#101a3c" } },
+      { "type": "dome", "id": "north", "x": 0, "y": 12.3, "r": 1.25, "color": "#ffd24a" }
+    ],
+    "nails": [
+      { "type": "sweep", "cx": 0, "cy": 2.5, "r": 18.78, "a0": 86, "a1": -12, "step": 5.2 },
+      { "type": "pins", "at": [ [ 0, -1.5 ], [ 1.5, -2.9 ], [ -1.5, -2.9 ] ] },
+      { "type": "arc", "cx": 0, "cy": 2.5, "r": 15, "a0": 124, "a1": 168, "gap": 0.82, "mirror": true, "fit": true },
+      { "type": "arc", "cx": 0, "cy": 14, "r": 15.4, "a0": 232, "a1": 250, "gap": 0.6, "mirror": true, "fit": true },
+      { "type": "hex", "x0": -16, "x1": 16, "y0": 18.8, "y1": -15.5, "dx": 1.7, "dy": 1.5, "pattern": { "type": "thin", "thin": 0.22 } }
+    ]
+  }
+}

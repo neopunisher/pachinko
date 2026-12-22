@@ -1,0 +1,80 @@
+{
+  "format": "pachinko-pack/1",
+  "id": "honey",
+  "name": "HONEY CLOCK 1973",
+  "maker": "HINODE",
+  "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+  "tagline": "ミツバチ時計",
+  "era": "antique",
+  "palette": { "a": "#3f9a3a", "b": "#f2b21c", "c": "#fff4c8", "bg1": "#e9f0cf", "bg2": "#cfdcae", "led": [ "#f2b21c", "#3f9a3a", "#fff4c8" ] },
+  "style": { "wood": "#8a5a2a", "accent": "#2f7d2c", "enamel": "#f4efd8", "metal": "brass", "rail": "chrome", "nail": "brass" },
+  "display": { "kind": "clock" },
+  "story": {
+    "premise": "The hive keeps its own time. When a bee comes home through the front door the big hand runs round the dial. Three, six and nine are flower hours and the tulips open. Twelve is the Queen's hour, and at the Queen's hour the honey store is unlocked.",
+    "howto": "Ball in the hive door → the clock hand spins. Stops on 3, 6 or 9 → all tulips open. Stops on 12 → the honey store opens (jackpot).",
+    "cast": [
+      {
+        "name": "The Queen",
+        "role": "twelve o'clock"
+      },
+      {
+        "name": "The workers",
+        "role": "every ball you shoot"
+      }
+    ],
+    "lines": {
+      "mini": [
+        "Flower hour! Tulips open",
+        "The meadow is in bloom"
+      ],
+      "lose": [
+        "So close to the Queen's hour…"
+      ],
+      "win": [
+        "THE QUEEN'S HOUR!  大当り"
+      ],
+      "round": [
+        "The honey store is open"
+      ],
+      "end": [
+        "Back to work, bees"
+      ]
+    }
+  },
+  "physics": { "gravity": 400 },
+  "rules": { "kind": "clock", "odds": 30, "hours": 12, "miniHours": [ 3, 6, 9 ], "miniChance": 0.75, "miniOpens": [ "tulipL", "tulipC", "tulipR" ], "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 10, "payRound": 15, "roundTime": 30, "wingOpen": 7 },
+  "board": {
+    "art": "art/board.svg",
+    "frame": { "type": "circle" },
+    "elements": [
+      { "type": "clock", "x": 0, "y": 8.6, "r": 2.9, "art": "art/clock.svg", "rim": "#c8102e" },
+      { "type": "pocket", "id": "start", "role": "start", "pay": 3, "x": 0, "y": 2.2, "hw": 0.9, "funnel": 1, "style": { "color": "#f2b21c" } },
+      { "type": "pocket", "id": "budL", "role": "start", "pay": 3, "x": -6.6, "y": 13.2, "hw": 0.75, "funnel": 0.9, "style": { "color": "#e23a5a" } },
+      { "type": "pocket", "id": "budR", "role": "start", "pay": 3, "x": 6.6, "y": 13.2, "hw": 0.75, "funnel": 0.9, "style": { "color": "#e23a5a" } },
+      { "type": "tulip", "id": "tulipL", "role": "tulip", "pay": 8, "x": -8, "y": -3.6, "hw": 0.85, "style": { "petal": "#ffd23a", "body": "#7a4a12", "round": true } },
+      { "type": "tulip", "id": "tulipR", "role": "tulip", "pay": 8, "x": 8, "y": -3.6, "hw": 0.85, "style": { "petal": "#ffd23a", "body": "#7a4a12", "round": true } },
+      { "type": "tulip", "id": "tulipC", "role": "tulip", "pay": 10, "x": 0, "y": -4.6, "hw": 0.85, "style": { "petal": "#ffd23a", "body": "#7a4a12", "round": true } },
+      { "type": "attacker", "id": "attacker", "x": 0, "y": -11.2, "hw": 2.4, "ramp": 1.6 },
+      { "type": "pocket", "id": "sideL", "role": "side", "pay": 4, "x": -12, "y": -6, "hw": 0.8, "funnel": 0.8, "style": { "color": "#3f9a3a" } },
+      { "type": "pocket", "id": "sideR", "role": "side", "pay": 4, "x": 12, "y": -6, "hw": 0.8, "funnel": 0.8, "style": { "color": "#3f9a3a" } },
+      { "type": "spinner", "x": -7.6, "y": 4.6, "r": 1.45, "face": "art/daisy.svg", "style": { "rim": "#c8102e" } },
+      { "type": "spinner", "x": 7.6, "y": 4.6, "r": 1.45, "face": "art/daisy.svg", "style": { "rim": "#c8102e" } },
+      { "type": "spinner", "x": -12.2, "y": 7.2, "r": 1.25, "face": "art/daisy.svg", "style": { "rim": "#c8102e" } },
+      { "type": "spinner", "x": 12.2, "y": 7.2, "r": 1.25, "face": "art/daisy.svg", "style": { "rim": "#c8102e" } },
+      { "type": "spinner", "x": -4.4, "y": -8.2, "r": 1.2, "face": "art/daisy.svg", "style": { "rim": "#c8102e" } },
+      { "type": "spinner", "x": 4.4, "y": -8.2, "r": 1.2, "face": "art/daisy.svg", "style": { "rim": "#c8102e" } },
+      { "type": "plate", "art": "art/bee.svg", "x": -12.6, "y": 0.6, "w": 3, "h": 2.6, "solid": 1, "lamp": true },
+      { "type": "plate", "art": "art/bee.svg", "x": 12.6, "y": 0.6, "w": 3, "h": 2.6, "solid": 1, "lamp": true },
+      { "type": "zone", "x": -4.45, "y": -1.5, "r": 0.5 },
+      { "type": "zone", "x": 4.45, "y": -1.5, "r": 0.5 }
+    ],
+    "nails": [
+      { "type": "sweep", "cx": 0, "cy": 2.5, "r": 18.78, "a0": 86, "a1": -12, "step": 5.2 },
+      { "type": "pins", "at": [ [ 0, 5 ] ] },
+      { "type": "arc", "cx": 0, "cy": 2.5, "r": 15, "a0": 128, "a1": 160, "gap": 0.82, "mirror": true, "fit": true },
+      { "type": "arc", "cx": 0, "cy": -20, "r": 15.4, "a0": 108, "a1": 128, "gap": 0.6, "mirror": true, "fit": true },
+      { "type": "hex", "x0": -16, "x1": 16, "y0": 18.8, "y1": -15.5, "dx": 1.65, "dy": 1.45, "pattern": { "type": "rings", "k": 1.25, "cut": -0.35 } },
+      { "type": "pins", "at": [ [ 0, 11.66 ] ] }
+    ]
+  }
+}

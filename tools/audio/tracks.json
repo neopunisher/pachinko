@@ -1,0 +1,82 @@
+{
+  "parlor": {
+    "duration": 80,
+    "bpm": 112,
+    "keyscale": "G major",
+    "seed": 7101,
+    "tags": "instrumental Japanese city pop, bright 1990s arcade hall background music, slap bass, clean funk guitar, glossy electric piano, synth brass stabs, tight drums, cheerful and busy, catchy lead synth melody, polished mix, no vocals"
+  },
+  "neon": {
+    "duration": 80,
+    "bpm": 132,
+    "keyscale": "F# minor",
+    "seed": 7202,
+    "tags": "instrumental synthwave eurobeat, neon arcade energy, driving sidechained analog bass, bright supersaw lead melody, fast arpeggios, gated reverb snare, four on the floor kick, futuristic and exciting, retro game machine theme, polished mix, no vocals"
+  },
+  "ocean": {
+    "duration": 80,
+    "bpm": 116,
+    "keyscale": "D major",
+    "seed": 7303,
+    "tags": "instrumental tropical summer pop, steel drums and marimba melody, ukulele strums, warm fretless bass, light congas and shakers, shimmering bell synths, breezy seaside resort feeling, playful and sunny, catchy hook, polished mix, no vocals"
+  },
+  "sakura": {
+    "duration": 80,
+    "bpm": 150,
+    "keyscale": "E major",
+    "seed": 7404,
+    "tags": "instrumental kawaii idol J-pop, sparkling piano, bright synth brass, glockenspiel and chimes, fast bouncy bass, energetic drums with hand claps, cute cheerful anime opening feeling, catchy lead synth melody, polished mix, no vocals"
+  },
+  "classic": {
+    "duration": 80,
+    "bpm": 96,
+    "keyscale": "A minor",
+    "seed": 7505,
+    "tags": "instrumental 1960s Japanese Showa kayokyoku, nostalgic lounge band, muted trumpet melody, vibraphone, accordion, upright bass, brushed drums, twangy electric guitar, warm vintage tape and AM radio sound, wistful and easygoing, no vocals"
+  },
+  "bitquest": {
+    "duration": 80,
+    "bpm": 140,
+    "keyscale": "C major",
+    "seed": 7909,
+    "tags": "instrumental chiptune adventure theme, 8-bit square wave lead melody, fast pulse wave arpeggios, triangle wave bass, crunchy noise channel drums, heroic retro dungeon quest feeling, catchy and bouncy, classic game console sound, no vocals"
+  },
+  "orbital": {
+    "duration": 80,
+    "bpm": 128,
+    "keyscale": "E minor",
+    "seed": 8010,
+    "tags": "instrumental space anime mecha theme, pulsing trance synth bass, heartbeat kick drum, wide cinematic string pads, heroic synth lead melody, shimmering arpeggios, electric guitar power chords, tense and hopeful, orbiting space station atmosphere, polished mix, no vocals"
+  },
+  "raijin": {
+    "duration": 80,
+    "bpm": 144,
+    "keyscale": "D minor",
+    "seed": 8111,
+    "tags": "instrumental Japanese festival rock, thundering taiko drum ensemble, fast tsugaru shamisen riffs, shakuhachi flute melody, distorted electric guitar and driving bass, big crash cymbals, powerful storm god energy, epic and proud, polished mix, no vocals"
+  },
+  "fever": {
+    "duration": 60,
+    "bpm": 160,
+    "keyscale": "C major",
+    "seed": 7606,
+    "tags": "instrumental hyper eurobeat victory theme, triumphant synth brass fanfare, soaring supersaw lead, galloping bass, pounding four on the floor kick, fast snare fills, orchestra hits, celebratory jackpot party energy, maximum excitement, polished mix, no vocals",
+    "skip": 5.95
+  },
+  "fever_classic": {
+    "duration": 60,
+    "bpm": 120,
+    "keyscale": "Bb major",
+    "seed": 7707,
+    "tags": "instrumental brass band march, bold trumpets and trombones, tuba oom-pah bass, piccolo countermelody, crisp snare drum rolls, crash cymbals, bass drum, proud festive parade energy, vintage mono recording, no vocals",
+    "skip": 2.95
+  },
+  "reach": {
+    "duration": 20,
+    "bpm": 170,
+    "keyscale": "D minor",
+    "seed": 7808,
+    "tags": "instrumental suspense build up, pounding taiko drums accelerating, tense tremolo strings rising, urgent pulsing synth bass, dramatic brass swells, heart-racing climax tension, anime showdown, no vocals",
+    "skip": 2.4
+  }
+}

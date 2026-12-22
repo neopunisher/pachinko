@@ -1,0 +1,2 @@
+// Manifest formatter: top-level keys pretty, one board element / nail run per line.
+export function fmt(m){let s=JSON.stringify(m,null,2);return s.replace(/\{\n\s+"type":[^{}]*?(\{[^{}]*\}[^{}]*?)*\}/g,x=>x.replace(/\n\s+/g," ")).replace(/"(palette|style|display|physics|rules|frame)": \{[^{}]*(\{[^{}]*\}[^{}]*)*\}/g,x=>x.replace(/\n\s+/g," ")).replace(/\[\n\s+("#[^\]]*)\]/g,(x)=>x.replace(/\n\s+/g," ").replace(/\n\s*\]/," ]"))+"\n";}

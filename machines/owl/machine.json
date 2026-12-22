@@ -1,0 +1,80 @@
+{
+  "format": "pachinko-pack/1",
+  "id": "owl",
+  "name": "NIGHT OWL POKER 1974",
+  "maker": "FUKURO",
+  "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+  "tagline": "夜ふくろうポーカー",
+  "era": "antique",
+  "palette": { "a": "#12b0a6", "b": "#e8452c", "c": "#ffd75a", "bg1": "#1bb7ae", "bg2": "#0f8f8a", "led": [ "#ffd75a", "#e8452c", "#12b0a6" ] },
+  "style": { "wood": "#5a3418", "accent": "#0e7f7a", "enamel": "#f2ecd8", "metal": "chrome", "rail": "chrome", "nail": "brass" },
+  "display": { "kind": "none" },
+  "story": {
+    "premise": "After closing, the owl deals. Five cards lie face down around the table: ten, jack, queen, king, ace. A ball under either wing turns cards face up as open tulips; a ball in an open tulip puts that card in your hand. Hold all five and the house pays the royal flush.",
+    "howto": "Wing pockets and the perch pocket open card tulips → a ball in an open tulip lights that card on the strip → light 10 J Q K A for the royal flush (jackpot).",
+    "cast": [
+      {
+        "name": "The Dealer",
+        "role": "the owl crest; a pocket under each wing"
+      },
+      {
+        "name": "The hand",
+        "role": "five lamps down the right side"
+      }
+    ],
+    "lines": {
+      "start": [
+        "The owl deals…",
+        "Cards up!"
+      ],
+      "oneLeft": [
+        "One card to go!"
+      ],
+      "flush": [
+        "ROYAL FLUSH!!"
+      ],
+      "win": [
+        "ROYAL FLUSH  大当り"
+      ],
+      "round": [
+        "The house pays out"
+      ],
+      "end": [
+        "A new hand is dealt"
+      ]
+    }
+  },
+  "physics": { "gravity": 400 },
+  "rules": { "kind": "collect", "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 10, "payRound": 15, "roundTime": 30, "wingOpen": 7 },
+  "board": {
+    "art": "art/board.svg",
+    "frame": { "type": "circle" },
+    "elements": [
+      { "type": "plate", "art": "art/owl.svg", "x": 0, "y": 9.6, "w": 8.4, "h": 6, "solid": 2.3, "z": 1.25, "lamp": true },
+      { "type": "pocket", "id": "wingL", "role": "side", "pay": 3, "x": -6.2, "y": 6.2, "hw": 0.8, "funnel": 0.6, "opens": [ "c10", "cJ" ], "style": { "color": "#e8452c" } },
+      { "type": "pocket", "id": "wingR", "role": "side", "pay": 3, "x": 6.2, "y": 6.2, "hw": 0.8, "funnel": 0.6, "opens": [ "cK", "cA" ], "style": { "color": "#e8452c" } },
+      { "type": "pocket", "id": "perch", "role": "start", "pay": 3, "x": 0, "y": 3.2, "hw": 0.9, "funnel": 1.3, "opens": [ "cQ", "cJ", "cK" ], "style": { "color": "#ffd75a" } },
+      { "type": "tulip", "id": "c10", "role": "tulip", "pay": 5, "card": "10", "x": -11.2, "y": -2, "hw": 0.85, "style": { "petal": "#2a62c8", "body": "#f4f1e6", "shield": "chrome", "label": "art/label-10.svg" } },
+      { "type": "tulip", "id": "cJ", "role": "tulip", "pay": 5, "card": "J", "x": -5.6, "y": -6.6, "hw": 0.85, "style": { "petal": "#e8452c", "body": "#f4f1e6", "shield": "chrome", "label": "art/label-J.svg" } },
+      { "type": "tulip", "id": "cQ", "role": "tulip", "pay": 5, "card": "Q", "x": 0, "y": -2.6, "hw": 0.85, "style": { "petal": "#ffc428", "body": "#f4f1e6", "shield": "chrome", "label": "art/label-Q.svg" } },
+      { "type": "tulip", "id": "cK", "role": "tulip", "pay": 5, "card": "K", "x": 5.6, "y": -6.6, "hw": 0.85, "style": { "petal": "#e8452c", "body": "#f4f1e6", "shield": "chrome", "label": "art/label-K.svg" } },
+      { "type": "tulip", "id": "cA", "role": "tulip", "pay": 5, "card": "A", "x": 11.2, "y": -2, "hw": 0.85, "style": { "petal": "#2a62c8", "body": "#f4f1e6", "shield": "chrome", "label": "art/label-A.svg" } },
+      { "type": "attacker", "id": "attacker", "x": 0, "y": -11.4, "hw": 2.4, "ramp": 1.6 },
+      { "type": "pocket", "id": "sideL", "role": "side", "pay": 5, "x": -9.8, "y": -8.6, "hw": 0.8, "funnel": 1, "style": { "color": "#f2ecd8" } },
+      { "type": "pocket", "id": "sideR", "role": "side", "pay": 5, "x": 9.8, "y": -8.6, "hw": 0.8, "funnel": 1, "style": { "color": "#f2ecd8" } },
+      { "type": "wall", "pts": [ [ 17.75, 12.9 ], [ 14.1, 11 ], [ 14.1, 0.6 ], [ 19, 0.6 ] ], "e": 0.3, "keepOut": { "x": 16.6, "y": 6.6, "hw": 3.4, "hh": 6.9 } },
+      { "type": "lamps", "x": 15.75, "y": 9.6, "dy": -1.95, "w": 1.5, "h": 1.75, "frame": "chrome", "items": [ { "id": "A", "art": "art/card-A.svg" }, { "id": "K", "art": "art/card-K.svg" }, { "id": "Q", "art": "art/card-Q.svg" }, { "id": "J", "art": "art/card-J.svg" }, { "id": "10", "art": "art/card-10.svg" } ] },
+      { "type": "spinner", "x": -10.2, "y": 9.8, "r": 1.3, "face": "art/chip.svg", "style": { "rim": "#101014" } },
+      { "type": "spinner", "x": 9.6, "y": 12.6, "r": 1.3, "face": "art/chip.svg", "style": { "rim": "#101014" } },
+      { "type": "spinner", "x": -13, "y": 3.2, "r": 1.3, "face": "art/chip.svg", "style": { "rim": "#101014" } },
+      { "type": "spinner", "x": 10.4, "y": 4.6, "r": 1.2, "face": "art/chip.svg", "style": { "rim": "#101014" } }
+    ],
+    "nails": [
+      { "type": "sweep", "cx": 0, "cy": 2.5, "r": 18.78, "a0": 86, "a1": 40, "step": 5.2 },
+      { "type": "pins", "at": [ [ 0, 6.2 ], [ 1.7, 5.4 ], [ -1.7, 5.4 ] ] },
+      { "type": "arc", "cx": 0, "cy": 2.5, "r": 15.2, "a0": 130, "a1": 172, "gap": 0.82, "fit": true },
+      { "type": "line", "x0": 7, "y0": 0.2, "x1": 4.4, "y1": -2, "gap": 0.42, "mirror": true, "fit": true },
+      { "type": "hex", "x0": -16, "x1": 16, "y0": 18.8, "y1": -15.5, "dx": 1.65, "dy": 1.45, "pattern": { "type": "swirl", "k": 0.9, "arms": 5, "cut": -0.6, "thin": 0.08 } }
+    ]
+  }
+}
