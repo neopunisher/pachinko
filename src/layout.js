@@ -66,7 +66,7 @@ const FRAMES = {
     // vmin just clears the lane; power adds speed at the lane exit linearly (v² = vmin² + (p·vtop)²), so the whole
     // handle travel is useful: p < ~0.65 drops across the left and centre, stronger shots ride the rail to the right
     const gk = Math.sqrt(g / 400), l = f.launch || {};
-    return { outY: -23.8, frame: 'round', CY, launch: { x: -18.65, y: -21.4, dirx: 0, diry: 1, vfail: (l.vfail ?? 176) * gk, vmin: (l.vmin ?? 181) * gk, vtop: (l.vtop ?? 148) * gk } };
+    return { outY: -23.8, frame: 'round', CY, launch: { x: -18.65, y: -21.4, dirx: 0, diry: 1, vfail: (l.vfail ?? 176) * gk, vmin: (l.vmin ?? 181) * gk, vtop: (l.vtop ?? 148) * gk , rate: l.rate, scatter: l.scatter } };
   },
   // antique cabinet: round playfield, launch rail around the left rim, drain at the bottom centre
   circle(b, f, g) {
@@ -80,7 +80,7 @@ const FRAMES = {
     b.sensor({ id: 'return', kind: 'return', x: lp(257, 18.5)[0], y: lp(257, 18.5)[1], r: 0.9 }, { role: 'return' });
     b.zone((x, y) => Math.hypot(x - CX, y - CY) > (x > 0 && y > -8 ? 18.3 : 16.1) || y < -16.3);
     const gk = Math.sqrt(g / 400), l = f.launch || {};
-    return { outY: -19.4, frame: 'circle', CY, launch: { x: sp[0], y: sp[1], dirx: Math.sin(254 * D2R), diry: -Math.cos(254 * D2R), vfail: (l.vfail ?? 160) * gk, vmin: (l.vmin ?? 180) * gk, vmax: (l.vmax ?? 330) * gk } };
+    return { outY: -19.4, frame: 'circle', CY, launch: { x: sp[0], y: sp[1], dirx: Math.sin(254 * D2R), diry: -Math.cos(254 * D2R), vfail: (l.vfail ?? 160) * gk, vmin: (l.vmin ?? 180) * gk, vmax: (l.vmax ?? 330) * gk , rate: l.rate, scatter: l.scatter } };
   },
 };
 
@@ -168,7 +168,7 @@ const ELEMENTS = {
     const { x, y } = e, id = e.id ?? 'warp';
     b.poly([[x - 1.45, y + 1.4], [x - 0.85, y - 0.7], [x + 0.85, y - 0.7], [x + 1.35, y + 1.4]], { e: 0.3 });
     b.sensor({ id, kind: 'warp', x, y, hw: 0.75, hh: 0.5, tx: e.tx ?? 0, ty: e.ty ?? 15.95, tvx: e.tvx, tvy: e.tvy ?? -20, delay: e.delay ?? 0.5, path: e.tube }, { role: 'warp' }); // tube: [[x, y, z]…] = the clear pipe the ball is seen running through
-    b.decor.push(clean({ type: 'warp', x, y, tube: e.tube })); b.zone(rect(x - 0.05, y + 0.5, 2.4, 2));
+    b.decor.push(clean({ type: 'warp', x, y, tube: e.tube, style: e.style })); b.zone(rect(x - 0.05, y + 0.5, 2.4, 2));
   },
   // pass-through gate: the ball carries on, the rules hear about it
   gate(b, e) {
@@ -289,8 +289,8 @@ const ELEMENTS = {
     b.sensor({ id, kind: 'pocket', m: id + 'Cart', x: 0, y: -0.2, hw: hw - 0.08, hh: 0.5 }, clean({ role: e.role ?? 'start', pay: e.pay ?? 0, opens: e.opens, card: e.card }));
     b.decor.push(clean({ type: 'shuttle', id, x, y, hw, funnel: f, run, style: e.style, art: e.art })); b.zone(rect(x, y + 0.4, run + hw + f + 1.0, 2.1));
   },
-  // spring bumper: throws a ball off at no less than `kick`
-  popper(b, e) { const r = e.r ?? 1.35, id = e.id ?? `pop${b.circs.length}`; b.circs.push({ id, x: e.x, y: e.y, r, e: 0.6, kick: e.kick ?? 130, deco: true, plain: true }); b.zone(disc(e.x, e.y, r + 1.2)); b.decor.push(clean({ type: 'popper', id, x: e.x, y: e.y, r, art: e.art, style: e.style })); },
+  // spring bumper: throws a ball off at no less than `kick`. With role "charge" every strike counts for the charge meter
+  popper(b, e) { const r = e.r ?? 1.35, id = e.id ?? `pop${b.circs.length}`; b.circs.push({ id, x: e.x, y: e.y, r, e: 0.6, kick: e.kick ?? 130, deco: true, plain: true, tell: e.role ? true : undefined }); if (e.role) b.meta[id] = { role: e.role }; b.zone(disc(e.x, e.y, r + 1.2)); b.decor.push(clean({ type: 'popper', id, x: e.x, y: e.y, r, art: e.art, style: e.style, role: e.role })); },
   // little brass bell: rings and swings when struck
   bell(b, e) { const r = e.r ?? 0.8, id = e.id ?? `bell${b.circs.length}`; b.circs.push({ id, x: e.x, y: e.y, r, e: 0.4, bell: true, spin: false, w: 0, a: 0, deco: true, plain: true }); b.zone(disc(e.x, e.y, r + 1.2)); b.decor.push(clean({ type: 'bell', id, x: e.x, y: e.y, r, style: e.style })); },
   // table holes in a grid ("smart ball"): a slow ball drops in and stays until the card is cleared

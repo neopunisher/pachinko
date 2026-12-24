@@ -29,7 +29,7 @@ export class Game {
   constructor(model, mach, player, hooks = {}) {
     this.model = model; this.R = model.rules; this.mach = mach; this.player = player; this.hooks = hooks;
     this.layout = model.layout(); this.meta = this.layout.meta || {}; this.sim = new Sim(this.layout); this.uid = ++Game.uids;
-    this.power = 0.35; this.charging = false; this.charge = 0; this.chDir = 1; this.acc = 0;
+    this.power = 0.35; this.last = 0; this.charging = false; this.charge = 0; this.chDir = 1; this.acc = 0;
     this.mode = 'normal'; this.stLeft = 0; this.supportLeft = 0;
     this.holds = 0; this.spinning = false; this.big = null; this.forceHit = false;
     this.spins = 0; this.sinceHit = 0; this.hits = 0; this.lastPlan = null;
@@ -37,7 +37,7 @@ export class Game {
     this.cardSet = [...new Set(Object.values(this.meta).map(m => m.card).filter(Boolean))]; this.got = new Set();
     this.lottery = ['lcd', 'drum', 'mech', 'clock'].includes(this.R.kind);
     this.bonus = 0; // balls won in jackpots, a part of player.won
-    this.amp = 0; this.sayT = 0; this.suspense = 0; // amp = charge meter (machines with a "charge" gate)
+    this.amp = 0; this.beats = {}; this.sayT = 0; this.suspense = 0; // amp = charge meter (machines with a "charge" gate or drums), beats = what each of them has added
     const part = t => this.layout.decor.find(d => d.type === t) || null;
     this.hane = part('hane'); this.flaps = 0; this.flapT = 0; this.flapOn = false; this.inside = 0; // wings: flaps still to come, balls in the centre piece
     this.card = R0(this.R, 'lineup') && part('holes'); this.filled = new Set(); this.lines = 0; this.misses = 0; this.clearT = 0; // table holes: the card being filled
@@ -88,7 +88,7 @@ export class Game {
   line(key, fallback) { const l = this.model.story?.lines?.[key]; return l && l.length ? pick(l) : fallback; }
   say(key, fallback, t = 2.4) { const l = this.line(key, fallback); if (!l) return; this.sayT = 3; if (this.disp?.say) this.disp.say(l, t); else this.hooks.caption?.(l, t); }
   award(n, label) {
-    if (n <= 0) return; track.note('award', { model: this.model.id, label, balls: n }); this.player.won += n; if (label === 'attacker' || label === 'jackpot' || label === 'wings' && this.big) this.bonus += n; this.player.pour(n, Math.max(60, n * 2.2)); this.hooks.award?.(n, label);
+    if (n <= 0) return; track.note('award', { model: this.model.id, label, balls: n }); this.player.won += n; if (label === 'attacker' || label === 'jackpot' || label === 'wings' && this.big) this.bonus += n; this.player.pour(n, Math.max(60, n * 2.2)); this.hooks.award?.(n, label, this.where);
   }
   // ---------------------------------------------------------------- doors
   _doors() { for (const id of this.wings) this.setWing(id, this.wingT[id] > 0); this.setAttacker(!!this.big && this.big.open); }
@@ -124,9 +124,9 @@ export class Game {
   release() { if (!this.charging) return; this.charging = false; this.power = this.charge; if (!this.shoot()) this.toast(this.player.tray < 1 ? 'Tray is empty: BUY balls (B)' : 'Board is full', 'info'); }
   shoot() {
     const p = this.player; if (p.tray < 1) return false;
-    const l = this.layout.launch, v = launchSpeed(this.layout, this.power) * (1 + (Math.random() - 0.5) * 0.012);
+    const l = this.layout.launch, v = launchSpeed(this.layout, this.power) * (1 + (Math.random() - 0.5) * (l.scatter ?? 0.012));
     const r = this.sim.launch(l, v, launchSpin(this.layout, v)); if (r.i < 0) return false;
-    if (r.fresh) { p.tray--; p.shots++; this.beat += (Math.min(4, this.wait) - this.beat) * 0.3; this.wait = 0; this.hooks.shot?.(); track.shot(this, this.sim.bid[r.i], this.power, v); } this.mach.kick = 1; audio.launch(); return true;
+    if (r.fresh) { p.tray--; p.shots++; this.beat += (Math.min(4, this.wait) - this.beat) * 0.3; this.wait = 0; this.hooks.shot?.(); track.shot(this, this.sim.bid[r.i], this.power, v); } this.last = this.power; this.mach.kick = 1; audio.launch(); return true;
   }
   // ---------------------------------------------------------------- lottery / spins
   startSpin() {
@@ -135,14 +135,15 @@ export class Game {
     if (!this._direct) this.holds--; this._direct = false;
     this.spinning = true; this.spins++; this.sinceHit++;
     // a full charge meter makes this one spin run at the fever odds (in fever mode it keeps until later)
-    const boosted = R.charge && this.amp >= R.charge.need && this.mode !== 'kakuhen'; if (boosted) { this.amp = 0; this.mach.setMeter?.(0); }
+    const boosted = R.charge && this.amp >= R.charge.need && this.mode !== 'kakuhen'; if (boosted) { this.amp = 0; this.beats = {}; this.mach.setMeter?.(0); this.cue('charge', { k: 0 }); audio.thunder(); }
     const hit = this.forceHit || Math.random() < (boosted ? R.pHigh : this.prob); this.forceHit = false;
     const kind = hit ? (Math.random() < R.kakuhenShare ? 'kakuhen' : 'normal') : null;
     track.note('spin', { model: this.model.id, spin: this.spins, sinceHit: this.sinceHit, hit, kind });
     let plan;
     if (R.kind === 'lcd' || R.kind === 'drum') {
       const fast = this.supportActive; let reach = 0;
-      if (hit) reach = Math.random() < 0.7 ? 2 : 1; else if (Math.random() < (fast ? 0.1 : boosted ? 0.6 : 0.2)) reach = Math.random() < 0.25 ? 2 : 1;
+      const often = fast ? 0.1 : boosted ? 0.6 : 0.2, grand = Math.min(0.5, (boosted ? R.pHigh : this.prob) * 1.05 / often); // so many losers get a super reach that two in five super reaches win
+      if (hit) reach = Math.random() < 0.7 ? 2 : 1; else if (Math.random() < often) reach = Math.random() < grand ? 2 : 1;
       const a = (Math.random() * 8) | 0; let s;
       const pickSym = k => { // kakuhen = odd symbols (index even), normal = even symbols
         let v = (Math.random() * 8) | 0; if (k === 'kakuhen') v = v & ~1; else v = v | 1; return v;
@@ -160,8 +161,7 @@ export class Game {
       const near = !hit && (hour === 1 || hour === H - 1), slow = hit ? Math.random() < 0.8 : near && Math.random() < 0.6;
       plan = { hit, kind: 'normal', reach: slow ? 1 : 0, hour, hours: H, s: [hour], dur: slow ? rand(6.5, 8) : 3.4, stopT: [0, slow ? 2.6 : 3.4] };
     } else {
-      let d = (Math.random() * 8) | 0, s = [d, d, d];
-      if (!hit) s = [d, (d + 1 + ((Math.random() * 7) | 0)) % 8, (Math.random() * 8) | 0];
+      const d = (Math.random() * 8) | 0, m = hit ? d : (Math.random() * 8) | 0, s = [d, m, hit ? d : m === d ? (d + 1 + ((Math.random() * 7) | 0)) % 8 : (Math.random() * 8) | 0]; // only the last wheel settles it
       plan = { hit, kind: 'normal', reach: 0, s, dur: 3.0, stopT: [1.2, 2.0] };
     }
     this.disp.startSpin(plan);
@@ -318,7 +318,7 @@ export class Game {
   trick() { const R = this.R; if (this.tubes && !this.big) { this.tubes = [...R.fill]; this.tubes[2]--; this.cue('tubes', { at: [...this.tubes], of: R.fill }); return true; } if (R.roll) this.startRoll(); if (R.kind === 'forge' && !this.big) { this.cue('strike', { id: this.layout.decor.find(d => d.type === 'hammer')?.of }); this.melt(this.ice - 0.5); return true; } if (this.song && !this.big) { this.song.line = R.tune.length - 1; this.song.pos = R.tune[this.song.line].length - 1; this.song.rest = 0; this._sing(); } return !!(R.roll || this.song); }
   // ---------------------------------------------------------------- events
   onSensor(e) {
-    const R = this.R, s = this.sim, id = e.id, m = this.meta[id] || {}, role = m.role, pay = m.pay || 0;
+    const R = this.R, s = this.sim, id = e.id, m = this.meta[id] || {}, role = m.role, pay = m.pay || 0; this.where = e;
     this.disp?.poke?.(id, e); this.mach.poke?.(id, e);
     if (role === 'start') { // start pocket: pays, feeds the lottery, and may open tulips
       this.award(pay, id); audio.pocket(pay);
@@ -349,8 +349,8 @@ export class Game {
       if (pay) { this.award(pay, id); audio.pocket(pay); } if (m.card) this.collect(m.card);
       if (m.opens && (m.always || this.supportActive && !this.big || Math.random() < (R.gateChance ?? 0.07))) this.openWings(m.opens);
     }
-    else if (role === 'charge') { // charge gate: fills the meter; a full meter boosts the next spin
-      if (R.charge && this.amp < R.charge.need) { this.amp++; this.mach.setMeter?.(this.amp / R.charge.need); audio.stop(); if (this.amp >= R.charge.need) { audio.reach(); this.say('charged', 'FULL CHARGE!'); } }
+    else if (role === 'charge') { // charge gate or drum: fills the meter; a full meter boosts the next spin. With `each`, no drum can add more than that
+      const C = R.charge, n = C ? this.beats[id] = (this.beats[id] ?? 0) + 1 : 0; if (C && this.amp < C.need && !(n > C.each)) { this.amp++; this.mach.setMeter?.(this.amp / C.need); this.cue('charge', { id, k: C.each ? n / C.each : this.amp / C.need }); audio.stop(); if (this.amp >= C.need) { audio.reach(); this.say('charged', 'FULL CHARGE!'); } }
     } else if (role === 'attacker' || role === 'core' && this.big?.round) {
       const b = this.big; if (!b) return; if (role === 'core') this.cue('swallow', e);
       const pays = R.payRound * (R.kind === 'forge' && e.heat > 0.25 ? 2 : 1); b.count++; b.total += pays; this.award(pays, 'attacker'); audio.pocket(3); // a ball that got in as the door fell is paid too
@@ -384,7 +384,7 @@ export class Game {
     dt = Math.min(dt, 0.05); const R = this.R, s = this.sim;
     if (this.pause > 0 && (this.pause -= dt) <= 0) this.startSpin();
     // firing
-    if (this.charging) { this.charge += this.chDir * dt * 0.75; if (this.charge >= 1) this.charge = 1; /* a full pull holds at the stop until released */ this.power = this.charge; if (this.auto) this.auto = Math.max(0.02, this.charge); }
+    if (this.charging) { this.charge += this.chDir * dt * (this.layout.launch.rate ?? 0.75); if (this.charge >= 1) this.charge = 1; /* a full pull holds at the stop until released */ this.power = this.charge; if (this.auto) this.auto = Math.max(0.02, this.charge); }
     else if (this.auto && (this.autoT -= dt) <= 0) { this.autoT += 0.6; if (this.autoT < 0) this.autoT = 0; this.power = this.auto; if (this.player.tray < 1 && !(this.player.pourQ > 0)) { this.auto = 0; this.toast('Tray is empty: auto-shoot off', 'info'); } else this.shoot(); }
     // timers
     for (const id of this.wings) if (this.wingT[id] > 0 && (this.wingT[id] -= dt) <= 0) { this.setWing(id, false); audio.door(false); }
@@ -424,6 +424,6 @@ export class Game {
 Game.uids = 0;
 // one frame of a machine: its rules, its moving parts, its lamps (the caller draws its screen)
 export function play(game, dt) {
-  const m = game.mach, d = m.display, fx = m.fx; fx.win = game.big ? 1 : 0; fx.fever = game.mode === 'kakuhen' ? 1 : 0; fx.reach = game.reachLevel();
+  const m = game.mach, d = m.display, fx = m.fx; m.pull = game.last; fx.win = game.big ? 1 : 0; fx.fever = game.mode === 'kakuhen' ? 1 : 0; fx.reach = game.reachLevel();
   game.update(dt); d?.track?.(game.sim, d.decor); m.update(dt, game.sim, game.charging ? game.charge : game.auto || game.power, game.charging || !!game.auto);
 }

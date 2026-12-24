@@ -38,7 +38,7 @@ export default (m, L) => {
     s += semaphore(bx(-9.8), by(-5.4), 0.95, -1, 0) + semaphore(bx(9.8), by(-5.4), 0.95, 1, 1);
     const plate = (x, y, a, c = NAVY, w = 124, z = 18) => up(0.55, rrect(x - w / 2, y - 17, w, 34, 5, CREAM, E(2.5)), rrect(x - w / 2 + 5, y - 12, w - 10, 24, 3, c)) + up(1, text(a, x, y, z, CREAM, { spacing: 3, font: SERIF }));
     for (const [id, a] of [['sideL', 'PLATFORM 1'], ['sideR', 'PLATFORM 3']]) { const d = find(id); s += plate(bx(d.x), by(d.y - 1.85), a, '#2f7d5a', 132, 14); }
-    const A = find('attacker'); s += plate(bx(T.x), by(T.y - 1.75), 'TERMINUS', RED, 128, 16) + plate(bx(A.x), by(A.y - 2.6), 'ALL ABOARD', RED, 206, 20);
+    const A = find('attacker'); s += plate(bx(T.x), by(T.y - 1.75), 'TERMINUS', RED, 128, 16) + plate(bx(A.x) + 26, by(A.y - 2.6), 'ALL ABOARD', RED, 196, 19);
     for (i = 0; i < 130; i++) s += up(0.4, circle(r() * BW, r() * BH, 1.6 + r() * 3, '#fff', `opacity="${(0.4 + r() * 0.5).toFixed(2)}"`)); return s;
   }, ({ doc }) => {
     const s = up(0.25, rect(0, 0, BW, BH, doc.pattern(80, 46, rect(0, 0, 80, 46, NAVY) + rect(0, 9, 80, 5, 'rgba(232,184,74,.3)') + rect(0, 32, 80, 5, 'rgba(232,184,74,.3)') + rect(12, 2, 10, 42, 'rgba(12,18,36,.55)') + rect(52, 2, 10, 42, 'rgba(12,18,36,.55)')))); // track laid behind the glass

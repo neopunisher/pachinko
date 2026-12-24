@@ -5,6 +5,7 @@
 // Board cm, z toward the player: balls roll at z 0.62, nail heads end at 1.2, the glass is at 1.9.
 import * as THREE from 'three';
 import { notched } from './layout.js';
+import { fades } from './fade.js';
 import { layOut, spun, fluted, inker, box, dot, roundRectAt } from './relief.js';
 const TAU = Math.PI * 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const shape = pts => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return s; };
@@ -134,8 +135,10 @@ export const GIMMICKS = {
     const st = d.style || {}, r = d.r, col = c.lampMat(st.lamp ?? c.pal.c, 0.7), g = new THREE.Group(); g.position.set(d.x, d.y, 0);
     c.add(layOut(slab(fluted(r * 0.9, Math.round(r * 16), 0.045), 0.62, 0.05)).translate(d.x, d.y, 0.06), c.plastic(st.skirt ?? '#f2efe6', 0.03)); c.add(spun([[r * 0.88, 0.02], [r * 0.9, 0.2], [r * 0.95, 0.26], [r * 1.0, 0.22], [r * 1.03, 0.1], [r * 1.03, 0]], 48).translate(d.x, d.y, 0), c.metal);
     const ring = c.cast(new THREE.Mesh(new THREE.TorusGeometry(r * 0.94, 0.13, 10, 40), col)); g.add(ring); const cap = new THREE.Group(); g.add(cap); const tx = printed(c, d.art, r * 1.76, r * 1.76, 0.28, 0.08, 0.12, { disc: true });
-    cap.add(c.cast(new THREE.Mesh(spun([[0, 0.24], [r * 0.84, 0.24], [r * 0.86, 0.33], [r * 0.9, 0.36], [r * 0.95, 0.31], [r * 0.99, 0.16], [r * 0.99, 0.06], [r * 0.95, 0]], 56), c.plastic(st.color ?? c.pal.a, 0.12)))); if (tx) cap.add(tx); c.group.add(g); let f = 0;
-    return { update(dt, sim, fx, t) { const o = circ(sim, d.id); if (o.flash) { f = 1; o.flash = 0; } f = Math.max(0, f - dt * 5); ring.position.z = 0.98 - f * 0.28; cap.position.z = 1.1 - f * 0.16; setLamp(col, 0.4 + f * 1.1 + (fx.win ? 0.35 * (0.5 + 0.5 * Math.sin(t * 12 + d.x)) : 0)); } };
+    cap.add(c.cast(new THREE.Mesh(spun([[0, 0.24], [r * 0.84, 0.24], [r * 0.86, 0.33], [r * 0.9, 0.36], [r * 0.95, 0.31], [r * 0.99, 0.16], [r * 0.99, 0.06], [r * 0.95, 0]], 56), c.plastic(st.color ?? c.pal.a, 0.12)))); if (tx) cap.add(tx); c.group.add(g); let f = 0, full = 0;
+    const N = 12, studs = d.role === 'charge' && new THREE.InstancedMesh(spun([[0, 0.1], [0.07, 0.09], [0.12, 0.05], [0.14, 0]], 12), new THREE.MeshBasicMaterial({ color: 0xffffff }), N), dark = new THREE.Color('#4a2c08'), lit = new THREE.Color(st.lamp ?? c.pal.c).multiplyScalar(1.35), show = () => { for (let i = 0; i < N; i++) studs.setColorAt(i, i < Math.round(full * N) ? lit : dark); studs.instanceColor.needsUpdate = true; };
+    if (studs) { const M = new THREE.Matrix4(); for (let i = 0; i < N; i++) { const a = Math.PI / 2 - (i + 0.5) / N * TAU; studs.setMatrixAt(i, M.makeTranslation(d.x + Math.cos(a) * (r + 0.42), d.y + Math.sin(a) * (r + 0.42), 0.01)); } show(); c.group.add(studs); }
+    return { fresh() { if (studs) { full = 0; show(); } }, signal(k, v) { if (studs && k === 'charge' && (!v.id || v.id === d.id)) { full = v.k; show(); } }, update(dt, sim, fx, t) { const o = circ(sim, d.id); if (o.flash) { f = 1; o.flash = 0; } f = Math.max(0, f - dt * 5); ring.position.z = 0.98 - f * 0.28; cap.position.z = 1.1 - f * 0.16; setLamp(col, 0.4 + (full >= 1 ? 0.45 + 0.2 * Math.sin(t * 7 + d.x) : 0) + f * 1.1 + (fx.win ? 0.35 * (0.5 + 0.5 * Math.sin(t * 12 + d.x)) : 0)); } };
   },
   bell(d, c) {
     const g = new THREE.Group(), r = d.r; g.position.set(d.x, d.y + r, 0.66); // hangs from its top
@@ -170,7 +173,9 @@ export const GIMMICKS = {
   },
   magnet(d, c) {
     const red = c.plastic(d.style?.color ?? '#d0222e', 0.06), g = new THREE.Group(); g.position.set(d.x, d.y, 0.62); g.add(c.cast(new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.3, 12, 24, Math.PI).scale(1, 1, 1.3), red))); for (const s of [-1, 1]) g.add(c.cast(new THREE.Mesh(c.rboxAt(0.6, 0.55, 0.78, s * 0.62, -0.26, 0, 0.08, 1), red)), c.cast(new THREE.Mesh(c.rboxAt(0.6, 0.42, 0.78, s * 0.62, -0.7, 0, 0.06, 1), c.S.trim))); c.group.add(g);
-    const l = c.lampMat('#8fe8ff', 0.2), a = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.05, 6, 24), l); a.position.set(d.x, d.y - 1.5, 0.3); c.group.add(a); let hold = 0; return { update(dt, sim, fx, t) { hold = Math.max(0, hold - dt); g.position.x = d.x + (hold ? Math.sin(t * 60) * 0.03 : 0); setLamp(l, hold ? 0.8 + 0.4 * Math.sin(t * 30) : 0.15); }, poke(id, e) { if (id === d.id) hold = e.delay; } };
+    const l = c.lampMat('#8fe8ff', 0.2), a = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.05, 6, 24), l); a.position.set(d.x, d.y - 1.5, 0.3); c.group.add(a); let hold = 0, beam = null;
+    if (d.style?.beam) { const q = new THREE.BufferGeometry(), h = 3.4, k = new THREE.Color(d.style.beam); q.setAttribute('position', new THREE.Float32BufferAttribute([-0.55, 0, 0, 0.55, 0, 0, -1.5, -h, 0, 1.5, -h, 0], 3)); q.setAttribute('color', new THREE.Float32BufferAttribute([k.r, k.g, k.b, k.r, k.g, k.b, 0, 0, 0, 0, 0, 0], 3)); q.setIndex([0, 2, 1, 1, 2, 3]); beam = new THREE.Mesh(q, fades(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }))); beam.position.set(d.x, d.y - 0.9, 0.9); beam.renderOrder = 4; c.group.add(beam); }
+    return { update(dt, sim, fx, t) { hold = Math.max(0, hold - dt); if (beam) beam.material.opacity = ease(beam.material.opacity, hold ? 0.5 + 0.12 * Math.sin(t * 23) : 0.1 + 0.03 * Math.sin(t * 2), dt, 9); g.position.x = d.x + (hold ? Math.sin(t * 60) * 0.03 : 0); setLamp(l, hold ? 0.8 + 0.4 * Math.sin(t * 30) : 0.15); }, poke(id, e) { if (id === d.id) hold = e.delay; } };
   },
   // race track: each runner slides along its lane to where the rules put it, bobbing while it moves
   track(d, c) {
@@ -185,8 +190,8 @@ export const GIMMICKS = {
   },
   // clear pipe from a warp funnel to where the ball comes out
   warp(d, c) {
-    if (!d.tube) return; const curve = c.curve(d.tube), m = c.P({ color: 0xdfeeff, transparent: true, opacity: 0.16, roughness: 0.04, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false }), t = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.72, 14), m); t.renderOrder = 3; c.group.add(t);
-    for (const u of [0.02, 0.5, 0.98]) { const p = curve.getPointAt(u), q = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.07, 8, 24), c.metal); q.position.copy(p); q.quaternion.setFromUnitVectors(V3(0, 0, 1), curve.getTangentAt(u)); c.group.add(q); }
+    if (!d.tube) return; const curve = c.curve(d.tube), tone = d.style?.color, m = c.P({ color: tone ?? 0xdfeeff, transparent: true, opacity: tone ? 0.3 : 0.16, roughness: 0.04, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false }), t = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.72, 14), m); t.renderOrder = 3; c.group.add(t);
+    for (const u of [0.02, 0.5, 0.98]) { const p = curve.getPointAt(u), q = new THREE.Mesh(tone && u !== 0.5 ? spun([[0.74, -0.34], [0.94, -0.34], [0.99, -0.29], [0.99, 0.29], [0.94, 0.34], [0.74, 0.34]], 32) : new THREE.TorusGeometry(0.76, 0.07, 8, 24), tone ? c.plastic(tone, 0.12) : c.metal); q.position.copy(p); q.quaternion.setFromUnitVectors(V3(0, 0, 1), curve.getTangentAt(u)); c.group.add(q); }
   },
 };
 // where a ball riding a path (tube, cannon breech, magnet) is at progress u

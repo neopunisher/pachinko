@@ -38,8 +38,8 @@ export default (m, L) => {
     for (const d of L.decor) {
       if (d.type === 'pocket' && d.id === 'perch') s += up(0.55, rrect(bx(d.x) - 62, by(d.y - 1.7) - 16, 124, 32, 8, '#8a1c12')) + up(1, text('PERCH', bx(d.x), by(d.y - 1.7), 21, GOLD, { spacing: 4 }));
       if (d.type === 'pocket' && d.id.startsWith('wing')) s += up(0.55, rrect(bx(d.x) - 50, by(d.y - 1.7) - 15, 100, 30, 8, '#8a1c12')) + up(1, text('DEAL', bx(d.x), by(d.y - 1.7), 20, GOLD, { spacing: 4 }));
-      if (d.type === 'attacker') s += up(0.55, rrect(bx(d.x) - 150, by(d.y - 2.6) - 20, 300, 40, 10, '#8a1c12', `stroke="${GOLD}" stroke-width="3"`)) + up(1, text('THE HOUSE PAYS', bx(d.x), by(d.y - 2.6), 21, GOLD, { spacing: 2 }));
-      if (d.type === 'lamps') s += up(-0.4, rrect(bx(d.x) - 44, by(d.y + 1.4) - 2, 88, by(d.y + d.dy * (d.items.length - 1) - 1.4) - by(d.y + 1.4) + 4, 10, '#083f3d')) + text('HAND', bx(d.x), by(d.y + 1.42), 17, GOLD, { spacing: 3, stroke: '#083f3d', sw: 6 });
+      if (d.type === 'attacker') s += up(0.55, rrect(bx(d.x) - 98, by(d.y - 2.6) - 18, 256, 36, 10, '#8a1c12', `stroke="${GOLD}" stroke-width="3"`)) + up(1, text('THE HOUSE PAYS', bx(d.x) + 30, by(d.y - 2.6), 18, GOLD, { spacing: 1.5 })); // (a little to the right: the launch rail ends on the left)
+      if (d.type === 'lamps') s += up(-0.4, rrect(bx(d.x) - 44, by(d.y + 1.4) - 2, 88, by(d.y + d.dy * (d.items.length - 1) - 1.4) - by(d.y + 1.4) + 4, 10, '#083f3d')) + text('HAND', bx(d.x) + 5, by(d.y + 1.34), 15, GOLD, { spacing: 1, stroke: '#083f3d', sw: 6 });
     }
     return s;
   }, ({ doc, r }) => {

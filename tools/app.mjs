@@ -33,8 +33,9 @@ const CASES = {
   // every seat of the hall can be played, each keeps its own game, and going round the whole hall uses no more memory than the first machine
   async machines(g) {
     const n = await g.js('__p.parlor.machines.length'), mem = () => g.js('({ g: __p.renderer.info.memory.geometries, t: __p.renderer.info.memory.textures })'), sit = i => g.js(`__p.enterPlay(__p.parlor.machines[${i}]), 0`);
-    await sit(0); await g.key('b'); await g.advance(2.5, false); await g.js('__p.game.hits = 7'); await g.advance(0.1); const was = await mem();
-    for (let i = 1; i < n; i++) { await sit(i); await g.advance(0.05); const v = await g.js(`(() => { const r = __p.parlor.machines[${i}]; return { mode: __p.mode, right: __p.api === __p.kinds.get(r.modelId).api && __p.game.model.id === r.modelId, hits: __p.game.hits }; })()`); need(v.mode === 'play' && v.right && v.hits === 0, `seat ${i}: ${JSON.stringify(v)}`); }
+    await sit(0); await g.key('b'); await g.advance(2.5, false); await g.js('__p.game.hits = 7'); await g.advance(0.1); let was;
+    for (let k = 1; k < 2 * n; k++) { const i = k % n; if (k === n) { was = await mem(); continue; } // the first round builds the rooms of the future machines, the second must add nothing
+      await sit(i); await g.advance(0.05); const v = await g.js(`(() => { const r = __p.parlor.machines[${i}]; return { mode: __p.mode, right: __p.api === __p.kinds.get(r.modelId).api && __p.game.model.id === r.modelId, hits: __p.game.hits }; })()`); need(v.mode === 'play' && v.right && v.hits === 0, `seat ${i}: ${JSON.stringify(v)}`); }
     const now = await mem(); need(now.g <= was.g + 4 && now.t <= was.t + 4, `memory grew: ${was.g} → ${now.g} shapes, ${was.t} → ${now.t} textures`);
     await sit(0); need(await g.js('__p.game.hits') === 7, 'the first machine forgot its game'); const s0 = (await g.js(state)).shots; await g.js('__p.game.startCharge()'); await g.advance(0.4); await g.js('__p.game.release()'); await g.advance(1); need((await g.js(state)).shots === s0 + 1, 'it no longer shoots');
     return `${n} seats of ${await g.js('__p.ORDER.length')} kinds played, ${now.g} shapes and ${now.t} textures all the time`;
@@ -60,6 +61,10 @@ const CASES = {
     await g.key('ArrowRight'); await go(1.4); need(await seat() === 7 && await g.js('__p.mode') === 'play', `→ from seat 6 led to ${await seat()}`); await g.key('ArrowRight'); await go(2.6); need(await seat() === 8, `→ round the end led to ${await seat()}`);
     await g.key('ArrowRight'); await go(0.25); await g.key('ArrowRight'); await go(0.25); await g.key('ArrowLeft'); await go(1.6); need(await seat() === 9, `→ → ← in a hurry led to ${await seat()}`);
     await g.key('ArrowLeft'); await go(0.2); await g.key('Escape'); await go(2.2); need(await g.js('__p.mode') === 'overview', 'Esc on the way did not lead to the hall'); await g.key('Enter'); await go(1.8); need(await g.js('__p.mode') === 'play', 'Enter in the hall did not lead to a machine');
+    // standing in the hall the arrows go from row to row and nobody sits down
+    const row = () => g.js(`(() => { const v = __p.rowInView(); return __p.parlor.rows.findIndex(r => r.z === v.z && r.ry === v.ry); })()`), hall = async (key, sec, to) => { for (const k of [key].flat()) { await g.key(k); await go(0.2); } await go(sec); need(await g.js('__p.mode') === 'overview' && await row() === to, `${[key].flat().join(' ')} in the hall led to ${await g.js('__p.mode')}, row ${await row() + 1} and not ${to + 1}`); };
+    await g.key('Escape'); await go(2.6); const r0 = await row(); await hall('ArrowRight', 3, (r0 + 1) % 4); await hall('ArrowRight', 3, (r0 + 2) % 4); await hall('ArrowLeft', 3, (r0 + 1) % 4); await hall(['ArrowRight', 'ArrowRight', 'ArrowRight'], 5, r0); await hall('ArrowDown', 5, (r0 + 3) % 4); await hall('ArrowUp', 5, r0);
+    await g.key('Enter'); await go(2.2); need(await g.js('__p.mode') === 'play' && Math.floor(await seat() / 8) === r0, `Enter led to seat ${await seat()}, not one in row ${r0 + 1}`);
     need(jump < 2, `the camera jumped: ${jump.toFixed(1)} cm from one step to the next`); await g.advance(4, false); const left = await own(); need(left >= balls - 1 && left <= balls, `${balls} balls before the walk, ${left} after it`); return `fastest ${far.toFixed(1)} cm a frame, steps change by ${jump.toFixed(1)} cm at most, ${left} of ${balls} balls still there (one was shot)`;
   },
   // Z looks at the board alone and stays that way on the next machine; L opens the log in the hall too; Esc leaves

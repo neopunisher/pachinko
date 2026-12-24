@@ -24,7 +24,7 @@ export function makeWalk(blocked) {
     // dir: 1 when the player goes to the right, −1 to the left
     to(at, dir = 0) {
       const a = goal.p.clone(), b = at.p.clone(), pts = [a, b], y0 = goal.yaw, round = blocked(a, b); let E = 0;
-      if (round) { const d = x => Math.abs(x - a.x) + Math.abs(x - b.x), l = d(-AISLE) - d(AISLE); E = l > 1 || l > -1 && dir > 0 ? AISLE : -AISLE; pts.splice(1, 0, V(E, 0, a.z), V(E, 0, b.z)); }
+      if (round) { const d = x => Math.abs(x - a.x) + Math.abs(x - b.x), l = d(-AISLE) - d(AISLE), right = Math.cos(y0) < 0 ? -1 : 1; E = l > 1 || l > -1 && dir * right > 0 ? AISLE : -AISLE; pts.splice(1, 0, V(E, 0, a.z), V(E, 0, b.z)); }
       let len = 0; const P = pts.map((p, i) => ({ p, s: i ? len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z, pts.length < 3 ? p.y - pts[0].y : 0) : 0 })); if (round) for (const q of [P[1], P[2]]) q.p.y = a.y + (b.y - a.y) * q.s / len;
       const turns = [{ u: 0, yaw: y0 }]; if (round) { // it looks where it came from up to the corner, at the islands on the way past their ends, and then at where it is going
         const [, c1, c2] = P, mid = reach(y0, Math.sign(E) * Math.PI / 2, dir), end = reach(mid, at.yaw, dir); turns.push({ u: (c1.s - Math.min(130, c1.s)) / len, yaw: y0 }, { u: (c1.s + c2.s) / 2 / len, yaw: mid }, { u: (c2.s + Math.min(130, len - c2.s)) / len, yaw: end }, { u: 1, yaw: end });

@@ -136,13 +136,13 @@ const KIND = { hane: 'winged feather machine', vslot: 'V-pocket mechanical', lin
 function yen(n) { return '¥' + Math.round(n).toLocaleString(); }
 function gameAt(rec) {
   let o = full.get(rec); if (o) return o; const model = MODELS[rec.modelId], k = kinds.get(rec.modelId);
-  k.game = new Game(model, k.api, player, { toast, caption, cue: (name, e) => { if (rec === active) show.cue(name, e); }, ...recorder(model.id) }); full.set(rec, o = { game: k.game, get api() { return kinds.get(rec.modelId).api; } }); return o;
+  k.game = new Game(model, k.api, player, { toast, caption, cue: (name, e) => { if (rec === active) show.cue(name, e); }, ...recorder(rec) }); full.set(rec, o = { game: k.game, get api() { return kinds.get(rec.modelId).api; } }); return o;
 }
 // what a game reports while it is played: the record of the machine, and a note for a good payout
-function recorder(id) {
-  const r = () => save.of(id);
+function recorder(rec) {
+  const r = () => save.of(rec.modelId);
   return {
-    award(n) { r().won += n; if (n >= 10) toast('+' + n + ' balls', 'info', 1); },
+    award(n, label, e) { r().won += n; if (n >= 10 && label !== 'attacker') toast('+' + n + ' balls', 'info', 1); if (e) views.find(v => v.rec === rec)?.pay(n, e); },
     shot() { r().shots++; r().since++; }, hit() { r().hits++; r().since = 0; }, bigEnd(total) { r().best = Math.max(r().best, total); },
   };
 }
@@ -155,7 +155,7 @@ const views = [makeBallView(), makeBallView()]; for (const v of views) v.rec = n
 function takeAway(v) { const old = v.rec; v.rec = null; v.root.visible = false; if (old && !views.some(q => q.rec?.modelId === old.modelId)) kinds.get(old.modelId)?.api.counter.set(0, 0, 0); } // a machine without the player's balls counts none
 function showBalls(rec) {
   if (views.some(v => v.rec === rec)) return; const v = views.find(q => !q.rec) || views.find(q => q.rec !== leaving), k = kinds.get(rec.modelId); takeAway(v);
-  v.rec = rec; v.root.matrixAutoUpdate = true; v.root.position.copy(rec.pos); v.root.rotation.y = rec.ry; v.root.visible = true; parlor.root.add(v.root); v.setEnv(k.env); v.reset(player, k.api.slots);
+  v.rec = rec; v.root.matrixAutoUpdate = true; v.root.position.copy(rec.pos); v.root.rotation.y = rec.ry; v.root.visible = true; parlor.root.add(v.root); v.setEnv(k.env, MODELS[rec.modelId].era === 'antique'); v.reset(player, k.api.slots);
 }
 
 // ---------------------------------------------------------------- moving about: walk.js knows the way, in the hall's coordinates
@@ -168,6 +168,11 @@ const seat = () => close ? { p: V3(0, 1.6, closeDistance() * zoom), look: V3(0, 
 const placeAt = (rec, s) => facing(s.p.applyMatrix4(rec.at), s.look.applyMatrix4(rec.at));
 // a step back from a machine: its row, from as far off as the aisle allows
 const overlook = rec => { const x = clamp(rec.pos.x, -120, 120), d = rec.pos.z > 0 ? 300 : 225, m = V3(x, EYE, rec.pos.z), s = Math.cos(rec.ry); return { p: m.clone().add(V3(0, 42, d * s)), look: m.add(V3(0, 0, 0)) }; };
+// a whole row: from its end (side 1: where x is above 0), looking down it as far askew as the shape of the window asks for
+function downRow(r, side) {
+  const d = r.z > 0 ? 300 : 225, half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect); let a = 0; while (a < 1.08 - half && d * (Math.tan(a + half) - Math.tan(a - half)) < LONG) a += 0.02;
+  const x = side * clamp(LONG / 2 + d * Math.tan(a - half), 0, 330); return { p: V3(x, EYE + 42, r.z + d * r.s), look: V3(x - side * d * Math.tan(a), EYE, r.z) };
+}
 let view = null; // where the walk ends, for the mouse to take over from: { look, in hall coordinates }
 function aim() { // the camera follows the walk
   camera.position.copy(walk.eye.p); parlor.root.localToWorld(camera.position); camera.rotation.set(walk.eye.pitch, walk.eye.yaw + parlor.root.rotation.y, 0, 'YXZ');
@@ -189,7 +194,7 @@ function keepIn() { // looking round the hall: the eye stays in the room and out
 }
 const headFor = (place, look, dir) => { walk.to(place, dir); view = { look }; };
 const headForSeat = dir => { const s = seat(), look = s.look.clone().applyMatrix4(active.at); headFor(placeAt(active, s), look, dir); };
-function toggleClose() { standUp(); close = !close; zoom = 1; headForSeat(); }
+function toggleClose() { standUp(); show.close = close = !close; zoom = 1; headForSeat(); }
 
 // the balls on the board of the machine that was left go back to the player, and the house plays it again
 function settle() { if (!leaving) return; player.pour(full.get(leaving).game.clearBalls(), 400); leaving = null; }
@@ -201,7 +206,7 @@ function leave() {
 const body = to => { for (const c of ['overview', 'play', 'flying']) document.body.classList.toggle(c, c === to); };
 // to a machine. dir: 1 to the right, -1 to the left. On the way it can be sent elsewhere at any time
 function pickMachine(rec, dir = 0) {
-  if (!rec || rec === active) return; if (mode === 'play') leave(); standUp(); if (hovered) { hovered.glow.visible = false; hovered = null; setTip(''); }
+  if (!rec || rec === active) return; if (mode === 'play') leave(); standUp(); unmark();
   active = last = rec; mode = 'fly'; body('flying'); renderer.domElement.style.cursor = '';
   if (leaving === rec) leaving = null; else if (leaving?.modelId === rec.modelId) settle(); // back to the one just left: its balls still roll. One of the same kind: a model shows one game
   parlor.give(rec, gameAt(rec).game); count(full.get(rec).api); showBalls(rec); audio.warm(rec.modelId, ...(MODELS[rec.modelId].era === 'antique' ? ['fever_classic'] : ['reach', 'fever'])); headForSeat(dir);
@@ -210,7 +215,12 @@ function overview() {
   if (mode === 'overview' || !active) return; const rec = active; if (mode === 'play') leave(); standUp();
   active = null; mode = 'fly'; body('flying'); const o = overlook(rec); headFor(facing(o.p, o.look), o.look, 0);
 }
-function step(dir) { const all = parlor.machines, i = all.indexOf(active ?? last ?? all[0]); pickMachine(all[(i + dir + all.length) % all.length], dir); }
+// the arrows: at a machine to the one beside it, standing in the hall from row to row
+function step(dir) { if (!active) return toRow(dir); const all = parlor.machines; pickMachine(all[(all.indexOf(active) + dir + all.length) % all.length], dir); }
+function toRow(dir) {
+  const R = parlor.rows, per = parlor.machines.length / R.length, v = rowInView(), i = walk.on ? Math.floor(last.id / per) : R.findIndex(r => r.z === v.z && r.ry === v.ry), k = (i + dir + R.length) % R.length, row = parlor.machines.slice(k * per, (k + 1) * per);
+  standUp(); unmark(); const x = walk.eye.p.x, o = downRow(R[k], Math.abs(x) > 30 ? Math.sign(x) : dir * R[i].s), far = r => Math.abs(r.pos.x - o.look.x); last = row.reduce((a, b) => far(b) < far(a) ? b : a); mode = 'fly'; body('flying'); headFor(facing(o.p, o.look), o.look, dir); toast(`Row ${k + 1} of ${R.length} · ${row[0].label}–${row[per - 1].label.slice(3)}`, 'info', 2);
+}
 // the walk is over
 function arrive() {
   if (!active) { mode = 'overview'; body('overview'); renderer.domElement.style.cursor = 'grab'; return; }
@@ -234,13 +244,16 @@ addEventListener('blur', dropInput); addEventListener('pointercancel', dropInput
 addEventListener('click', e => { if (e.detail) e.target.closest?.('button')?.blur(); });
 const ACT = { buy: () => buy(), cash: () => cashOut(), exit: () => overview(), help: () => $('help').classList.toggle('faded'), sound: () => toggleSound() };
 function setTip(t) { $('hover').textContent = t; }
+function unmark() { if (hovered) { hovered.glow.visible = false; hovered = null; setTip(''); } } // no machine is under the pointer any more
 function clearBtn() { if (btnDown) btnDown.down = false; if (btnHover) btnHover.hover = false; btnDown = btnHover = null; }
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if (e.repeat && k !== ' ' && k !== 'arrowdown' || e.metaKey || e.ctrlKey || e.altKey) return; // held keys act once; browser shortcuts are left alone
   if (k === 'm') toggleSound();
   if (k === 'n') toast(audio.toggleMusic() ? audio.on ? 'Music on' : 'Music on, but the sound is off (M)' : 'Music off', 'info', 1.6);
   if (k === 'l') toggleLog();
+  if (k === 'escape' && !$('logp').hidden) { e.preventDefault(); toggleLog(false); return; } // first the log, then the machine
   if (k === 'arrowleft' || k === 'arrowright' || k === 'q' || k === 'e' || k === '[' || k === ']') { e.preventDefault(); step(k === 'arrowleft' || k === 'q' || k === '[' ? -1 : 1); }
+  else if (!active && (k === 'arrowup' || k === 'arrowdown')) { e.preventDefault(); if (!e.repeat) toRow(k === 'arrowup' ? 1 : -1); } // forward, deeper into the hall, or back
   else if (k === 'tab' || k === 'escape') { e.preventDefault(); overview(); }
   else if (mode === 'play') {
     const g = full.get(active).game;
@@ -259,7 +272,9 @@ addEventListener('keyup', e => { if (e.key !== ' ' && e.key !== 'ArrowDown') ret
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), poseM = new THREE.Matrix4(); let down = null;
 function setMouse(e) { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera); if (mode === 'play') ray.ray.applyMatrix4(show.inverse(poseM)); } // (the cabinet may have been turned over)
 function hitButton(api) { const h = ray.intersectObjects(api.buttons.map(b => b.hit), false); return h.length ? h[0].object.userData.btn : null; }
+const machineAt = e => { setMouse(e); return ray.intersectObjects(parlor.hits.filter(h => h.userData.machine.group.visible), false)[0]?.object.userData.machine ?? null; };
 renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.button || !e.isPrimary) return; // the left button or the first finger
   down = { x: e.clientX, y: e.clientY };
   if (mode !== 'play') return; setMouse(e); const o = full.get(active), b = hitButton(o.api);
   if (b) { btnDown = b; b.down = true; controls.enabled = false; audio.stop?.(); renderer.domElement.setPointerCapture(e.pointerId); }
@@ -268,7 +283,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
 renderer.domElement.addEventListener('pointermove', e => {
   if (mode === 'play' && (dragHandle || btnDown)) return;
   if (mode === 'overview') {
-    setMouse(e); const r = ray.intersectObjects(parlor.hits.filter(h => h.userData.machine.group.visible), false)[0]?.object.userData.machine ?? null; if (r !== hovered) { if (hovered) hovered.glow.visible = false; hovered = r; if (r) r.glow.visible = true; setTip(r ? `${MODELS[r.modelId].name}  ${r.label} — click to sit down` : ''); renderer.domElement.style.cursor = r ? 'pointer' : 'grab'; }
+    const r = machineAt(e); if (r !== hovered) { if (hovered) hovered.glow.visible = false; hovered = r; if (r) r.glow.visible = true; setTip(r ? `${MODELS[r.modelId].name}  ${r.label} — click to sit down` : ''); renderer.domElement.style.cursor = r ? 'pointer' : 'grab'; }
   } else if (mode === 'play') {
     setMouse(e); const api = full.get(active).api, b = hitButton(api);
     if (b !== btnHover) { if (btnHover) btnHover.hover = false; btnHover = b; if (b) b.hover = true; setTip(b ? b.tip : ''); }
@@ -277,14 +292,15 @@ renderer.domElement.addEventListener('pointermove', e => {
   }
 });
 addEventListener('pointerup', e => {
+  if (!e.isPrimary) return;
   if (mode === 'play' && btnDown) { const b = btnDown; b.down = false; btnDown = null; controls.enabled = true; setMouse(e); if (hitButton(full.get(active).api) === b) ACT[b.id]?.(); }
   else if (mode === 'play' && dragHandle) { full.get(active).game.release(); dragHandle = null; controls.enabled = true; }
-  else if (mode === 'overview' && down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5 && e.target === renderer.domElement && hovered) pickMachine(hovered);
+  else if (mode === 'overview' && down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < (e.pointerType === 'touch' ? 14 : 5) && e.target === renderer.domElement) pickMachine(machineAt(e)); // (a finger never hovers)
   down = null;
 });
 $('snd').onclick = () => toggleSound();
 function toggleSound() { const on = audio.toggle(); $('snd').textContent = on ? '🔊 ON' : '🔇 OFF'; $('snd').classList.toggle('on', on); if (on) audio.coin(); }
-function buy() { if (mode !== 'play') return; track.note('buy', { balls: 250, yen: 1000 }); player.spent += 1000; player.pour(250, 150); audio.coin(); toast('+250 balls · ¥1,000', 'info', 1.2); }
+function buy() { if (mode !== 'play') return; track.note('buy', { balls: 250, yen: 1000 }); player.spent += 1000; player.pour(250, 150); audio.coin(); if (player.shots) toast('+250 balls · ¥1,000', 'info', 1.2); else toast('+250 balls · hold Space or ↓, or the handle, to charge · let go to shoot', 'info', 6); }
 function cashOut() {
   if (mode !== 'play') return; const n = player.tray + player.pourQ; if (n < 1) return; full.get(active).game.auto = 0;
   track.note('cashout', { balls: n, yen: n * 4 }); player.bank += n * 4; player.tray = 0; player.pourQ = 0; audio.coin(); toast(`Cashed out ${n} balls = ${yen(n * 4)}`, 'win', 3);
@@ -393,5 +409,5 @@ addEventListener('dragover', e => { e.preventDefault(); document.body.classList.
 addEventListener('dragleave', () => document.body.classList.remove('drop'));
 addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drop'); const f = [...(e.dataTransfer?.files || [])].filter(f => /\.zip$/i.test(f.name)); if (f.length) installPack(...f); else toast('Drop a machine pack (.zip)', 'info', 3); });
 if (packErrors.length) toast(`${packErrors.length} machine pack(s) failed to load — see the console`, 'info', 6);
-window.__p = { relief, composer, MODELS, ORDER, installPack, packErrors, ao, track, audio, advance(sec, draw = true) { for (let t = 0; t < sec; t += 1 / 60) frame(0, 1 / 60, draw); }, get mode() { return mode; }, pickMachine, get parlor() { return parlor; }, player, full, get game() { return active && full.get(active)?.game; }, get api() { return active && full.get(active)?.api; }, overview, camera, controls, step, buy, cashOut, enterPlay, renderer, scene, stage, walk, pace, fit, kinds, show, THREE };
+window.__p = { relief, composer, MODELS, ORDER, installPack, packErrors, ao, track, audio, advance(sec, draw = true) { for (let t = 0; t < sec; t += 1 / 60) frame(0, 1 / 60, draw); }, get mode() { return mode; }, pickMachine, get parlor() { return parlor; }, player, full, get game() { return active && full.get(active)?.game; }, get api() { return active && full.get(active)?.api; }, overview, camera, controls, step, buy, cashOut, enterPlay, renderer, scene, stage, walk, rowInView, pace, fit, kinds, show, THREE };
 loading.remove();

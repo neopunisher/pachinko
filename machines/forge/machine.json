@@ -59,7 +59,7 @@
   }
  },
  "physics": {
-  "gravity": 400,
+  "gravity": 400, "launch": { "rate": 0.6, "scatter": 0.016 },
   "cool": 0.1
  },
  "show": {

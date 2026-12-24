@@ -32,7 +32,7 @@ export default (m, L) => {
     s += seal(bx(-8.6), by(-12.3), 0.82) + `<g transform="translate(${bx(8.8)} ${by(-12.3)}) scale(-1 1)">${seal(0, 0, 0.82)}</g>`;
     for (const [x, y, k, c] of [[-4.6, 11.4, 22, GOLD], [9.6, 14.6, 20, BLUE], [-7.6, 15.6, 17, BLUE], [15.6, 12.6, 18, GOLD], [-16, 3.4, 18, GOLD], [6.4, 9.2, 15, GOLD], [-2.6, 7.4, 16, BLUE]]) s += up(0.7, star(bx(x), by(y), k, k * 0.44, 5, c, e(2)));
     for (const d of L.decor) if (d.type === 'pocket' && d.id.startsWith('ring')) s += up(0.6, circle(bx(d.x), by(d.y) - 4, 47, 'none', `stroke="${INK}" stroke-width="15"`), circle(bx(d.x), by(d.y) - 4, 47, 'none', `stroke="${GOLD}" stroke-width="10" stroke-dasharray="20 12"`));
-    const A = find('attacker'); return s + up(0.5, rrect(bx(A.x) - 104, by(A.y - 2.55) - 18, 208, 36, 9, RED, `stroke="${GOLD}" stroke-width="3.5"`)) + up(1, text('GRAND FINALE', bx(A.x), by(A.y - 2.55), 20, GOLD, { font: SERIF, spacing: 2 }));
+    const A = find('attacker'); return s + up(0.5, rrect(bx(A.x) - 72, by(A.y - 2.55) - 18, 196, 36, 9, RED, `stroke="${GOLD}" stroke-width="3.5"`)) + up(1, text('GRAND FINALE', bx(A.x) + 26, by(A.y - 2.55), 19, GOLD, { font: SERIF, spacing: 1.5 }));
   }, ({ doc }) => {
     let s = up(0.3, rect(0, 0, BW, BH, doc.pattern(64, 64, rect(0, 0, 64, 64, BLUE) + star(16, 16, 9, 4, 5, 'rgba(239,181,46,.55)') + star(48, 48, 9, 4, 5, 'rgba(247,236,208,.4)'))));
     return s + ticket(doc, bx(-16.1), by(20.6), -14, GOLD, 'ADMIT', 'ONE') + ticket(doc, bx(16.1), by(20.6), 14, GOLD, 'ROW A', 'No 77') + ticket(doc, bx(-17), by(-10.2), 10, CREAM, 'MATINEE', '2 PM') + ticket(doc, bx(17), by(-10.2), -10, CREAM, 'EVENING', '7 PM');

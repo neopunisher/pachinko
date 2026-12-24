@@ -18,7 +18,7 @@ const HEADS = [{ x: -86, y: 46, z: -44 }, { x: -58, y: 46, z: -44 }, { x: -33, y
 export function makeShow({ scene, camera, renderer, depth, envs, roomEnv }) {
   const haze = new Haze(camera, depth), smoke = makeSmoke(renderer), ribbons = makeRibbons(), sparks = makeSparks(ribbons), rig = makeRig(envs.modern, HEADS), root = new THREE.Group(), built = new Map(), ease = (v, to, dt, k) => v + (to - v) * (1 - Math.exp(-dt * k));
   const mirror = makeMirror(renderer, envs.modern); root.add(rig.root, ribbons.mesh); root.visible = false; scene.add(root); smoke.clear();
-  let now = null, power = 0, jolt = 0, joltT = 1, glows = 0, beams = 0; const u = haze.u, m = new THREE.Matrix4(), spinM = new THREE.Matrix4(), v = V3(), kept = V3(), stand = { angle: 0, turn: 0, x: 0, y: 0, lift: 0, c: 1, s: 0 }, room = { c: [new THREE.Color(), new THREE.Color(), new THREE.Color()], k: [420, 420, 700] };
+  let now = null, power = 0, near = 0, jolt = 0, joltT = 1, glows = 0, beams = 0; const u = haze.u, m = new THREE.Matrix4(), spinM = new THREE.Matrix4(), v = V3(), kept = V3(), stand = { angle: 0, turn: 0, x: 0, y: 0, lift: 0, c: 1, s: 0 }, room = { c: [new THREE.Color(), new THREE.Color(), new THREE.Color()], k: [420, 420, 700] };
   // what a scene works with
   const S = {
     eye: camera.position,
@@ -55,14 +55,15 @@ export function makeShow({ scene, camera, renderer, depth, envs, roomEnv }) {
       const want = !!(alone && now && now.id === alone.modelId && api.on); power = want ? Math.min(1, power + dt / 0.9) : Math.max(0, power - dt / 0.16); root.visible = haze.enabled = power > 0; S.power = power; S.t = time; S.dt = dt;
       const sim = alone && game ? game.sim : null, fx = game?.mach?.fx, turn = sim && !calm.matches ? sim.turn : 0; S.game = game; S.sim = sim; S.big = sim ? game.big : null; S.roll = ease(S.roll, sim && game.roll ? 1 : 0, dt, 2.2); S.win = ease(S.win, sim && game.big ? 1 : 0, dt, 3); S.tense = ease(S.tense, sim && !game.big ? Math.min(1, (fx?.reach ?? 0) * 0.7) : 0, dt, 3); if (sim && game.hole) { S.hole.x = game.hole.x; S.hole.y = game.hole.y; }
       // the cabinet: it hovers, turns with the sim and is pushed by its quakes
-      stand.turn = turn; stand.angle = sim ? turn : stand.angle + (Math.round(stand.angle / TAU) * TAU - stand.angle) * (1 - Math.exp(-dt * 12)); const up = (now?.hover ?? 0) * power; const over = Math.sin(stand.angle / 2) ** 2; stand.lift = up ? up + Math.sin(time * 0.9) * 0.55 * power : 0; stand.lift -= over * 9; // (upside down its heavy foot is on top: it moves down and back, to stay in the picture)
+      stand.turn = turn; stand.angle = sim ? turn : stand.angle + (Math.round(stand.angle / TAU) * TAU - stand.angle) * (1 - Math.exp(-dt * 12)); const up = (now?.hover ?? 0) * power; const over = Math.sin(stand.angle / 2) ** 2; stand.lift = up ? up + Math.sin(time * 0.9) * 0.55 * power : 0; near += ((api.close ? 1 : 0) - near) * (1 - Math.exp(-dt * 5)); const mid = PIVOT + (0.3 - PIVOT) * near, far = over * (1 - near); stand.lift -= far * 9; // (upside down its heavy foot is on top: it moves down and back, to stay in the picture. Seen close up it turns round the middle of the board instead)
       stand.x = (sim?.sway.x ?? 0) * 1.6; stand.y = stand.lift + (sim?.sway.y ?? 0) * 1.6 + (calm.matches ? 0 : (now?.hop ?? 0) * power); /* hop: it jumps to the music */ stand.c = Math.cos(stand.angle); stand.s = Math.sin(stand.angle); api.wide = Math.min(1, Math.abs(stand.s) * 3 + (stand.c < 0 ? 1 : 0) + up / 6);
-      m.makeRotationZ(stand.angle).setPosition(stand.x - (-stand.s * PIVOT), stand.y + PIVOT - stand.c * PIVOT, -17 * over);
+      m.makeRotationZ(stand.angle).setPosition(stand.x - (-stand.s * mid), stand.y + mid - stand.c * mid, -17 * far);
+      const mx = stand.x + stand.s * (mid - PIVOT), my = stand.y + mid - stand.c * (mid - PIVOT); // where the cabinet's own middle is now, for the smoke
       jolt = Math.max(0, jolt); joltT = Math.max(0, joltT - dt / (S.joltFor || 1)); glows = beams = 0; mirror.show(now?.room, power * power, now?.shine ?? 1); if (power <= 0) { smoke.puffs = 0; return; }
       S.pullSparks = 0; now?.lights(S); now?.update(dt, S); if (now?.under) { now.under.matrix.copy(m); now.under.matrixWorldNeedsUpdate = true; }
       rig.flares(camera.position); sparks.update(dt, time, pull); ribbons.uniforms.tall.value = renderer.domElement.height; ribbons.done(time);
-      for (const q of [u, haze.lay]) { q.t.value = time % 600; q.power.value = power; q.cab.value.set(stand.c, stand.s, stand.x, stand.y + PIVOT); } u.glows.value = glows; u.beams.value = beams;
-      smoke.step(dt, { c: stand.c, s: stand.s, x: stand.x, y: stand.y + PIVOT }, sim && !calm.matches ? sim.turnV * 1.15 : 0); u.tDye.value = haze.lay.tDye.value = smoke.texture;
+      for (const q of [u, haze.lay]) { q.t.value = time % 600; q.power.value = power; q.cab.value.set(stand.c, stand.s, mx, my); } u.glows.value = glows; u.beams.value = beams;
+      smoke.step(dt, { c: stand.c, s: stand.s, x: mx, y: my }, sim && !calm.matches ? sim.turnV * 1.15 : 0); u.tDye.value = haze.lay.tDye.value = smoke.texture;
     },
     // in: the matrix of a machine at rest. out: as it stands now
     pose: (at, to) => to.multiplyMatrices(at, m), inverse: to => to.copy(m).invert(),

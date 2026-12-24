@@ -15,9 +15,9 @@ export default (m, L) => {
     // the dish's surround: a compass rose with degree ticks
     const B = L.decor.find(d => d.type === 'bowl'), cx = bx(B.x), cy = by(B.y), R0 = (B.r + 3.6) * BPX;
     s += up(-0.4, circle(cx, cy, R0 + 34, NAVY, 'opacity=".88"')) + up(0.8, circle(cx, cy, R0 + 34, 'none', `stroke="${GOLD}" stroke-width="5"`)) + up(0.4, circle(cx, cy, R0 - 8, 'none', `stroke="${GOLD}" stroke-width="2"`));
-    for (let i = 0; i < 72; i++) { const a = i * 5 * Math.PI / 180, q = i % 6 ? 12 : 26; s += up(0.5, line(cx + Math.cos(a) * (R0 + 30), cy + Math.sin(a) * (R0 + 30), cx + Math.cos(a) * (R0 + 30 - q), cy + Math.sin(a) * (R0 + 30 - q), GOLD, i % 6 ? 2 : 4)); }
+    for (let i = 0; i < 72; i++) if (i % 36) { const a = i * 5 * Math.PI / 180, q = i % 6 ? 12 : 26; s += up(0.5, line(cx + Math.cos(a) * (R0 + 30), cy + Math.sin(a) * (R0 + 30), cx + Math.cos(a) * (R0 + 30 - q), cy + Math.sin(a) * (R0 + 30 - q), GOLD, i % 6 ? 2 : 4)); }
     s += at(cx, cy, 0, 1, compass(R0 - 14, 'opacity=".95"'));
-    for (const [t, a] of [['N', -90], ['E', 0], ['S', 90], ['W', 180]]) s += up(0.9, text(t, cx + Math.cos(a * Math.PI / 180) * (R0 + 62), cy + Math.sin(a * Math.PI / 180) * (R0 + 62), 34, GOLD, { font: SERIF }));
+    for (const [t, x, y] of [['N', 0, 24 - R0], ['E', R0 + 13, 0], ['W', -R0 - 13, 0]]) s += up(0.9, text(t, cx + x, cy + y, 27, GOLD, { font: SERIF })); // (south lies under the well)
     // constellations
     const con = (pts, links) => links.map(([a, b]) => line(bx(pts[a][0]), by(pts[a][1]), bx(pts[b][0]), by(pts[b][1]), '#fff6d0', 2.5, 'opacity=".7" stroke-dasharray="2 7"')).join('') + up(0.7, pts.map(([x, y, q = 9]) => star(bx(x), by(y), q, q * 0.36, 4, '#fff6d0') + circle(bx(x), by(y), q * 0.3, '#fff')));
     s += con([[-15.2, 9.6, 12], [-12.8, 12.8], [-10.6, 15.6, 14], [-7.2, 16.4], [-5.6, 13.6], [-9.2, 10.4]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 1]]);
@@ -35,7 +35,7 @@ export default (m, L) => {
       if (d.type === 'wing' && !d.style?.shield) s += at(bx(d.x), by(d.y - 0.3), 0, 1, up(0.4, circle(0, 0, 2.3 * BPX, NAVY, `stroke="${GOLD}" stroke-width="5" opacity=".9"`)), up(0.7, star(0, 0, 58, 22, 8, hexA(GOLD, 0.5))));
       if (d.type === 'pocket' && d.id === 'well') s += up(0.55, rrect(bx(d.x) - 88, by(d.y - 1.8) - 15, 176, 30, 8, NAVY, `stroke="${GOLD}" stroke-width="2"`)) + up(1, text('WISHING WELL', bx(d.x), by(d.y - 1.8), 15, GOLD, { spacing: 2 }));
       if (d.type === 'pocket' && d.role === 'side') s += at(bx(d.x), by(d.y - 0.2), 0, 1, up(0.6, star(0, 0, 56, 24, 5, GOLD, `stroke="${NAVY}" stroke-width="4"`)));
-      if (d.type === 'dome') s += at(bx(d.x), by(d.y), 0, 1, sunburst(0, 0, 16, ['rgba(255,236,170,.55)', 'rgba(255,255,255,0)'], 96, 0.16), (([x, y]) => up(0.9, text('NORTH STAR', bx(x) - bx(d.x), by(y) - by(d.y), 16, GOLD, { spacing: 3 })))(freeSpot(L, d.x, d.y + 2.6, 5.3, 0.45, { reach: 3.5 })));
+      if (d.type === 'dome') s += at(bx(d.x), by(d.y), 0, 1, sunburst(0, 0, 16, ['rgba(255,236,170,.55)', 'rgba(255,255,255,0)'], 96, 0.16));
     }
     return s;
   }, ({ doc, r }) => {

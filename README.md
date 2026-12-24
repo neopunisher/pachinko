@@ -26,10 +26,15 @@ Then open http://127.0.0.1:8765. It wants a keyboard, a desktop-sized window and
 | Key | |
 | --- | --- |
 | hold Space or ↓, let go | pull the shooter and fire |
-| ← → | previous, next machine |
+| ← → | previous, next machine; standing in the hall: from row to row |
+| Enter | in the hall: sit down |
+| A | auto-shoot at the last pull |
+| Z | close-up of the board |
 | Esc | back to the hall |
 | B, C | buy balls, cash out |
 | M, N | sound, music only |
+| X | room effects of the future machines on or off |
+| L, H | play log, help |
 
 ## The machines
 

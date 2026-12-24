@@ -80,7 +80,7 @@
   }
  },
  "physics": {
-  "gravity": 400
+  "gravity": 400, "launch": { "vmin": 190, "rate": 0.68, "scatter": 0.02 }
  },
  "rules": {
   "kind": "hane",

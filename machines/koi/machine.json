@@ -34,7 +34,7 @@
       ]
     }
   },
-  "physics": { "gravity": 400 },
+  "physics": { "gravity": 400, "launch": { "rate": 0.7, "scatter": 0.02 } },
   "rules": { "kind": "mech", "odds": 35, "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 4, "payRound": 15, "roundTime": 30, "wingOpen": 4.5 },
   "board": {
     "art": "art/board.svg",

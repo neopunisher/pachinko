@@ -44,8 +44,8 @@
       ]
     }
   },
-  "physics": { "gravity": 400 },
-  "rules": { "kind": "collect", "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 4, "payRound": 15, "roundTime": 30, "wingOpen": 2 },
+  "physics": { "gravity": 400, "launch": { "vmin": 220, "rate": 0.72, "scatter": 0.018 } },
+  "rules": { "kind": "collect", "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 4, "payRound": 15, "roundTime": 30, "wingOpen": 2.5 },
   "board": {
     "art": "art/board.svg",
     "frame": { "type": "circle" },

@@ -72,7 +72,7 @@
  "physics": {
   "gravity": 400,
   "launch": {
-   "vmin": 164.6,
+   "rate": 0.85, "scatter": 0.008, "vmin": 164.6,
    "vmax": 181
   }
  },

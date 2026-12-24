@@ -180,7 +180,8 @@ export function buildHandle(c) {
     for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.5, gr = cast(new THREE.Mesh(c.rboxAt(1.5, 1.0, 1.5, 0, 0, 0, 0.35, 4), S.trim)), pad = cast(new THREE.Mesh(c.rboxAt(1.1, 0.72, 0.3, 0, 0, 0.72, 0.12, 2), S.knurled)); gr.add(pad); gr.position.set(Math.cos(a) * 4.0, Math.sin(a) * 4.0, 2.6); gr.rotation.z = a; knob.add(gr); }
     halo = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), new THREE.MeshBasicMaterial({ map: c.T.spot, color: hc, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false })); halo.position.z = -0.15; handle.add(halo);
   }
+  const mark = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(5.02, 0), new THREE.Vector2(5.75, 0.36), new THREE.Vector2(5.75, -0.36)]), { depth: 0.08, bevelEnabled: false }), c.lampMat('#ff9a2a', 0.75)); mark.position.z = old ? -0.35 : -0.4; mark.visible = false; handle.add(mark); // points at the end of the last pull
   group.add(handle);
   const hitbox = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 6, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ visible: false })); hitbox.position.copy(handle.position); hitbox.position.z += 1.5; hitbox.name = 'handle'; group.add(hitbox);
-  return { handle, knob, halo, haloMat, hitbox };
+  return { handle, knob, halo, haloMat, hitbox, mark };
 }

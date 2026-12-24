@@ -42,7 +42,7 @@
       ]
     }
   },
-  "physics": { "gravity": 400 },
+  "physics": { "gravity": 400, "launch": { "rate": 0.78, "scatter": 0.014 } },
   "rules": { "kind": "bowl", "missOpens": [ "catchL", "catchR" ], "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 4, "payRound": 15, "roundTime": 30, "wingOpen": 8 },
   "board": {
     "art": "art/board.svg",

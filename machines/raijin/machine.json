@@ -1,84 +1,267 @@
 {
-  "format": "pachinko-pack/1",
-  "id": "raijin",
-  "name": "CR RAIJIN GOLD 319",
-  "maker": "KAMINARI",
+ "format": "pachinko-pack/1",
+ "id": "raijin",
+ "name": "CR RAIJIN GOLD 319",
+ "maker": "KAMINARI",
   "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
-  "tagline": "雷神ゴールド",
-  "era": "modern",
-  "palette": { "a": "#ffb81c", "b": "#7df9ff", "c": "#fff06a", "bg1": "#4a2400", "bg2": "#150a00", "led": [ "#ffb81c", "#fff06a", "#7df9ff", "#ffffff" ] },
-  "style": { "cabinet": "#b0841c", "tray": "#ff9a00", "handle": "#ffb81c" },
-  "display": { "kind": "lcd", "scene": "reels" },
-  "story": {
-    "premise": "The thunder god keeps his gold above the clouds and beats eight drums to guard it. The odds up here are the longest in the hall, but every ball through the charge gate winds a drum tighter, and a full ring strikes like the fever.",
-    "howto": "Start pocket → spin · 1/319 · CHARGE gate ×6 → the next spin runs at 1/31.9 · fever 1/31.9",
-    "cast": [
-      {
-        "name": "Raijin",
-        "role": "thunder god; his ring of eight drums is the charge meter"
-      }
-    ],
-    "lines": {
-      "idle": [
-        "BEAT THE DRUMS",
-        "CHARGE THE RING"
-      ],
-      "charged": [
-        "FULL CHARGE!  雷"
-      ],
-      "reach": [
-        "REACH"
-      ],
-      "superReach": [
-        "THUNDER REACH!!"
-      ],
-      "cut": [
-        "雷鳴!!",
-        "GOLD STRIKE!",
-        "激アツ!!"
-      ],
-      "win": [
-        "THUNDER BONUS  大当り"
-      ],
-      "fever": [
-        "GOLD FEVER!!  大当り"
-      ],
-      "round": [
-        "THE VAULT OPENS"
-      ],
-      "end": [
-        "THE STORM PASSES"
-      ]
-    }
-  },
-  "physics": { "gravity": 400 },
-  "rules": { "kind": "lcd", "odds": 319, "oddsHigh": 31.9, "support": 100, "st": 150, "kakuhenShare": 0.7, "rounds": 6, "perRound": 10, "payRound": 15, "roundTime": 25, "wingOpen": 2.4, "charge": { "need": 6, "label": "CHARGE" } },
-  "board": {
-    "art": "art/board.svg",
-    "frame": { "type": "arch" },
-    "elements": [
-      { "type": "lcd", "x": 0, "y": 8.6, "stage": { "delay": 0.7, "accept": 0.2 } },
-      { "type": "warp", "x": -12.55, "y": 8.9, "tx": 0, "ty": 15.95 },
-      { "type": "gate", "id": "gate", "x": 15, "y": 9.5, "opens": [ "denchu" ] },
-      { "type": "pocket", "id": "start", "role": "start", "pay": 2, "x": 0, "y": -7, "hw": 1, "funnel": 1.5, "guides": true },
-      { "type": "tulip", "id": "denchu", "role": "denchu", "pay": 2, "x": 9.5, "y": -9.8, "hw": 1 },
-      { "type": "attacker", "id": "attacker", "x": 9.5, "y": -16.9, "hw": 2.9 },
-      { "type": "pocket", "id": "sideL", "role": "side", "pay": 1, "x": -15.2, "y": -12.5, "hw": 0.75, "funnel": 0.3 },
-      { "type": "pocket", "id": "sideR", "role": "side", "pay": 1, "x": 15.8, "y": -10.5, "hw": 0.75, "funnel": 0.3 },
-      { "type": "windmill", "x": -12.8, "y": 0.2 },
-      { "type": "windmill", "x": 12.2, "y": 1.2 },
-      { "type": "windmill", "x": -6.2, "y": -12.2 },
-      { "type": "windmill", "x": 3.2, "y": -12.8 },
-      { "type": "gate", "id": "charge", "role": "charge", "x": -15.2, "y": -4.6 }
-    ],
-    "nails": [
-      { "type": "sweep", "cx": 0, "cy": 4, "r": 19, "a0": 40, "a1": 0, "step": 5.1 }, { "type": "column", "x": 19, "y0": 3.7, "y1": -18.5, "step": 1.7 },
-      { "type": "column", "x": -17.35, "y0": 2.4, "y1": -8, "step": 1.7 },
-      { "type": "hex", "x0": -18.4, "x1": 18.4, "y0": 21.5, "y1": -19, "dx": 1.8, "dy": 1.4 }
-    ]
-  },
-  "art": {
-    "symbols": "art/symbols.svg",
-    "screen": "art/screen.svg"
+ "tagline": "雷神ゴールド",
+ "era": "modern",
+ "palette": {
+  "a": "#ffb81c",
+  "b": "#7df9ff",
+  "c": "#fff06a",
+  "bg1": "#4a2400",
+  "bg2": "#150a00",
+  "led": [
+   "#ffb81c",
+   "#fff06a",
+   "#7df9ff",
+   "#ffffff"
+  ]
+ },
+ "style": {
+  "cabinet": "#b0841c",
+  "tray": "#ff9a00",
+  "handle": "#ffb81c"
+ },
+ "display": {
+  "kind": "lcd",
+  "scene": "reels"
+ },
+ "story": {
+  "premise": "The thunder god keeps his gold above the clouds. The odds up here are the longest in the hall, but every ball that strikes a drum winds the storm tighter, and three full drums hit like the fever.",
+  "howto": "Start pocket → spin · 1/319 · light up all three drums, two with soft shots and one with hard ones → the next spin runs at 1/31.9 · shoot right in fever and jackpots",
+  "cast": [
+   {
+    "name": "Raijin",
+    "role": "thunder god; the ring of drums on his screen is the charge meter"
+   }
+  ],
+  "lines": {
+   "idle": [
+    "BEAT THE DRUMS",
+    "CHARGE THE RING"
+   ],
+   "charged": [
+    "FULL CHARGE!  雷"
+   ],
+   "reach": [
+    "REACH"
+   ],
+   "superReach": [
+    "THUNDER REACH!!"
+   ],
+   "cut": [
+    "雷鳴!!",
+    "GOLD STRIKE!",
+    "激アツ!!"
+   ],
+   "win": [
+    "THUNDER BONUS  大当り"
+   ],
+   "fever": [
+    "GOLD FEVER!!  大当り"
+   ],
+   "round": [
+    "THE VAULT OPENS"
+   ],
+   "end": [
+    "THE STORM PASSES"
+   ]
   }
+ },
+ "physics": {
+  "gravity": 400, "launch": { "rate": 0.95, "scatter": 0.012 }
+ },
+ "rules": {
+  "kind": "lcd",
+  "odds": 319,
+  "oddsHigh": 31.9,
+  "support": 50,
+  "st": 150,
+  "kakuhenShare": 0.55,
+  "rounds": 6,
+  "perRound": 8,
+  "payRound": 14,
+  "roundTime": 25,
+  "wingOpen": 2.4,
+  "charge": {
+   "need": 120,
+   "each": 40,
+   "label": "CHARGE"
+  }
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "elements": [
+   {
+    "type": "lcd",
+    "x": 0,
+    "y": 8.6,
+    "stage": {
+     "delay": 0.7,
+     "accept": 0.2
+    }
+   },
+   {
+    "type": "warp",
+    "x": -12.55,
+    "y": 8.9,
+    "tx": 0,
+    "ty": 15.95
+   },
+   {
+    "type": "gate",
+    "id": "gate",
+    "x": 15,
+    "y": 9.5,
+    "opens": [
+     "denchu"
+    ]
+   },
+   {
+    "type": "pocket",
+    "id": "start",
+    "role": "start",
+    "pay": 2,
+    "x": 0,
+    "y": -7,
+    "hw": 1,
+    "funnel": 1.5,
+    "guides": true
+   },
+   {
+    "type": "tulip",
+    "id": "denchu",
+    "role": "denchu",
+    "pay": 2,
+    "x": 9.5,
+    "y": -9.8,
+    "hw": 1
+   },
+   {
+    "type": "attacker",
+    "id": "attacker",
+    "x": 12.7,
+    "y": -16.9,
+    "hw": 2.9
+   },
+   {
+    "type": "pocket",
+    "id": "sideR",
+    "role": "side",
+    "pay": 2,
+    "x": 15.8,
+    "y": -10.5,
+    "hw": 0.75,
+    "funnel": 0.3
+   },
+   {
+    "type": "windmill",
+    "x": 12.2,
+    "y": 1.2
+   },
+   {
+    "type": "popper",
+    "id": "drum1",
+    "role": "charge",
+    "x": -14.0,
+    "y": -3.2,
+    "r": 1.7,
+    "kick": 120,
+    "art": "art/drum.svg",
+    "style": {
+     "color": "#c8102e",
+     "skirt": "#f3e2b0",
+     "lamp": "#ffcf40"
+    }
+   },
+   {
+    "type": "popper",
+    "id": "drum2",
+    "role": "charge",
+    "x": -8.6,
+    "y": -6.6,
+    "r": 1.7,
+    "kick": 120,
+    "art": "art/drum.svg",
+    "style": {
+     "color": "#c8102e",
+     "skirt": "#f3e2b0",
+     "lamp": "#ffcf40"
+    }
+   },
+   {
+    "type": "popper",
+    "id": "drum3",
+    "role": "charge",
+    "x": 15.9,
+    "y": -4.6,
+    "r": 1.6,
+    "kick": 120,
+    "art": "art/drum.svg",
+    "style": {
+     "color": "#c8102e",
+     "skirt": "#f3e2b0",
+     "lamp": "#ffcf40"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "sideL",
+    "role": "side",
+    "pay": 2,
+    "x": -9.4,
+    "y": -15.0,
+    "hw": 0.8,
+    "funnel": 0.5
+   },
+   {
+    "type": "windmill",
+    "x": -3.0,
+    "y": -13.4
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -12.3,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -8,
+    "step": 1.7
+   },
+   {
+    "type": "hex",
+    "x0": -18.4,
+    "x1": 18.4,
+    "y0": 21.5,
+    "y1": -19,
+    "dx": 1.8,
+    "dy": 1.4
+   }
+  ]
+ },
+ "art": {
+  "symbols": "art/symbols.svg",
+  "screen": "art/screen.svg"
+ }
 }

@@ -55,7 +55,7 @@
   }
  },
  "physics": {
-  "gravity": 400
+  "gravity": 400, "launch": { "rate": 0.75, "scatter": 0.01 }
  },
  "show": {
   "scene": "scale"

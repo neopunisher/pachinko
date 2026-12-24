@@ -31,7 +31,7 @@
  },
  "story": {
   "premise": "Second night of the summer festival. Between the goldfish and the grilled corn there is a sloping table with sixteen holes, and an old woman who has watched four generations miss the third column. She thinks you might be different. She says that to everybody.",
-  "howto": "A ball that drops in a hole stays there. Four in a row, down, across or corner to corner, pay 6, the second line pays 10, the third is the jackpot: 40 more. Seven lost balls and the card is cleared. The softer the pull, the further right the ball comes down.",
+  "howto": "A ball that drops in a hole stays there. Four in a row, down, across or corner to corner, pay 6, the second line pays 10, the third is the jackpot: 48 more. Seven lost balls and the card is cleared. The softer the pull, the further right the ball comes down.",
   "cast": [
    {
     "name": "Grandmother Yae",
@@ -69,8 +69,8 @@
  "physics": {
   "gravity": 130,
   "launch": {
-   "vfail": 170,
-   "vmin": 198,
+   "rate": 0.6, "scatter": 0.03, "vfail": 170,
+   "vmin": 245,
    "vmax": 356
   },
   "nail": {
@@ -89,7 +89,7 @@
   ],
   "misses": 7,
   "jackpotLines": 3,
-  "prize": 40,
+  "prize": 48,
   "wingOpen": 6
  },
  "board": {

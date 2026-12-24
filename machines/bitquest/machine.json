@@ -1,102 +1,321 @@
 {
-  "format": "pachinko-pack/1",
-  "id": "bitquest",
-  "name": "CR BIT QUEST 88",
-  "maker": "PIXELWORKS",
+ "format": "pachinko-pack/1",
+ "id": "bitquest",
+ "name": "CR BIT QUEST 88",
+ "maker": "PIXELWORKS",
   "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
-  "tagline": "ビットクエスト",
-  "era": "modern",
-  "palette": { "a": "#ff4fd8", "b": "#4de3ff", "c": "#ffe14a", "bg1": "#24124d", "bg2": "#0a0620", "led": [ "#ff4fd8", "#4de3ff", "#ffe14a", "#5dff8a" ] },
-  "style": { "cabinet": "#7a14a8", "tray": "#d21bd0", "handle": "#ff4fd8" },
-  "display": { "kind": "lcd", "scene": "battle" },
-  "story": {
-    "premise": "Sir Bit has eighty-eight floors of dungeon between him and the Hoard. Every ball in the start pocket is one more step down the corridor. Slimes are a nuisance. The dragon on the bottom floor is not.",
-    "howto": "Start pocket → Sir Bit walks a floor · 1/88 · a monster in the corridor is a reach · beat the dragon for the treasure room",
-    "cast": [
-      {
-        "name": "Sir Bit",
-        "role": "the knight on the screen"
-      },
-      {
-        "name": "Glob",
-        "role": "slime, a plain reach"
-      },
-      {
-        "name": "Cinder",
-        "role": "dragon, the super reach"
-      }
-    ],
-    "lines": {
-      "idle": [
-        "PRESS START",
-        "88 FLOORS TO GO",
-        "INSERT BALL"
-      ],
-      "reach": [
-        "ENCOUNTER!"
-      ],
-      "superReach": [
-        "BOSS BATTLE!!"
-      ],
-      "foe1": [
-        "GLOB"
-      ],
-      "foe2": [
-        "CINDER"
-      ],
-      "cut": [
-        "CRITICAL HIT!",
-        "LEVEL UP!",
-        "激アツ!!"
-      ],
-      "lose": [
-        "IT GOT AWAY…"
-      ],
-      "win": [
-        "TREASURE!!  大当り"
-      ],
-      "fever": [
-        "GOLD RUSH!!  大当り"
-      ],
-      "round": [
-        "THE HOARD IS OPEN"
-      ],
-      "end": [
-        "NEXT FLOOR"
-      ]
-    }
-  },
-  "physics": { "gravity": 400 },
-  "rules": { "kind": "lcd", "odds": 88, "oddsHigh": 8.8, "support": 30, "st": 64, "kakuhenShare": 0.5, "rounds": 6, "perRound": 8, "payRound": 11, "roundTime": 25, "wingOpen": 2.2 },
-  "board": {
-    "art": "art/board.svg",
-    "frame": { "type": "arch" },
-    "elements": [
-      { "type": "lcd", "x": 0, "y": 8.6, "stage": { "delay": 0.7, "accept": 0.2 } },
-      { "type": "warp", "x": -12.55, "y": 8.9, "tx": 0, "ty": 15.95 },
-      { "type": "gate", "id": "gate", "x": 15, "y": 9.5, "opens": [ "denchu" ] },
-      { "type": "pocket", "id": "start", "role": "start", "pay": 2, "x": 0, "y": -7, "hw": 1, "funnel": 1.5, "guides": true },
-      { "type": "tulip", "id": "denchu", "role": "denchu", "pay": 2, "x": 9.5, "y": -9.8, "hw": 1 },
-      { "type": "attacker", "id": "attacker", "x": 9.5, "y": -16.9, "hw": 2.9 },
-      { "type": "pocket", "id": "sideL", "role": "side", "pay": 1, "x": -15.2, "y": -12.5, "hw": 0.75, "funnel": 0.3 },
-      { "type": "pocket", "id": "sideR", "role": "side", "pay": 1, "x": 15.8, "y": -10.5, "hw": 0.75, "funnel": 0.3 },
-      { "type": "windmill", "x": -12.8, "y": 0.2 },
-      { "type": "windmill", "x": 12.2, "y": 1.2 },
-      { "type": "spinner", "x": -6.2, "y": -12.2, "face": "art/block.svg", "style": { "rim": "#b8791f" } },
-      { "type": "spinner", "x": 3.2, "y": -12.8, "face": "art/block.svg", "style": { "rim": "#b8791f" } }
-    ],
-    "nails": [
-      { "type": "sweep", "cx": 0, "cy": 4, "r": 19, "a0": 40, "a1": 0, "step": 5.1 }, { "type": "column", "x": 19, "y0": 3.7, "y1": -18.5, "step": 1.7 },
-      { "type": "column", "x": -17.35, "y0": 2.4, "y1": -8, "step": 1.7 },
-      { "type": "hex", "x0": -18.4, "x1": 18.4, "y0": 21.5, "y1": -19, "dx": 1.8, "dy": 1.4 }
-    ]
-  },
-  "art": {
-    "symbols": "art/symbols.svg",
-    "hero": "art/hero.svg",
-    "foe1": "art/slime.svg",
-    "foe2": "art/dragon.svg",
-    "chest": "art/chest.svg",
-    "coin": "art/coin.svg"
+ "tagline": "ビットクエスト",
+ "era": "modern",
+ "palette": {
+  "a": "#ff4fd8",
+  "b": "#4de3ff",
+  "c": "#ffe14a",
+  "bg1": "#24124d",
+  "bg2": "#0a0620",
+  "led": [
+   "#ff4fd8",
+   "#4de3ff",
+   "#ffe14a",
+   "#5dff8a"
+  ]
+ },
+ "style": {
+  "cabinet": "#7a14a8",
+  "tray": "#d21bd0",
+  "handle": "#ff4fd8"
+ },
+ "display": {
+  "kind": "lcd",
+  "scene": "battle"
+ },
+ "story": {
+  "premise": "Sir Bit has eighty-eight floors of dungeon between him and the Hoard. Every ball in the start pocket is one more step down the corridor. Slimes are a nuisance. The dragon on the bottom floor is not.",
+  "howto": "Start pocket → Sir Bit walks a floor · 1/88 · the green pipe drops a ball above the pocket · the chest on the platform pays 3 · shoot right in fever and jackpots",
+  "cast": [
+   {
+    "name": "Sir Bit",
+    "role": "the knight on the screen"
+   },
+   {
+    "name": "Glob",
+    "role": "slime, a plain reach"
+   },
+   {
+    "name": "Cinder",
+    "role": "dragon, the super reach"
+   }
+  ],
+  "lines": {
+   "idle": [
+    "PRESS START",
+    "88 FLOORS TO GO",
+    "INSERT BALL"
+   ],
+   "reach": [
+    "ENCOUNTER!"
+   ],
+   "superReach": [
+    "BOSS BATTLE!!"
+   ],
+   "foe1": [
+    "GLOB"
+   ],
+   "foe2": [
+    "CINDER"
+   ],
+   "cut": [
+    "CRITICAL HIT!",
+    "LEVEL UP!",
+    "激アツ!!"
+   ],
+   "lose": [
+    "IT GOT AWAY…"
+   ],
+   "win": [
+    "TREASURE!!  大当り"
+   ],
+   "fever": [
+    "GOLD RUSH!!  大当り"
+   ],
+   "round": [
+    "THE HOARD IS OPEN"
+   ],
+   "end": [
+    "NEXT FLOOR"
+   ]
   }
+ },
+ "physics": {
+  "gravity": 400, "launch": { "rate": 0.85, "scatter": 0.01 }
+ },
+ "rules": {
+  "kind": "lcd",
+  "odds": 88,
+  "oddsHigh": 8.8,
+  "support": 20,
+  "st": 64,
+  "kakuhenShare": 0.5,
+  "rounds": 5,
+  "perRound": 6,
+  "payRound": 9,
+  "roundTime": 25,
+  "wingOpen": 2.2
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "elements": [
+   {
+    "type": "lcd",
+    "x": 0,
+    "y": 8.6,
+    "stage": {
+     "delay": 0.7,
+     "accept": 0.2
+    }
+   },
+   {
+    "type": "warp",
+    "x": -12.55,
+    "y": 8.9,
+    "tx": -1.6,
+    "ty": 0.6,
+    "tvx": 20,
+    "tvy": -8,
+    "delay": 0.8,
+    "tube": [
+     [
+      -12.55,
+      8.5,
+      0.6
+     ],
+     [
+      -12.4,
+      5.6,
+      1.0
+     ],
+     [
+      -11.6,
+      2.2,
+      1.15
+     ],
+     [
+      -8.6,
+      1.0,
+      1.15
+     ],
+     [
+      -4.6,
+      1.1,
+      1.1
+     ],
+     [
+      -1.6,
+      0.6,
+      0.7
+     ]
+    ],
+    "style": {
+     "color": "#4fe06a"
+    }
+   },
+   {
+    "type": "gate",
+    "id": "gate",
+    "x": 15,
+    "y": 9.5,
+    "opens": [
+     "denchu"
+    ]
+   },
+   {
+    "type": "pocket",
+    "id": "start",
+    "role": "start",
+    "pay": 1,
+    "x": 0,
+    "y": -7,
+    "hw": 1,
+    "funnel": 1.5,
+    "guides": true
+   },
+   {
+    "type": "tulip",
+    "id": "denchu",
+    "role": "denchu",
+    "pay": 2,
+    "x": 9.5,
+    "y": -9.8,
+    "hw": 1
+   },
+   {
+    "type": "attacker",
+    "id": "attacker",
+    "x": 12.7,
+    "y": -16.9,
+    "hw": 2.9
+   },
+   {
+    "type": "pocket",
+    "id": "sideR",
+    "role": "side",
+    "pay": 2,
+    "x": 15.8,
+    "y": -10.5,
+    "hw": 0.75,
+    "funnel": 0.3
+   },
+   {
+    "type": "windmill",
+    "x": 12.2,
+    "y": 1.2
+   },
+   {
+    "type": "popper",
+    "id": "block1",
+    "x": -13.0,
+    "y": -4.0,
+    "r": 1.35,
+    "kick": 125,
+    "art": "art/block.svg",
+    "style": {
+     "color": "#ffd34a",
+     "skirt": "#9a5a22",
+     "lamp": "#ffd34a"
+    }
+   },
+   {
+    "type": "popper",
+    "id": "block2",
+    "x": -9.4,
+    "y": -6.4,
+    "r": 1.35,
+    "kick": 125,
+    "art": "art/block.svg",
+    "style": {
+     "color": "#ffd34a",
+     "skirt": "#9a5a22",
+     "lamp": "#ffd34a"
+    }
+   },
+   {
+    "type": "popper",
+    "id": "block3",
+    "x": 2.6,
+    "y": -12.6,
+    "r": 1.35,
+    "kick": 125,
+    "art": "art/block.svg",
+    "style": {
+     "color": "#ffd34a",
+     "skirt": "#9a5a22",
+     "lamp": "#ffd34a"
+    }
+   },
+   {
+    "type": "shuttle",
+    "id": "chest",
+    "role": "side",
+    "pay": 3,
+    "x": -9.6,
+    "y": -14.4,
+    "run": 3.4,
+    "period": 5.2,
+    "hw": 1.0,
+    "funnel": 0.5,
+    "art": "art/chest.svg",
+    "style": {
+     "color": "#9a5a22",
+     "lamp": "#ffd34a",
+     "artW": 3.0,
+     "artH": 3.0,
+     "artY": -0.4
+    }
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -12.3,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -8,
+    "step": 1.7
+   },
+   {
+    "type": "hex",
+    "x0": -18.4,
+    "x1": 18.4,
+    "y0": 21.5,
+    "y1": -19,
+    "dx": 1.8,
+    "dy": 1.4
+   }
+  ]
+ },
+ "art": {
+  "symbols": "art/symbols.svg",
+  "hero": "art/hero.svg",
+  "foe1": "art/slime.svg",
+  "foe2": "art/dragon.svg",
+  "chest": "art/chest.svg",
+  "coin": "art/coin.svg"
+ }
 }

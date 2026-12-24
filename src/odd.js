@@ -23,6 +23,18 @@ const col = (v, fb) => ({ value: new THREE.Color(v ?? fb) });
 // a satin ring let into the board: low enough for the balls to roll over it
 const inlay = (c, x, y, r, w = 0.3, mat = c.metal) => c.add(sweep(circlePts(x, y, r), [[-w / 2, 0], [-w / 2 + 0.05, 0.04], [0, 0.055], [w / 2 - 0.05, 0.04], [w / 2, 0]]), mat, false, true);
 
+// a stream as rising bubbles: big ones wobble up the middle, small ones keep to the edge, out of the holes of a brass pipe
+function bubbles(d, c) {
+  const { x, y, w, h } = d, u = { hw: { value: w / 2 }, hh: { value: h / 2 }, n: { value: 0 }, ca: col(d.color ?? c.pal.a) }, q = lit(c, new THREE.PlaneGeometry(w + 0.6, h + 1), u, `
+    float y = p.y + hh, end = smoothstep( 0.0, 1.0, y ) * smoothstep( 2.0 * hh + 0.4, 2.0 * hh - 3.0, y ), l = 0.0, body = exp( - pow( p.x / hw, 2.0 ) * 1.6 ) * 0.09;
+    for ( int i = 0; i < 4; i ++ ) { float f = float( i ), s = 1.5 - f * 0.27, up = t * ( 7.5 - f * 1.3 ); vec2 g = vec2( p.x / s + f * 0.37, ( y - up ) / ( s * 1.25 ) ), id = floor( g ); float k = hash( id + f * 17.0 ); if ( k < 0.34 ) continue;
+      vec2 e = ( fract( g ) - vec2( 0.5 + 0.22 * sin( t * ( 3.0 + k * 3.0 ) + k * 40.0 ), 0.5 ) ) * vec2( s, s * 1.25 ); float r = s * ( 0.13 + 0.17 * k ), a = length( e ), inside = 1.0 - smoothstep( hw - 0.2, hw + 0.25, abs( p.x ) + r );
+      l += ( smoothstep( r, r - 0.05, a ) * ( 0.10 + 0.75 * smoothstep( r * 0.55, r, a ) ) + 0.9 * smoothstep( r * 0.26, 0.0, length( e - vec2( - 0.36, 0.38 ) * r ) ) ) * inside * ( 1.0 - f * 0.12 ); }
+    gl_FragColor = vec4( ( mix( ca, vec3( 1.0 ), 0.55 ) * min( l, 1.2 ) * 0.62 + ca * body * ( 1.0 + min( n, 3.0 ) * 0.5 ) ) * end, 1.0 );`, { add: true, pars: 'uniform float hw, hh, n; uniform vec3 ca;' });
+  q.position.set(x, y, 0.03); const W = w + 1.2, H = 0.9, pipe = c.part(`airpipe-${w}`, W, H, 48, (g, k) => { const ink = inker(g, k); ink('#c9973f', 0.7); box(g, 0.05, 0.12, W - 0.1, H - 0.24, 0.33); g.fill(); for (const s of [0.05, W - 0.4]) { ink('#a87a2c', 1); box(g, s, 0.03, 0.35, H - 0.06, 0.08); g.fill(); } for (let i = 0; i < 7; i++) { ink('#1c1405', 0.1); dot(g, 0.72 + i * (W - 1.44) / 6, H / 2 - 0.08, 0.11); g.fill(); } }, { depth: 0.05, thick: 0.01, bevel: 0.05, flat: true, alpha: roundRectAt(W, H, 0.3) }, { metalness: 0.7, roughness: 0.3 });
+  pipe.position.set(x, y - h / 2 + 0.1, 0.008); c.fixed(pipe); let n = 0; return { update(dt, sim, fx, t) { u.t.value = t % 600; n = ease(n, sim.field(d.id)?.n ?? 0, dt, 6); u.n.value = n; }, fresh() { n = 0; } };
+}
+
 // the colours of the strings of light, low to high
 export const SPECTRUM = ['#ff4a5e', '#ff8a3d', '#ffd166', '#8de36b', '#38e8c8', '#38a8ff', '#8f7bff', '#ff5ad0'];
 
@@ -109,7 +121,7 @@ export const ODD = {
   },
   // Antigravity: a shaft of light with arrows running up it, a coil at its foot and a lens at its head
   stream(d, c) {
-    const { x, y, w, h } = d, up = Math.sign(d.v), k = d.color ?? c.pal.b, u = { hw: { value: w / 2 }, hh: { value: h / 2 }, n: { value: 0 }, ca: col(k), v: { value: d.v / 20 }, hurry: { value: 1 } };
+    if (d.style?.look === 'bubbles') return bubbles(d, c); const { x, y, w, h } = d, up = Math.sign(d.v), k = d.color ?? c.pal.b, u = { hw: { value: w / 2 }, hh: { value: h / 2 }, n: { value: 0 }, ca: col(k), v: { value: d.v / 20 }, hurry: { value: 1 } };
     const q = lit(c, new THREE.PlaneGeometry(w + 0.3, h), u, `
       float x = p.x / hw, y = p.y * sign( v ), a = abs( x ), ends = smoothstep( - hh, - hh + 1.4, y ) * smoothstep( hh, hh - 3.4, y ), run = t * abs( v ) * hurry;
       float wall = exp( - pow( ( a - 0.94 ) / 0.05, 2.0 ) ) * 0.62, body = ( 1.0 - a * a * 0.6 ) * 0.10 * step( a, 1.0 ); float s = fract( ( y + a * hw * 0.8 - run ) / 2.6 ), arrow = smoothstep( 0.62, 0.7, s ) * smoothstep( 0.92, 0.72, s ) * step( a, 0.72 ) * 0.42;

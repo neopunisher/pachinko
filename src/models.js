@@ -14,7 +14,7 @@ const RULE_DEFAULTS = { odds: 99, support: 0, st: 0, kakuhenShare: 0, rounds: 3,
 
 const isNum = v => typeof v === 'number' && Number.isFinite(v), within = (v, lo, hi) => isNum(v) && v >= lo && v <= hi;
 const SCREEN = { lcd: ['lcd', 'screen'], drum: ['lcd', 'frame for the drums'], mech: ['digits', 'digit window'], clock: ['clock', 'clock'] }; // the element that shows each kind's draw
-const ROLES = { sensor: ['prize', 'bin'], pocket: ['start', 'prize', 'side', 'jackpot', 'anvil', 'bin'], tulip: ['tulip', 'denchu'], gate: ['gate', 'charge', 'bellows'] };
+const ROLES = { sensor: ['prize', 'bin'], pocket: ['start', 'prize', 'side', 'jackpot', 'anvil', 'bin'], tulip: ['tulip', 'denchu'], gate: ['gate', 'charge', 'bellows'], popper: ['charge'] };
 const COUNT = { notches: [3, 12], blades: [1, 12], rows: [1, 9], cols: [1, 9], holes: [1, 9], scale: [0.3, 1.5] }; // element settings that are counts or factors
 const NEEDS = { hex: ['x0', 'x1', 'y0', 'y1', 'dx', 'dy'], column: ['x', 'y0', 'y1', 'step'], sweep: ['cx', 'cy', 'r', 'a0', 'a1', 'step'], arc: ['cx', 'cy', 'r', 'a0', 'a1'], line: ['x0', 'y0', 'x1', 'y1'], pins: [], block: ['x', 'y', 'dx', 'dy', 'rows', 'cols'] };
 const RANGE = { odds: [1, 1e5], oddsHigh: [1, 1e5], support: [0, 1e4], st: [0, 1e4], kakuhenShare: [0, 1], rounds: [1, 50], perRound: [1, 99], payRound: [0, 999], roundTime: [0.5, 300], wingOpen: [0.1, 120], gateChance: [0, 1], payCatch: [0, 999], flapRound: [1, 99], flapOpen: [0.05, 9], flapGap: [0.05, 9], hours: [2, 60], miniChance: [0, 1], prize: [1, 5000], misses: [1, 999], jackpotLines: [1, 20], laps: [1, 99], need: [1, 50], reach: [1, 18] };
@@ -25,7 +25,7 @@ function nailCount(n) {
   if (n.type === 'arc') return long(Math.abs(n.a1 - n.a0) * deg * n.r, n.gap ?? 0.8); if (n.type === 'line') return n.n ?? long(Math.hypot(n.x1 - n.x0, n.y1 - n.y0), n.gap ?? 0.8); return n.type === 'block' ? n.rows * n.cols : n.at.length;
 }
 
-const SCENES = ['void', 'harp', 'forge', 'scale', 'clockwork']; // what can happen in the room round a machine (src/show/)
+const SCENES = ['void', 'harp', 'forge', 'scale']; // what can happen in the room round a machine (src/show/)
 // Every problem found in a manifest, as plain sentences. `files` (optional) = names of the files in the pack.
 export function checkManifest(m, files) {
   if (!m || typeof m !== 'object') return ['machine.json is not an object'];
@@ -44,7 +44,7 @@ function inspect(m, files, bad, need) {
   const lines = m.story?.lines || {}; for (const k in lines) need(Array.isArray(lines[k]) && lines[k].every(t => typeof t === 'string'), `story.lines.${k} must be a list of texts`);
   const R = m.rules || {}; need(KINDS.includes(R.kind), `rules.kind must be one of ${KINDS.join(', ')}`);
   for (const k in RANGE) if (R[k] !== undefined) need(within(R[k], ...RANGE[k]), `rules.${k} must be a number from ${RANGE[k][0]} to ${RANGE[k][1]}`);
-  if (R.charge) need(within(R.charge.need, 1, 50), 'rules.charge.need must be a number from 1 to 50');
+  if (R.charge) { need(within(R.charge.need, 1, 200), 'rules.charge.need must be a number from 1 to 200'); need(R.charge.each === undefined || within(R.charge.each, 1, 200), 'rules.charge.each must be a number from 1 to 200'); }
   const b = m.board || {}, E = b.elements || [], N = b.nails || []; need(FRAME_TYPES.includes(b.frame?.type), `board.frame.type must be one of ${FRAME_TYPES.join(', ')}`);
   // every number on the board: a real one, and somewhere near it
   (function walk(o, where) { for (const k in o) { const v = o[k]; if (typeof v === 'number') need(within(v, -2000, 2000), `${where}.${k} is out of range`); else if (v && typeof v === 'object') walk(v, `${where}.${k}`); } })(b, 'board');

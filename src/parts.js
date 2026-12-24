@@ -121,6 +121,7 @@ export const PARTS = {
     }, { depth: 0.2, thick: 0.62, bevel: 0.12, step: 0.08 }, { like: c.metal, roughness: Math.max(0.26, c.metal.roughness) }); fr.position.set(x, y + peak + 0.1 - H / 2, 0.02); c.fixed(fr);
     { const r = d.ramp ?? 2.2, len = Math.hypot(r, 1.8), geo = sweep([[0, 0], [len, 0]], barProfile(0.3, 0.06, 0.5, 0.12, 3)); for (const s of [-1, 1]) { const bar = c.cast(new THREE.Mesh(geo, c.S.rail)), dx = s * r / len, dy = 1.8 / len; bar.rotation.z = Math.atan2(dy, dx); c.group.add(bar); at.flaps.push({ bar, x: x + s * d.hw, y: y + 0.6, dx, dy, len: len * 0.98 }); } } // two rails slide out from behind the hood with the door and lead balls in
     const lm = c.lampMat(c.pal.c, 0.7); c.dyn.leds.push(lm); c.dyn.atkLamp = lm; c.add(c.boxAt(d.hw * 2 - 0.4, 0.18, 0.2, x, y - 0.75, 0.45), lm, false, false);
+    at.inner = c.lampMat('#ffc060', 0.3); c.add(c.boxAt(w - 0.3, 1.6, 0.05, x, y + 0.05, 0.43), at.inner, false, false); // the well behind the door lights up when it falls open
     const pv = new THREE.Group(), dw = w - 0.1, dh = 1.78, skin = old ? '#3a342c' : '#c41c2c', word = old ? '大当り' : 'BONUS'; pv.position.set(x, y - 0.95, 0.55);
     const door = c.part(`door-${d.hw}`, dw, dh, 56, (g, k) => {
       const ink = inker(g, k); ink(skin, 0.7); g.fillRect(0, 0, dw, dh); ink(skin, 0.3); box(g, 0.14, 0.14, dw - 0.28, dh - 0.28, 0.14); g.fill(); ink(old ? '#d8b25a' : '#ffd9a0', 0.62); g.lineWidth = 0.055; box(g, 0.24, 0.24, dw - 0.48, dh - 0.48, 0.1); g.stroke();

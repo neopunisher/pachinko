@@ -9,7 +9,7 @@ const E_REST = 14; // below this normal speed (cm/s) a contact is treated as res
 // all through one fast path (this and the per-cell lists make the engine about three times as fast).
 const even = keys => o => { const r = {}; for (const k of keys) r[k] = o[k]; for (const k in o) if (!(k in r)) r[k] = o[k]; return r; };
 const SEG = even(['ax', 'ay', 'bx', 'by', 'ex', 'ey', 'l2', 'r', 'e', 'mu', 'enabled', 'needBit', 'need', 'group', 'fit']);
-const CIRC = even(['x', 'y', 'r', 'e', 'mu', 'enabled', 'needBit', 'kick', 'bell', 'spin', 'deco', 'w', 'a', 'flash', 'id', 'group', 'lane', 'run', 'plain']);
+const CIRC = even(['x', 'y', 'r', 'e', 'mu', 'enabled', 'needBit', 'kick', 'bell', 'spin', 'deco', 'w', 'a', 'flash', 'id', 'group', 'lane', 'run', 'plain', 'tell']);
 const SENSOR = even(['x', 'y', 'hw', 'hh', 'r', 'active', 'kind', 'mv', 'reach', 'bit', 'id', 'v', 'pull', 'drag', 'flip', 'share', 'm', 'tx', 'ty', 'tvx', 'tvy', 'delay', 'pAccept', 'alt', 'path', 'fire', 'holes', 'pV', 'to', 'ax', 'ay', 'ex', 'ey', 'l2', 'out', 'c', 's', 'by', 'from', 'split']);
 // What a ball can be made of. A board lists its own under `matter`; the first one is what the striker is fed with.
 //   r radius (cm) · mass (a steel ball is 1) · gravity (how strongly it falls: 0 floats, below 0 rises) · drag of the air · bounce (times that of what it hits) · pop (after so many seconds it is the first kind again)
@@ -345,7 +345,7 @@ export class Sim {
       const e = vn > -E_REST ? 0 : c.e * this.be[i] * (0.93 + Math.random() * 0.14), jn = -(1 + e) * vn;
       vx[i] += jn * nx; vy[i] += jn * ny;
       this._friction(i, nx, ny, jn, c.mu);
-      if (c.kick && vn < -25) { const out = vx[i] * nx + vy[i] * ny; if (out < c.kick) { vx[i] += (c.kick - out) * nx; vy[i] += (c.kick - out) * ny; } c.flash = 1; this.hit('pop', x[i], y[i], c.kick); return; } // spring bumper: throws the ball off
+      if (c.kick && vn < -25) { const out = vx[i] * nx + vy[i] * ny; if (out < c.kick) { vx[i] += (c.kick - out) * nx; vy[i] += (c.kick - out) * ny; } c.flash = 1; this.hit('pop', x[i], y[i], c.kick); if (c.tell) this.events.push({ t: 'sensor', id: c.id, x: x[i], y: y[i], ball: this.bid[i], life: this.life[i] }); return; } // spring bumper: throws the ball off
       if (c.bell && vn < -14) { c.w += (nx < 0 ? 1 : -1) * Math.min(7, -vn * 0.06); this.hit('bell', x[i], y[i], -vn); }
       // nails flex and are never perfectly round: a small scatter keeps trajectories chaotic
       if (vn < -E_REST) { const j = (Math.random() - 0.5) * 5; vx[i] += -ny * j; vy[i] += nx * j; }

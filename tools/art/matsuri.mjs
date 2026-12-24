@@ -12,7 +12,7 @@ const okame = (x, y, k, rot) => at(x, y, rot, k, up(0.45, path('M-52,-34 C-52,-7
 export default (m, L) => {
   const H = L.decor.find(d => d.type === 'holes'), xs = [...new Set(H.cells.map(c => +c.x.toFixed(2)))], ys = [...new Set(H.cells.map(c => +c.y.toFixed(2)))];
   const doc = antiqueBoard(m, L, { seed: 1955, sheet: BLUE, field: NIGHT, ring: '#e2d3ac', pinstripe: 'rgba(255,240,200,.35)', title: '夏まつり  SMART BALL', ink: CREAM, band: '#a92b1c', dark: true, varnish: '#4a2c0c', age: 1.1,
-    cards: [['FOUR IN A ROW', 'A ball in a hole stays there. Four in line pay 6. The second line pays 10.'], ['THE THIRD LINE', 'is the jackpot: 40 balls. Seven balls that find no hole, and the card is cleared.']] },
+    cards: [['FOUR IN A ROW', 'A ball in a hole stays there. Four in line pay 6. The second line pays 10.'], ['THE THIRD LINE', 'is the jackpot: 48 balls. Seven balls that find no hole, and the card is cleared.']] },
   ({ doc, r, X }) => {
     let s = '', i;
     s += rect(0, 0, BW, BH, doc.lin([[0, '#141d44'], [0.55, '#2c3468'], [1, '#5a3a52']])); for (i = 0; i < 70; i++) s += circle(r() * BW, r() * by(2), 1 + r() * 1.8, '#fff', 'opacity=".6"');

@@ -55,7 +55,7 @@
   }
  },
  "physics": {
-  "gravity": 400
+  "gravity": 400, "launch": { "rate": 0.9, "scatter": 0.004 }
  },
  "show": {
   "scene": "harp"

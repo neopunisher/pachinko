@@ -41,7 +41,7 @@
       ]
     }
   },
-  "physics": { "gravity": 400 },
+  "physics": { "gravity": 400, "launch": { "vmin": 195, "rate": 0.62, "scatter": 0.02 } },
   "rules": { "kind": "clock", "odds": 38, "hours": 12, "miniHours": [ 3, 6, 9 ], "miniChance": 0.75, "miniOpens": [ "tulipL", "tulipC", "tulipR" ], "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 4, "payRound": 15, "roundTime": 30, "wingOpen": 7 },
   "board": {
     "art": "art/board.svg",

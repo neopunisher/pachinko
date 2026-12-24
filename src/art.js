@@ -106,6 +106,7 @@ export class LCD {
     if (this.bg) { g.globalAlpha = s.phase === 'win' || s.phase === 'round' ? 0.45 : reach ? 0.6 : 1; g.drawImage(this.bg, 0, 0); g.globalAlpha = 1; }
     const rays = reach || s.phase === 'win' || s.phase === 'round';
     for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283 + t * (rays ? 0.9 : 0.15); g.fillStyle = `rgba(255,255,255,${rays ? 0.1 : 0.04})`; g.beginPath(); g.moveTo(W / 2, H / 2); g.arc(W / 2, H / 2, 900, a, a + 0.09); g.fill(); }
+    this.modeSky(g, W, H);
     // header
     g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, W, 54);
     glowText(g, this.model.name, 18, 28, 26, '#fff', p.a, 'left');
@@ -137,8 +138,8 @@ export class LCD {
       const pct = Math.min(1, s.count / s.max); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(90, 220, W - 180, 44); g.fillStyle = '#35ff8a'; g.fillRect(94, 224, (W - 188) * pct, 36);
       glowText(g, `COUNT ${s.count} / ${s.max}`, W / 2, 242, 30, '#fff', '#000');
       glowText(g, `${s.pay} BALLS`, W / 2, 340, 60, '#fff', '#f70');
-      if (this.msgT <= 0) glowText(g, s.open ? 'ATTACKER OPEN' : s.n < s.total ? 'NEXT ROUND' : 'BONUS COMPLETE', W / 2, 430, 40, s.open ? '#ffe34a' : '#fff', '#f00');
-    }
+      if (this.msgT <= 0) { if (s.open && this.toRight) this.aimRight(g, W / 2, 430, 38); else glowText(g, s.open ? 'ATTACKER OPEN' : s.n < s.total ? 'NEXT ROUND' : 'BONUS COMPLETE', W / 2, 430, 40, s.open ? '#ffe34a' : '#fff', '#f00'); }
+    } else if (this.mode !== 'normal' && s.phase !== 'win') this.aimRight(g, W / 2, 376, 26);
     // footer: holds + info
     g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, H - 46, W, 46);
     for (let i = 0; i < 4; i++) { g.fillStyle = i < this.holds ? p.c : '#222'; g.shadowColor = p.c; g.shadowBlur = i < this.holds ? 14 : 0; g.beginPath(); g.arc(34 + i * 40, H - 23, 12, 0, 7); g.fill(); g.shadowBlur = 0; }
@@ -148,9 +149,18 @@ export class LCD {
     this.drawMeter(g, W, H, p);
     this.texture.needsUpdate = true;
   }
+  // fever and time saving look different from normal play: bands of light run over the picture, gold or blue
+  modeSky(g, W, H) {
+    if (this.mode === 'normal' || this.state.phase === 'win' || this.state.phase === 'round') return; const hot = this.mode === 'kakuhen', t = this.t * (hot ? 150 : 60); g.save();
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, hot ? 'rgba(120,10,0,.72)' : 'rgba(0,50,90,.62)'); gr.addColorStop(1, hot ? 'rgba(255,170,20,.62)' : 'rgba(20,170,200,.5)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = hot ? 'rgba(255,226,120,.13)' : 'rgba(190,245,255,.09)'; for (let x = -H + t % 88; x < W + 88; x += 88) { g.beginPath(); g.moveTo(x, H); g.lineTo(x + H, 0); g.lineTo(x + H + 40, 0); g.lineTo(x + 40, H); g.fill(); } g.restore();
+  }
+  // where the gate and the jackpot door hang on the right, the screen says so while they matter
+  get toRight() { return this._right ??= (this.model.manifest?.board.elements.find(e => e.type === 'attacker')?.x ?? 0) > 4; }
+  aimRight(g, x, y, size) { if (!this.toRight) return; glowText(g, 'SHOOT RIGHT', x - size * 1.1, y, size, '#fff', '#f50'); g.font = `900 ${size}px ${FONT}`; const w = g.measureText('SHOOT RIGHT').width; for (let i = 0; i < 3; i++) { const on = Math.floor(this.t * 7) % 4 > i, X = x - size * 1.1 + w / 2 + size * (0.5 + i * 0.62); g.fillStyle = on ? '#ffe34a' : 'rgba(255,255,255,.25)'; g.beginPath(); g.moveTo(X, y - size * 0.4); g.lineTo(X + size * 0.5, y); g.lineTo(X, y + size * 0.4); g.fill(); } }
   // charge meter (machines whose rules have a `charge`): fills from the charge gate, flashes when full
   drawMeter(g, W, H, p) {
-    const ch = this.model.rules.charge; if (!ch) return; const n = ch.need, full = this.meter >= 1, x = 34, y = 74, h = 300;
+    const ch = this.model.rules.charge; if (!ch) return; const n = Math.min(12, ch.need), full = this.meter >= 1, x = 34, y = 74, h = 300;
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - 14, y - 30, 62, h + 44); glowText(g, ch.label || 'CHARGE', x + 17, y - 14, 13, full ? '#fff' : p.c, p.c, 'center', 58);
     for (let i = 0; i < n; i++) { const lit = i < Math.round(this.meter * n), yy = y + h - (i + 1) * (h / n) + 3; g.fillStyle = lit ? (full && Math.floor(this.t * 10) % 2 ? '#fff' : p.c) : 'rgba(255,255,255,.1)'; g.shadowColor = p.c; g.shadowBlur = lit ? 8 : 0; g.fillRect(x, yy, 34, h / n - 6); } g.shadowBlur = 0;
   }
@@ -342,7 +352,7 @@ export class IdolLCD extends LCD {
     const gr = g.createLinearGradient(0, 0, 0, H); if (win) { gr.addColorStop(0, '#ff5fa8'); gr.addColorStop(1, '#ffd36a'); } else if (reach) { gr.addColorStop(0, '#2a0630'); gr.addColorStop(1, '#b01a5a'); } else { gr.addColorStop(0, '#2b1a5e'); gr.addColorStop(0.6, '#b85aa6'); gr.addColorStop(1, '#ffc1d8'); }
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283 + t * (win || reach ? 0.8 : 0.1); g.fillStyle = `rgba(255,255,255,${win ? 0.14 : 0.05})`; g.beginPath(); g.moveTo(W / 2, 250); g.arc(W / 2, 250, 800, a, a + 0.1); g.fill(); }
-    g.fillStyle = 'rgba(60,20,70,.55)'; g.beginPath(); g.ellipse(W / 2, 470, 330, 60, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(W / 2, 462, 250, 36, 0, 0, 7); g.fill();
+    this.modeSky(g, W, H); g.fillStyle = 'rgba(60,20,70,.55)'; g.beginPath(); g.ellipse(W / 2, 470, 330, 60, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(W / 2, 462, 250, 36, 0, 0, 7); g.fill();
     for (const q of this.petals) { q.y += 1.6 + q.s * 0.12; q.x += Math.sin(t * 1.5 + q.p) * 1.2 - 0.6; if (q.y > H + 10) { q.y = -10; q.x = rnd() * W; } g.fillStyle = 'rgba(255,214,232,.8)'; g.beginPath(); g.ellipse(q.x, q.y, q.s, q.s * 0.55, t * 2 + q.p, 0, 7); g.fill(); }
     // pose
     const o = { bob: Math.sin(t * 2.6) * 3, sway: 0, armL: 0.08, armR: 0.08, look: this.look, eyes: Math.sin(t * 0.9) > 0.985 || Math.sin(t * 2.3 + 1) > 0.995 ? 'shut' : 'open', mouth: 'smile', sweat: false };
@@ -386,6 +396,7 @@ export class IdolLCD extends LCD {
       const pct = Math.min(1, s.count / s.max); g.fillStyle = 'rgba(20,6,30,.6)'; g.fillRect(W - 250, 80, 226, 30); g.fillStyle = '#35ff8a'; g.fillRect(W - 247, 83, 220 * pct, 24);
       glowText(g, `${s.count} / ${s.max}`, W - 137, 96, 22, '#fff', '#000'); glowText(g, `${s.pay} BALLS`, W - 137, 146, 36, '#fff', '#f70');
     }
+    if (s.phase === 'round' ? s.open : this.mode !== 'normal' && s.phase !== 'win') this.aimRight(g, W - 126, 200, 21);
     // footer
     g.fillStyle = 'rgba(20,6,30,.6)'; g.fillRect(0, H - 44, W, 44);
     for (let i = 0; i < 4; i++) { g.fillStyle = i < this.holds ? p.c : '#3a2440'; g.beginPath(); g.arc(32 + i * 38, H - 22, 11, 0, 7); g.fill(); }

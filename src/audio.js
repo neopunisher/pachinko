@@ -119,6 +119,7 @@ export const audio = {
   spinTick() { if (!this.on) return; this._osc('square', 700, this.ctx.currentTime, 0.02, 0.025); },
   stop() { if (!this.on) return; const t = this.ctx.currentTime; this._osc('square', 330, t, 0.1, 0.07, 160); },
   reach() { if (!this.on) return; const t = this.ctx.currentTime; for (let i = 0; i < 6; i++) this._osc('sawtooth', 220 * Math.pow(1.19, i), t + i * 0.09, 0.2, 0.05); },
+  thunder() { if (!this.on) return; const t = this.ctx.currentTime; this._noise(t, 0.07, 0.22, 2600, 0.5); this._noise(t + 0.05, 0.3, 0.14, 700, 0.6); this._noise(t + 0.06, 1.5, 0.5, 110, 0.5, 'lowpass'); this._osc('sawtooth', 74, t, 0.8, 0.06, 32); },
   door(open) { if (!this.on) return; const t = this.ctx.currentTime; this._osc('square', open ? 180 : 260, t, 0.15, 0.06, open ? 360 : 120); this._noise(t, 0.12, 0.06, 900, 1); },
   fanfare() {
     if (!this.on) return; const t = this.ctx.currentTime, n = [523, 659, 784, 1047, 784, 1047, 1319];

@@ -29,7 +29,7 @@ export default (m, L) => {
       if (d.type === 'pocket' && d.id === 'start') s += at(bx(d.x), by(d.y - 0.6), 0, 1, up(0.6, path('M-70,58 L-70,0 A70,74 0 0,1 70,0 L70,58Z', '#e8b23a', `stroke="${BROWN}" stroke-width="5"`)), up(-0.3, path('M-24,58 L-24,34 A24,26 0 0,1 24,34 L24,58Z', BROWN)), up(0.9, text('HIVE', 0, 78, 22, BROWN, { spacing: 3 })));
       if (d.type === 'pocket' && d.id?.startsWith('bud')) s += at(bx(d.x), by(d.y - 0.2), 0, 1, flower(46, 5, '#ff8fb0', '#ffd23a'));
     }
-    s += up(1, text('HONEY STORE', ax, ay + 92, 26, '#fff7d6', { spacing: 3, stroke: BROWN, sw: 6 }));
+    s += up(1, text('HONEY STORE', ax + 24, ay + 92, 22, '#fff7d6', { spacing: 2, stroke: BROWN, sw: 6 }));
     // bees and their dotted flight lines
     for (const [x, y, rot, k, path_] of [[-10.5, 13.2, -20, 1.5, 'q60,70 150,40 t120,60'], [9.4, 9.6, 200, 1.3, 'q-70,50 -120,-10 t-110,50'], [-14.2, -2.6, 30, 1.2, 'q50,-60 110,-30 t90,-70'], [14.6, -1.4, 160, 1.25, 'q-40,70 -110,50'], [6.6, -11.4, 10, 1.1, 'q40,-40 70,-90'], [-5.2, -1.2, -40, 1.0, 'q40,50 100,30']]) s += path(`M${bx(x) + 40},${by(y)} ${path_}`, 'none', `stroke="${BROWN}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" opacity=".7"`) + at(bx(x), by(y), rot, k, bee());
     return s;

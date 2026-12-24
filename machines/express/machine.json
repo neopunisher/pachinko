@@ -58,7 +58,7 @@
   }
  },
  "physics": {
-  "gravity": 400
+  "gravity": 400, "launch": { "rate": 0.8, "scatter": 0.022 }
  },
  "rules": {
   "kind": "vslot",

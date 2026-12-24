@@ -23,8 +23,8 @@ export default (m, L) => {
   sc.add(bolt(120, 60, 250, 12, '#fff06a', r2, 6), bolt(590, 40, 280, -10, '#7df9ff', r2, 6));
   const board = modernBoard(m, L, (doc, { r, cx, cy }) => {
     let s = up(0.16, sunburst(cx, cy, 36, [hexA('#fff06a', 0.13), hexA('#ffb81c', 0.07)], 2000, 0.09));
-    // ring of thunder drums around the screen: none behind the title or beside the gate, where one would read as a second gate
-    for (const i of [2, 5]) { const a = Math.PI * 1.04 + i / 7 * Math.PI * 0.92; s += at(cx + Math.cos(a) * 470, cy + 40 + Math.sin(a) * 430, 0, 1, up(0.8, drum(doc, 34))); }
+    // the ring round the screen; the drums themselves are real ones on this board, with rays behind them
+    for (const d of L.decor) if (d.type === 'popper') s += at(bx(d.x), by(d.y), 0, 1, up(0.3, sunburst(0, 0, 16, [hexA('#ffe27a', 0.5), hexA('#ffb81c', 0.12)], 128, 0.12)) + up(0.55, circle(0, 0, 118, 'none', `stroke="${hexA('#ffcf40', 0.7)}" stroke-width="5"`)));
     s += up(0.5, stroke(`M${cx - 468},${cy + 20} A470,430 0 0,1 ${cx + 468},${cy + 20}`, hexA('#ffcf40', 0.55), 6));
     // cloud sea across the lower board, lightning out of it
     for (let i = 0; i < 26; i++) { const y = by(-3) + r() * 760, w = 170 + r() * 260; s += at(r() * BW, y, 0, 1, up(0.25 + (i % 4) * 0.1, cloud(w, i % 3 ? hexA('#2a1602', 0.75) : hexA('#6a4208', 0.7), `stroke="${hexA('#ffcf40', 0.5)}" stroke-width="3"`))); }
@@ -32,6 +32,7 @@ export default (m, L) => {
     for (let i = 0; i < 46; i++) { const x = r() * BW, y = BH * 0.5 + r() * BH * 0.5, q = 9 + r() * 12; s += up(0.6, ellipse(x, y, q, q * 0.72, doc.lin([[0, GOLD[0]], [1, GOLD[2]]]), `opacity="${(0.4 + r() * 0.4).toFixed(2)}" transform="rotate(${(r() * 60 - 30).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"`)); }
     s += up(0.45, text('雷', bx(14.2), by(-3.2), 150, hexA('#fff06a', 0.3), { font: SERIF }));
     return s;
-  }, { seed: 319, burst: false, rings: false, waves: false, stars: 60, labels: { attacker: 'GOLD VAULT', denchu: 'DRUM', charge: 'CHARGE', gate: 'GATE' } });
-  return { ...files('board', board), 'art/symbols.svg': sym.toString(), 'art/screen.svg': sc.toString() };
+  }, { seed: 319, burst: false, rings: false, waves: false, stars: 60, labels: { attacker: 'GOLD VAULT', denchu: 'FAN', gate: 'GATE' } });
+  const head = new Doc(256, 256); head.add(at(128, 128, 0, 1, up(0.6, drum(head, 104))));
+  return { ...files('board', board), ...files('drum', head), 'art/symbols.svg': sym.toString(), 'art/screen.svg': sc.toString() };
 };

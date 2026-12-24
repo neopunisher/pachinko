@@ -164,7 +164,7 @@ export function buildMachine(model, layout, env = null) {
   }
   slots.sort((a, b) => a.k - b.k);
 
-  const { handle, knob, halo, haloMat, hitbox } = buildHandle(ctx);
+  const { handle, knob, halo, haloMat, hitbox, mark } = buildHandle(ctx);
 
   // ---- bake: merge the fixed meshes that share a material into one draw call each (and one shadow-pass call)
   // (first, grain in centimetres: every mesh whose material asks for it gets texture coordinates to match)
@@ -215,7 +215,7 @@ export function buildMachine(model, layout, env = null) {
         });
       }
       for (const id in dyn.wings) { const w = dyn.wings[id]; w.open += (w.target - w.open) * Math.min(1, dt * 14); for (const f of w.flaps) { f.pivot.rotation.z = -f.sx * (0.19 + w.open * 2.12); f.arm.scale.x = f.shut + (1 - f.shut) * w.open; } } // shut: the petals lie over the cup and meet in a peak. Open: they swing up and out into the funnel the balls run down
-      for (const id in dyn.attackers) { const a = dyn.attackers[id]; a.open += (a.target - a.open) * Math.min(1, dt * 10); a.pivot.rotation.x = a.open * 1.35; for (const f of a.flaps) f.bar.position.set(f.x + f.dx * f.len * (a.open - 1), f.y + f.dy * f.len * (a.open - 1), 0); }
+      for (const id in dyn.attackers) { const a = dyn.attackers[id]; a.open += (a.target - a.open) * Math.min(1, dt * 10); a.pivot.rotation.x = a.open * 1.35; a.inner.color.copy(a.inner.userData.base).multiplyScalar(0.02 + a.open * (0.75 + 0.35 * Math.sin(k * 9))); for (const f of a.flaps) f.bar.position.set(f.x + f.dx * f.len * (a.open - 1), f.y + f.dy * f.len * (a.open - 1), 0); }
       // LED ring: calm two-tone drift when idle, red/amber chase on reach, fast rainbow sweep on a win
       if (led) {
         const n = led.n, L = led.col;
@@ -241,7 +241,7 @@ export function buildMachine(model, layout, env = null) {
       if (charging) { api.lever += (power - api.lever) * Math.min(1, dt * 30); api.leverV = 0; }
       else { const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; for (let i = 0; i < n; i++) { api.leverV += (-520 * api.lever - 13 * api.leverV) * h; api.lever += api.leverV * h; } }
       api.kick = Math.max(0, api.kick - dt * 8); { const l = layout.launch, q = 1.78 + Math.max(0, api.lever) * 0.8 - api.kick * 0.9; striker.position.x = l.x - l.dirx * q; striker.position.y = l.y - l.diry * q; } // it waits behind the ball and strikes along the lane
-      knob.rotation.z = old ? -0.3 + api.lever * 1.05 : -api.lever * 1.7;
+      knob.rotation.z = old ? -0.3 + api.lever * 1.05 : -api.lever * 1.7; mark.visible = api.pull > 0; mark.rotation.z = old ? Math.PI - 0.3 + api.pull * 1.05 : 2.594 - api.pull * 1.7; // where the last pull ended
     },
   };
   return api;

@@ -63,11 +63,12 @@ export class DrumDisplay extends LCD {
     for (let i = 0; i < 4; i++) { g.fillStyle = i < this.holds ? p.c : '#23232e'; g.beginPath(); g.arc(30 + i * 34, 34, 11, 0, 7); g.fill(); }
     label(g, this.mode === 'kakuhen' ? 'FEVER MODE' : this.mode === 'support' ? 'TIME SAVING' : 'NORMAL', 16, 80, 21, this.mode === 'normal' ? '#8f9bb8' : p.c, p.c, 'left');
     let mid = '', col = '#fff', glow = p.a;
-    if (s.phase === 'round') { mid = `ROUND ${s.n}/${s.total}   ${s.open ? `${s.count}/${s.max}` : s.n < s.total ? 'NEXT…' : 'DONE'}   ${s.pay} BALLS`; glow = '#f70'; }
+    if (s.phase === 'round' && s.open && !s.count && this.toRight) { mid = `SHOOT RIGHT  ${'▸'.repeat(1 + Math.floor(t * 5) % 3)}`; glow = '#f50'; }
+    else if (s.phase === 'round') { mid = `ROUND ${s.n}/${s.total}   ${s.open ? `${s.count}/${s.max}` : s.n < s.total ? 'NEXT…' : 'DONE'}   ${s.pay} BALLS`; glow = '#f70'; }
     else if (s.phase === 'win') { mid = Math.floor(t * 4) % 2 ? storyLine(this.model, s.kind === 'kakuhen' ? 'fever' : 'win', 0, 'BONUS  大当り') : ''; col = '#ffe34a'; glow = '#f00'; }
     else if (this.cut) { mid = storyLine(this.model, 'cut', this.cut.kind, 'GET READY!!'); col = '#ffe34a'; glow = '#f00'; if (this.cut.t > 2.2) this.cut = null; }
     else if (reach) { mid = Math.floor(t * 5) % 2 ? storyLine(this.model, s.plan.reach === 2 ? 'superReach' : 'reach', 0, 'REACH') : ''; col = '#ffe34a'; glow = '#f00'; }
-    else if (this.msgT > 0) mid = this.msg; else if (s.phase === 'idle') mid = storyLine(this.model, 'idle', Math.floor(t / 6), '');
+    else if (this.msgT > 0) mid = this.msg; else if (this.mode !== 'normal' && this.toRight) { mid = `SHOOT RIGHT  ${'▸'.repeat(1 + Math.floor(t * 5) % 3)}`; glow = '#f50'; } else if (s.phase === 'idle') mid = storyLine(this.model, 'idle', Math.floor(t / 6), '');
     let size = 34; g.font = `900 ${size}px ${FONT}`; while (size > 16 && g.measureText(mid).width > 400) { size -= 2; g.font = `900 ${size}px ${FONT}`; }
     label(g, mid, W / 2 + 30, 40, size, col, glow);
     g.font = `700 19px ${FONT}`; g.fillStyle = '#9fb0d0'; g.textAlign = 'right'; g.fillText(this.info.text || '', W - 14, 84);
@@ -130,6 +131,7 @@ export class BattleLCD extends LCD {
     for (let row = 0; row < 11; row++) for (let i = -1; i < 13; i++) { const x = i * bw - off + (row % 2 ? bw / 2 : 0), y = 56 + row * bh; g.fillStyle = (i * 7 + row * 3 + Math.floor(this.scroll / bw)) % 5 === 0 ? (win ? '#6a4a14' : reach ? '#4a1020' : '#27204a') : (win ? '#553a10' : reach ? '#3a0c1a' : '#1e183c'); g.fillRect(Math.round(x) + 2, y + 2, bw - 4, bh - 4); }
     for (let k = 0; k < 3; k++) { const x = ((k * 300 - this.scroll * 1) % 900 + 900) % 900 - 60, fl = Math.sin(t * 14 + k) * 4; g.fillStyle = '#5a4a3a'; g.fillRect(x - 5, 150, 10, 34); g.fillStyle = '#ffb020'; g.fillRect(x - 10, 126 + fl, 20, 24 - fl); g.fillStyle = '#fff2a0'; g.fillRect(x - 5, 136 + fl, 10, 14 - fl); const gl = g.createRadialGradient(x, 140, 4, x, 140, 110); gl.addColorStop(0, 'rgba(255,170,40,.28)'); gl.addColorStop(1, 'rgba(255,170,40,0)'); g.fillStyle = gl; g.fillRect(x - 110, 30, 220, 220); }
     g.fillStyle = '#0c0a18'; g.fillRect(0, 408, W, H - 408); for (let i = -1; i < 9; i++) { const x = i * 96 - (this.scroll * 1.2) % 96; g.fillStyle = i % 2 ? '#2a2644' : '#221e3a'; g.fillRect(Math.round(x), 408, 92, 20); g.fillRect(Math.round(x) + 48, 432, 92, 22); }
+    this.modeSky(g, W, H);
     // item slots (the reels)
     if (s.phase !== 'round') {
       const rw = 104, gap = 14, x0 = (W - rw * 3 - gap * 2) / 2, y0 = 66;
@@ -162,6 +164,7 @@ export class BattleLCD extends LCD {
       if (s.phase === 'win') { const k = 1 + Math.sin(t * 10) * 0.07; g.save(); g.translate(W / 2, 250); g.scale(k, k); label(g, storyLine(this.model, s.kind === 'kakuhen' ? 'fever' : 'win', 0, 'TREASURE!!  大当り'), 0, 0, 42, '#fff', '#f70'); g.restore(); }
       else { label(g, `ROUND ${s.n} / ${s.total}`, 190, 96, 40, '#fff', '#f70'); const pct = Math.min(1, s.count / s.max); g.fillStyle = '#000'; g.fillRect(44, 130, 292, 30); g.fillStyle = '#35ff8a'; g.fillRect(48, 134, 284 * pct, 22); label(g, `${s.count} / ${s.max}`, 190, 146, 20, '#fff', '#000'); label(g, `${s.pay} BALLS`, 190, 200, 44, '#ffe34a', '#a40'); }
     }
+    if (s.phase === 'round' ? s.open : this.mode !== 'normal' && !reach && s.phase !== 'win') this.aimRight(g, s.phase === 'round' ? 196 : W / 2, s.phase === 'round' ? 250 : 206, 24);
     if (this.cut) this.drawCut(g, W, H, p);
     // header / footer
     g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, 46); label(g, this.model.name, 14, 24, 22, '#fff', p.a, 'left');

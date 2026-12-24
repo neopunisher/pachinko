@@ -67,7 +67,7 @@
   }
  },
  "physics": {
-  "gravity": 400
+  "gravity": 400, "launch": { "rate": 0.7, "scatter": 0.018 }
  },
  "rules": {
   "kind": "lcd",
