@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="684" height="948" viewBox="0 0 684 948"><defs><radialGradient id="d0" cx="0.45" cy="0.3" r="0.75"><stop offset="0" stop-color="#fff08a"/><stop offset="0.55" stop-color="#ffe04a"/><stop offset="1" stop-color="#ffb300"/></radialGradient></defs><path d="M74.15999999999998,528 Q126,912.0000000000001 342,942.0000000000001 Q558,912.0000000000001 609.8400000000001,528Z" fill="#ffb300" stroke="#e08a00" stroke-width="14" stroke-linejoin="round"/>
+<circle cx="342" cy="348" r="334.8" fill="url(#d0)" stroke="#e08a00" stroke-width="14" stroke-linejoin="round"/>
+<path d="M156,258.00000000000006 Q216,144.00000000000003 276,258.00000000000006" fill="none" stroke="#5a2a0a" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="120" cy="342" rx="56" ry="36" fill="#ff7a5a" opacity=".6"/>
+<path d="M408.00000000000006,258.00000000000006 Q468.00000000000006,144.00000000000003 528,258.00000000000006" fill="none" stroke="#5a2a0a" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="564" cy="342" rx="56" ry="36" fill="#ff7a5a" opacity=".6"/>
+<path d="M138.00000000000003,384 Q342,420.00000000000006 546,384 Q552,912 342,915 Q132,912 138.00000000000003,384Z" fill="#5a1020" stroke="#5a2a0a" stroke-width="12" stroke-linejoin="round"/>
+<path d="M156,396.00000000000006 Q342,432.00000000000006 528,396.00000000000006 L516,438.00000000000006 Q342,474 168.00000000000003,438.00000000000006Z" fill="#fff" /></svg>

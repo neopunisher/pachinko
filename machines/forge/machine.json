@@ -1,0 +1,274 @@
+{
+ "format": "pachinko-pack/1",
+ "id": "forge",
+ "name": "DRAGON FORGE 2088",
+ "maker": "HINOKAMI IRON",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "STRIKE WHILE IT IS HOT",
+ "era": "modern",
+ "palette": {
+  "a": "#ff5a1f",
+  "b": "#ffc46b",
+  "c": "#8fe6ff",
+  "bg1": "#2a0d08",
+  "bg2": "#070302",
+  "led": [
+   "#ff5a1f",
+   "#ffc46b",
+   "#ff2a10",
+   "#ffe3b0"
+  ]
+ },
+ "style": {
+  "cabinet": "#1c1513",
+  "handle": "#c4301a"
+ },
+ "story": {
+  "premise": "The foundry closed in 2061. Nobody told the dragon, which had been hired by the hour. It has kept the fires going ever since, and its invoice is by now larger than the city.",
+  "howto": "Balls that fall through the fire glow, and glowing balls melt the ice off the vault · no ice left → the vault is open: 2 × 8 balls at 4, twice as much for a glowing one · the pearl works the bellows: more fire · a glowing ball on an anvil pays three times as much, and the hammer cracks the ice",
+  "cast": [
+   {
+    "name": "Hinokami",
+    "role": "dragon, paid by the hour"
+   },
+   {
+    "name": "The hammer",
+    "role": "has one idea and it is a good one"
+   }
+  ],
+  "lines": {
+   "win": [
+    "THE VAULT IS OPEN  大当り",
+    "DRAGON FIRE  大当り"
+   ],
+   "round": [
+    "Glowing balls pay double!"
+   ],
+   "end": [
+    "The frost is back"
+   ],
+   "oneLeft": [
+    "The ice is nearly gone!"
+   ],
+   "strike": [
+    "CLANG"
+   ],
+   "blow": [
+    "Full blast!"
+   ]
+  }
+ },
+ "physics": {
+  "gravity": 400,
+  "cool": 0.1
+ },
+ "show": {
+  "scene": "forge"
+ },
+ "rules": {
+  "kind": "forge",
+  "crack": 2,
+  "blow": 5,
+  "rounds": 2,
+  "perRound": 8,
+  "payRound": 4,
+  "roundTime": 18
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "elements": [
+   {
+    "type": "burner",
+    "id": "fireL",
+    "x": -6.95,
+    "y": -0.6,
+    "w": 5.4,
+    "h": 6.8,
+    "rate": 6,
+    "up": 160
+   },
+   {
+    "type": "burner",
+    "id": "fireR",
+    "x": 8.65,
+    "y": -0.6,
+    "w": 5.4,
+    "h": 6.8,
+    "rate": 6,
+    "up": 160
+   },
+   {
+    "type": "gate",
+    "id": "pearl",
+    "role": "bellows",
+    "x": 0.85,
+    "y": 10.6,
+    "hw": 0.8
+   },
+   {
+    "type": "attacker",
+    "x": 0.85,
+    "y": -15.9,
+    "hw": 2.9,
+    "ramp": 3.2
+   },
+   {
+    "type": "ice",
+    "id": "ice",
+    "x": 0.85,
+    "y": -13.600000000000001,
+    "w": 8.6,
+    "h": 1.5,
+    "hp": 40,
+    "roof": 0.34
+   },
+   {
+    "type": "pocket",
+    "id": "anvilL",
+    "role": "anvil",
+    "pay": 1,
+    "x": -10.75,
+    "y": -10.4,
+    "hw": 0.95,
+    "funnel": 1
+   },
+   {
+    "type": "pocket",
+    "id": "anvilR",
+    "role": "anvil",
+    "pay": 1,
+    "x": 12.45,
+    "y": -10.4,
+    "hw": 0.95,
+    "funnel": 1
+   },
+   {
+    "type": "hammer",
+    "of": "anvilL",
+    "x": -14.65,
+    "y": -5.6000000000000005,
+    "side": -1
+   },
+   {
+    "type": "hammer",
+    "of": "anvilR",
+    "x": 16.349999999999998,
+    "y": -5.6000000000000005,
+    "side": 1
+   },
+   {
+    "type": "pocket",
+    "id": "wingL",
+    "role": "side",
+    "pay": 1,
+    "x": -13.75,
+    "y": 1.2,
+    "hw": 0.85,
+    "funnel": 0.5
+   },
+   {
+    "type": "pocket",
+    "id": "wingR",
+    "role": "side",
+    "pay": 1,
+    "x": 15.45,
+    "y": 1.2,
+    "hw": 0.85,
+    "funnel": 0.5
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -9.35,
+      -6.2
+     ],
+     [
+      -3.7499999999999996,
+      -8.44
+     ]
+    ],
+    "e": 0.2,
+    "keepOut": {
+     "x": -6.55,
+     "y": -6.92,
+     "hw": 3.5,
+     "hh": 1.9
+    }
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      11.049999999999999,
+      -6.2
+     ],
+     [
+      5.449999999999999,
+      -8.44
+     ]
+    ],
+    "e": 0.2,
+    "keepOut": {
+     "x": 8.25,
+     "y": -6.92,
+     "hw": 3.5,
+     "hh": 1.9
+    }
+   },
+   {
+    "type": "zone",
+    "x": 0.85,
+    "y": -9.4,
+    "hw": 5.199999999999999,
+    "hh": 1.6
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.6,
+    "a0": 116,
+    "a1": 48,
+    "gap": 1.7
+   },
+   {
+    "type": "hex",
+    "x0": -17.2,
+    "x1": 18.4,
+    "y0": 17,
+    "y1": -19,
+    "dx": 3.3,
+    "dy": 2.35
+   }
+  ]
+ }
+}

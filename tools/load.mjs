@@ -6,6 +6,9 @@ export function machineIds() { return readdirSync(ROOT, { withFileTypes: true })
 export function readManifest(id) { return JSON.parse(readFileSync(new URL(id + '/machine.json', ROOT), 'utf8')); }
 // order in the hall: machines/order.json if present, then anything else alphabetically
 export function hallOrder() { const ids = machineIds(), f = new URL('order.json', ROOT), want = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : []; return [...want.filter(i => ids.includes(i)), ...ids.filter(i => !want.includes(i)).sort()]; }
-export function loadMachines() { for (const id of hallOrder()) if (!MODELS[id]) register(modelFromManifest(readManifest(id))); return MODELS; }
+// one broken machine.json is named and left out; the others still load
+export function loadMachines() { for (const id of hallOrder()) if (!MODELS[id]) try { register(modelFromManifest(readManifest(id))); } catch (e) { console.error(`! ${id} left out: ${e.message.replace(`machine "${id}": `, '')}`); } return MODELS; }
 loadMachines();
+// the machine a tool was asked for; without one, how to call the tool and what there is
+export function machine(id, usage) { if (MODELS[id]) return MODELS[id]; console.error((id ? `no machine "${id}"` : 'usage: ' + usage) + '\nmachines: ' + Object.keys(MODELS).join(' ')); process.exit(1); }
 export { MODELS, ORDER };

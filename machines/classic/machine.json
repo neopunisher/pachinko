@@ -11,7 +11,7 @@
   "display": { "kind": "mech" },
   "story": {
     "premise": "Spring 1968. The tulip machine by the door is the one the regulars queue for: one ball in the green hat and both flowers open.",
-    "howto": "Ball in the green hat → tulips open (+8). Match 3 digits (1/38) → attacker.",
+    "howto": "Ball in the green hat → tulips open (+2). Match 3 digits (1/38) → attacker.",
     "lines": {
       "start": [
         "Tulips open!"
@@ -22,19 +22,19 @@
     }
   },
   "physics": { "gravity": 400 },
-  "rules": { "kind": "mech", "odds": 38, "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 10, "payRound": 15, "roundTime": 30, "wingOpen": 5 },
+  "rules": { "kind": "mech", "odds": 38, "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 4, "payRound": 15, "roundTime": 30, "wingOpen": 5 },
   "board": {
     "art": "art/board.svg",
     "frame": { "type": "circle" },
     "elements": [
-      { "type": "pocket", "id": "start", "role": "start", "pay": 3, "x": 0, "y": -2.2, "hw": 0.9, "funnel": 1.6, "opens": [ "tulipL", "tulipR" ] },
+      { "type": "pocket", "id": "start", "role": "start", "pay": 1, "x": 0, "y": -2.2, "hw": 0.9, "funnel": 1.6, "opens": [ "tulipL", "tulipR" ] },
       { "type": "digits", "x": 0, "y": 1.2, "style": "hat" },
-      { "type": "pocket", "id": "top", "role": "start", "pay": 3, "x": 0, "y": 11.6, "hw": 0.75, "funnel": 0.2, "style": "gadget" },
-      { "type": "tulip", "id": "tulipL", "role": "tulip", "pay": 8, "x": -8.4, "y": -8.8, "hw": 0.85 },
-      { "type": "tulip", "id": "tulipR", "role": "tulip", "pay": 8, "x": 8.4, "y": -8.8, "hw": 0.85 },
+      { "type": "pocket", "id": "top", "role": "start", "pay": 1, "x": 0, "y": 11.6, "hw": 0.75, "funnel": 0.2, "style": "gadget" },
+      { "type": "tulip", "id": "tulipL", "role": "tulip", "pay": 2, "x": -8.4, "y": -8.8, "hw": 0.85 },
+      { "type": "tulip", "id": "tulipR", "role": "tulip", "pay": 2, "x": 8.4, "y": -8.8, "hw": 0.85 },
       { "type": "attacker", "id": "attacker", "x": 0, "y": -10.4, "hw": 2.4, "ramp": 1.6 },
-      { "type": "pocket", "id": "sideL", "role": "side", "pay": 5, "x": -12.2, "y": -5.8, "hw": 0.8, "funnel": 1.1 },
-      { "type": "pocket", "id": "sideR", "role": "side", "pay": 5, "x": 12.2, "y": -5.8, "hw": 0.8, "funnel": 1.1 },
+      { "type": "pocket", "id": "sideL", "role": "side", "pay": 1, "x": -12.2, "y": -5.8, "hw": 0.8, "funnel": 1.1 },
+      { "type": "pocket", "id": "sideR", "role": "side", "pay": 1, "x": 12.2, "y": -5.8, "hw": 0.8, "funnel": 1.1 },
       { "type": "spinner", "x": -9.6, "y": 9.2 },
       { "type": "spinner", "x": 9.6, "y": 8.6 },
       { "type": "spinner", "x": -11.8, "y": 0.4 },

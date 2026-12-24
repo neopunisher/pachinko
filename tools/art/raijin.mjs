@@ -1,6 +1,6 @@
 // CR RAIJIN GOLD 319: the thunder god's ring of drums over a sea of storm cloud, everything gilded.
 import { modernBoard } from './modern.mjs';
-import { Doc, BW, BH, by, bx, hexA, rect, circle, ellipse, stroke, path, at, text, tomoe, bolt, cloud, sunburst, star, rng, rrect, line, SERIF } from './lib.mjs';
+import { Doc, BW, BH, by, bx, hexA, rect, circle, ellipse, stroke, path, at, text, tomoe, bolt, cloud, sunburst, star, rng, rrect, line, SERIF, up, files } from './lib.mjs';
 
 const GOLD = ['#fff3b0', '#ffcf40', '#b8791a'];
 const drum = (doc, r, c = '#c8102e') => circle(0, 0, r * 1.16, doc.lin([[0, GOLD[0]], [0.5, GOLD[1]], [1, GOLD[2]]])) + tomoe(r, '#16110c', '#fff6dc') + circle(0, 0, r, 'none', `stroke="${c}" stroke-width="${r * 0.12}"`) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => circle(Math.cos(i * Math.PI / 4) * r * 1.08, Math.sin(i * Math.PI / 4) * r * 1.08, r * 0.07, '#5a3a08')).join('');
@@ -22,16 +22,16 @@ export default (m, L) => {
   for (let i = 0; i < 9; i++) sc.add(at(r2() * 704, 380 + r2() * 130, 0, 1, cloud(150 + r2() * 160, i % 2 ? '#3a2408' : '#52330a', 'opacity=".9"')));
   sc.add(bolt(120, 60, 250, 12, '#fff06a', r2, 6), bolt(590, 40, 280, -10, '#7df9ff', r2, 6));
   const board = modernBoard(m, L, (doc, { r, cx, cy }) => {
-    let s = sunburst(cx, cy, 36, [hexA('#fff06a', 0.13), hexA('#ffb81c', 0.07)], 2000, 0.09);
-    // ring of eight thunder drums around the screen
-    for (let i = 0; i < 8; i++) { const a = Math.PI * 1.04 + i / 7 * Math.PI * 0.92; s += at(cx + Math.cos(a) * 470, cy + 40 + Math.sin(a) * 430, 0, 1, drum(doc, 34)); }
-    s += stroke(`M${cx - 468},${cy + 20} A470,430 0 0,1 ${cx + 468},${cy + 20}`, hexA('#ffcf40', 0.55), 6);
+    let s = up(0.16, sunburst(cx, cy, 36, [hexA('#fff06a', 0.13), hexA('#ffb81c', 0.07)], 2000, 0.09));
+    // ring of thunder drums around the screen: none behind the title or beside the gate, where one would read as a second gate
+    for (const i of [2, 5]) { const a = Math.PI * 1.04 + i / 7 * Math.PI * 0.92; s += at(cx + Math.cos(a) * 470, cy + 40 + Math.sin(a) * 430, 0, 1, up(0.8, drum(doc, 34))); }
+    s += up(0.5, stroke(`M${cx - 468},${cy + 20} A470,430 0 0,1 ${cx + 468},${cy + 20}`, hexA('#ffcf40', 0.55), 6));
     // cloud sea across the lower board, lightning out of it
-    for (let i = 0; i < 26; i++) { const y = by(-3) + r() * 760, w = 170 + r() * 260; s += at(r() * BW, y, 0, 1, cloud(w, i % 3 ? hexA('#2a1602', 0.75) : hexA('#6a4208', 0.7), `stroke="${hexA('#ffcf40', 0.5)}" stroke-width="3"`)); }
-    s += bolt(bx(-13.2), by(15.5), 330, 14, '#fff06a', r, 9) + bolt(bx(14.6), by(8), 420, -8, '#7df9ff', r, 9) + bolt(bx(-16), by(-3.5), 300, -16, '#7df9ff', r, 7) + bolt(bx(6), by(-9), 260, 10, '#fff06a', r, 7);
-    for (let i = 0; i < 46; i++) { const x = r() * BW, y = BH * 0.5 + r() * BH * 0.5, q = 9 + r() * 12; s += ellipse(x, y, q, q * 0.72, doc.lin([[0, GOLD[0]], [1, GOLD[2]]]), `opacity="${(0.4 + r() * 0.4).toFixed(2)}" transform="rotate(${(r() * 60 - 30).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"`); }
-    s += text('雷', bx(14.2), by(-3.2), 150, hexA('#fff06a', 0.3), { font: SERIF });
+    for (let i = 0; i < 26; i++) { const y = by(-3) + r() * 760, w = 170 + r() * 260; s += at(r() * BW, y, 0, 1, up(0.25 + (i % 4) * 0.1, cloud(w, i % 3 ? hexA('#2a1602', 0.75) : hexA('#6a4208', 0.7), `stroke="${hexA('#ffcf40', 0.5)}" stroke-width="3"`))); }
+    s += up(0.95, bolt(bx(-14.6), by(8.5), 210, 8, '#fff06a', r, 9), bolt(bx(14.6), by(8), 420, -8, '#7df9ff', r, 9), bolt(bx(-16), by(-3.5), 300, -16, '#7df9ff', r, 7), bolt(bx(6), by(-9), 260, 10, '#fff06a', r, 7));
+    for (let i = 0; i < 46; i++) { const x = r() * BW, y = BH * 0.5 + r() * BH * 0.5, q = 9 + r() * 12; s += up(0.6, ellipse(x, y, q, q * 0.72, doc.lin([[0, GOLD[0]], [1, GOLD[2]]]), `opacity="${(0.4 + r() * 0.4).toFixed(2)}" transform="rotate(${(r() * 60 - 30).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"`)); }
+    s += up(0.45, text('雷', bx(14.2), by(-3.2), 150, hexA('#fff06a', 0.3), { font: SERIF }));
     return s;
   }, { seed: 319, burst: false, rings: false, waves: false, stars: 60, labels: { attacker: 'GOLD VAULT', denchu: 'DRUM', charge: 'CHARGE', gate: 'GATE' } });
-  return { 'art/board.svg': board, 'art/symbols.svg': sym.toString(), 'art/screen.svg': sc.toString() };
+  return { ...files('board', board), 'art/symbols.svg': sym.toString(), 'art/screen.svg': sc.toString() };
 };

@@ -32,15 +32,16 @@ all of them). Compare with the before:
 - orange crosses: anti-stall bumps. For more than one or two, run `node tools/nudges.mjs 10000 <id> --why`
 
 Doors stay at rest and balls do not collide here, so parts that only open during play (`denchu`, `attacker`, most
-tulips, the owl cards) normally show as never reached. The heatmap says nothing about payback or jackpots.
+tulips, the owl cards, the emoji hug pockets) normally show as never reached. The heatmap says nothing about payback or jackpots.
 
 ## Other checks, by what changed
 
 | Changed | Also run |
 | --- | --- |
-| A board | `node tools/check.mjs <id>` (the check pull requests must pass), `node tools/play.mjs <id>` for payback |
-| `src/physics.js`, `src/layout.js` | `node tools/rest.mjs` and `node tools/check.mjs` |
-| `src/game.js`, `src/models.js` | `node tools/check.mjs` |
+| A board | `node tools/check.mjs <id>` (the check pull requests must pass), `node tools/split.mjs <id>` for payback |
+| `src/physics.js`, `src/layout.js` | `node tools/parts.mjs`, `node tools/rest.mjs` and `node tools/check.mjs` |
+| `src/game.js`, `src/models.js` | `node tools/rules.mjs` and `node tools/check.mjs` |
+| Anything seen on screen | build, then `node tools/shot.mjs <id> "<steps>"` and look at the picture |
 
 ## Report
 

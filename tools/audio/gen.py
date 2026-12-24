@@ -4,13 +4,13 @@
   python3 -I tools/audio/gen.py                 # every track in tracks.json that has no MP3 yet
   python3 -I tools/audio/gen.py neon fever      # just these (regenerates them)
   python3 -I tools/audio/gen.py --seed 9 neon   # try another seed for a track
-  python3 -I tools/audio/gen.py --master FILE.flac neon   # re-master an existing FLAC, no generation
+  python3 -I tools/audio/gen.py --master [neon …]   # make the MP3s again from the FLACs kept in raw/, no generation
 
-Needs ComfyUI on 127.0.0.1:8188 and ffmpeg. One job at a time.
+Needs ComfyUI on 127.0.0.1:8188 (see the comfyui skill) and ffmpeg. One job at a time.
 Output: audio/music/<name>.mp3 (loudness-normalised, short fades at both ends) and
 audio/music/manifest.json (name -> seconds).
 """
-import json, subprocess, sys, time, urllib.parse, urllib.request, uuid
+import array, json, subprocess, sys, time, urllib.parse, urllib.request, uuid
 from pathlib import Path
 
 SERVER = "http://127.0.0.1:8188"
@@ -67,9 +67,19 @@ def run(g):
         time.sleep(2)
 
 
+def music_end(src, below=34):
+    """Seconds until the music is over: the last moment less than `below` dB quieter than its loud parts. The game loops the
+    tracks, and the model likes to finish early and leave silence, which would be heard as a gap in every round."""
+    rate, n = 8000, 400  # 50 ms windows
+    pcm = array.array("h", subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-ac", "1", "-ar", str(rate), "-f", "s16le", "-"], capture_output=True, check=True).stdout)
+    power = [sum(v * v for v in pcm[i:i + n]) for i in range(0, len(pcm) - n + 1, n)]
+    limit = sorted(power)[int(len(power) * 0.9)] * 10 ** (-below / 10)
+    return (max(i for i, p in enumerate(power) if p > limit) + 1) * n / rate
+
+
 def master(src, dst, dur, skip=0):
     """skip: seconds of quiet lead-in to cut, for cues that must hit at once (fever, reach)."""
-    fade, dur = 0.6, dur - skip
+    fade, dur = 0.6, min(dur, music_end(src)) - skip
     af = f"loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.05,afade=t=out:st={dur - fade}:d={fade}"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(skip), "-i", str(src), "-t", str(dur), "-af", af, "-ar", "44100",
                     "-c:a", "libmp3lame", "-b:a", "160k", str(dst)], check=True)
@@ -83,10 +93,10 @@ def main():
     seed = None
     if args[:1] == ["--seed"]:
         seed, args = int(args[1]), args[2:]
-    raw = None
-    if args[:1] == ["--master"]:
-        raw, args = Path(args[1]), args[2:3]
+    again = args[:1] == ["--master"]
     tracks = json.load(open(HERE / "tracks.json"))
+    if again:
+        args = args[1:] or list(tracks)
     OUT.mkdir(parents=True, exist_ok=True)
     mf = OUT / "manifest.json"
     manifest = json.load(open(mf)) if mf.exists() else {}
@@ -96,7 +106,9 @@ def main():
         if seed is not None:
             s["seed"] = seed
         t0 = time.time()
-        src = raw or run(graph(s, f"pachinko/{n}"))
+        src = max(RAW.glob(f"{n}_[0-9]*.flac"), default=None) if again else run(graph(s, f"pachinko/{n}"))
+        if not src:
+            sys.exit(f"{n}: no FLAC in {RAW}")
         manifest[n] = master(src, OUT / f"{n}.mp3", s["duration"], s.get("skip", 0))
         json.dump(manifest, open(mf, "w"), indent=1)
         print(f"{n}: seed {s['seed']}, {manifest[n]} s, {time.time() - t0:.0f} s to make  <- {src}", flush=True)

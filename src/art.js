@@ -9,8 +9,9 @@ export function tex(canvas, srgb = true, aniso = 8) {
 export const BPX = 28; // board pixels per cm
 export const bx = x => (x + 20) * BPX, by = y => (24 - y) * BPX;
 
-function glowText(g, text, x, y, size, fill, glow, align = 'center') {
-  g.font = `900 ${size}px ${FONT}`; g.textAlign = align; g.textBaseline = 'middle';
+// a line too long for the canvas is set smaller, so that it is never cut off
+function glowText(g, text, x, y, size, fill, glow, align = 'center', room = g.canvas.width - 40) { // room: a wider line is set smaller
+  g.font = `900 ${size}px ${FONT}`; const wide = g.measureText(text).width; if (wide > room) g.font = `900 ${size *= room / wide}px ${FONT}`; g.textAlign = align; g.textBaseline = 'middle';
   g.shadowColor = glow; g.shadowBlur = size * 0.12; g.fillStyle = fill; g.fillText(text, x, y); g.shadowBlur = 0;
 }
 
@@ -24,7 +25,7 @@ function bakeAO(c, layout, k = 1) {
 // The board print is the pack's own art file (machine.json → board.art), drawn to the 40 × 48 cm sheet; contact
 // shadows of nails, rails and ornaments are then baked on top. Without art (headless) a plain two-tone sheet is used.
 export function boardCanvas(model, layout) {
-  const W = 40 * BPX, H = 48 * BPX, c = mkCanvas(W, H), g = c.getContext('2d'), p = model.pal, img = model.art?.[model.manifest?.board?.art];
+  const W = 40 * BPX, H = 48 * BPX, c = mkCanvas(W, H), g = c.getContext('2d', { willReadFrequently: true }), p = model.pal, img = model.art?.[model.manifest?.board?.art];
   if (img) g.drawImage(img, 0, 0, W, H);
   else { const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, p.bg1); grd.addColorStop(1, p.bg2); g.fillStyle = grd; g.fillRect(0, 0, W, H); }
   return bakeAO(c, layout, model.era === 'antique' ? 0.7 : 1);
@@ -55,69 +56,43 @@ export function wood(base = '#8a5a2b', planks = 8) {
   const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
-// low-detail front used in the parlor view: a flat portrait of the full model (10 px/cm, y=34 at the top, 88 cm tall)
-export function frontCanvas(model, layout, boardC, cab = '#333') {
-  const K = 16, c = mkCanvas(50 * K, 88 * K), g = c.getContext('2d'), p = model.pal, old = model.era === 'antique';
-  const X = x => (x + 25) * K, Y = y => (34 - y) * K, rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(X(x), Y(y + h), w * K, h * K, r * K); };
-  const sty = model.style || {};
-  if (old) { g.drawImage(fineWood(sty.wood || '#a8743a', { aged: true }).image, 0, 0, 50 * K, 88 * K); }
-  else { const gr = g.createLinearGradient(0, 0, 50 * K, 0); gr.addColorStop(0, '#000'); gr.addColorStop(0.5, cab); gr.addColorStop(1, '#000'); g.fillStyle = cab; g.fillRect(0, 0, 50 * K, 88 * K); g.globalAlpha = 0.35; g.fillStyle = gr; g.fillRect(0, 0, 50 * K, 88 * K); g.globalAlpha = 1; const hl = g.createLinearGradient(0, 0, 0, 30 * K); hl.addColorStop(0, 'rgba(255,255,255,.28)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hl; g.fillRect(0, 0, 50 * K, 30 * K); }
-  // window + board
-  const path = () => { g.beginPath(); if (layout.frame === 'round') { g.moveTo(X(-19.5), Y(-24)); g.lineTo(X(-19.5), Y(layout.CY)); g.arc(X(0), Y(layout.CY), 19.5 * K, Math.PI, 0); g.lineTo(X(19.5), Y(-24)); g.closePath(); } else g.rect(X(-20), Y(24), 40 * K, 48 * K); };
-  g.save(); path(); g.clip(); g.drawImage(boardC, X(-20), Y(24), 40 * K, 48 * K);
-  const sh = g.createLinearGradient(0, Y(24), 0, Y(14)); sh.addColorStop(0, 'rgba(0,0,0,.5)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(X(-20), Y(24), 40 * K, 12 * K); g.restore();
-  g.lineWidth = (old ? 1.1 : 0.8) * K; g.strokeStyle = old ? '#a7a08d' : '#e8ecf2'; path(); g.stroke();
-  if (!old) { // LED ring dots
-    const n = 96; for (let i = 0; i < n; i++) { const u = i / (n - 1), per = 28 * 2 + Math.PI * 21.2, d = u * per; let x, y; if (d < 28) { x = -21.2; y = -24 + d; } else if (d < 28 + Math.PI * 21.2) { const a = Math.PI - (d - 28) / 21.2; x = Math.cos(a) * 21.2; y = layout.CY + Math.sin(a) * 21.2; } else { x = 21.2; y = layout.CY - (d - 28 - Math.PI * 21.2); } g.fillStyle = p.led[(i >> 2) % p.led.length]; g.shadowColor = g.fillStyle; g.shadowBlur = 6; g.beginPath(); g.arc(X(x), Y(y), 0.36 * K, 0, 7); g.fill(); } g.shadowBlur = 0;
-    const lcd = layout.decor.find(d => d.type === 'lcd'); if (lcd) { const lg = g.createLinearGradient(0, Y(lcd.y + lcd.h / 2), 0, Y(lcd.y - lcd.h / 2)); lg.addColorStop(0, p.bg1); lg.addColorStop(1, p.a); g.fillStyle = lg; g.fillRect(X(lcd.x - lcd.w / 2), Y(lcd.y + lcd.h / 2), lcd.w * K, lcd.h * K); g.strokeStyle = '#e8ecf2'; g.lineWidth = 0.6 * K; g.strokeRect(X(lcd.x - lcd.w / 2), Y(lcd.y + lcd.h / 2), lcd.w * K, lcd.h * K); g.fillStyle = '#fff'; g.font = `900 ${2.6 * K}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('7  7  7', X(lcd.x), Y(lcd.y)); }
-  }
-  // marquee
-  g.fillStyle = old ? (sty.accent || '#1d827b') : '#0b0716'; rr(old ? -18 : -15.5, 28, old ? 36 : 31, 4.9, 0.3); g.fill(); g.fillStyle = old ? '#f3ead0' : '#fff'; g.font = `900 ${2.5 * K}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(model.tagline, X(0), Y(30.9)); g.font = `700 ${1.1 * K}px ${FONT}`; g.fillStyle = old ? '#f3ead0' : p.b; g.fillText(model.maker + '  ·  ' + model.name, X(0), Y(28.9));
-  // fascia
-  g.fillStyle = old ? (sty.enamel || '#e6e0cc') : cab; g.fillRect(0, Y(-26), 50 * K, 28 * K); const fg = g.createLinearGradient(0, Y(-26), 0, Y(-54)); fg.addColorStop(0, 'rgba(255,255,255,.22)'); fg.addColorStop(0.2, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.4)'); g.fillStyle = fg; g.fillRect(0, Y(-26), 50 * K, 28 * K);
-  if (old) { g.fillStyle = sty.accent || '#1f8f88'; g.fillRect(0, Y(-49.6), 50 * K, 3.2 * K); g.fillRect(0, Y(-32.6), 50 * K, 1.6 * K); }
-  g.fillStyle = old ? '#d9d3bf' : 'rgba(232,16,44,.85)'; rr(-18.5, -32, 37, 3.6, 0.5); g.fill();
-  for (let i = 0; i < 150; i++) { const x = -17 + rnd() * 34, y = -31.4 + rnd() * 2.4; const bg = g.createRadialGradient(X(x) - 2, Y(y) - 2, 0, X(x), Y(y), 0.55 * K); bg.addColorStop(0, '#fff'); bg.addColorStop(1, '#59606c'); g.fillStyle = bg; g.beginPath(); g.arc(X(x), Y(y), 0.55 * K, 0, 7); g.fill(); }
-  g.fillStyle = old ? '#1c1a17' : '#0b0c12'; rr(-25, -52.6, 37.6, 19.4, 0.6); g.fill(); g.strokeStyle = old ? '#a7a08d' : '#cfd5de'; g.lineWidth = 0.3 * K; g.stroke();
-  g.fillStyle = '#04050a'; rr(-23.5, -40.2, 34.6, 6.5, 0.3); g.fill(); g.fillStyle = old ? '#f4efdc' : '#ffb326'; g.font = `900 ${4 * K}px ${FONT}`; g.textAlign = 'center'; g.fillText(old ? '0 0 0 0 0' : '8 8 8', X(-10), Y(-37));
-  for (let i = 0; i < 12; i++) { if (i === 7 || (i < 6 && i % 3)) continue; const col = i % 6, row = (i / 6) | 0, w = i < 6 ? 17.4 : i === 6 ? 11.45 : 5.5; g.fillStyle = old ? (i === 6 ? '#8f2a22' : '#e6dcc0') : (i === 6 ? '#2fe38a' : i === 8 ? '#ffb43a' : '#1b2030'); rr(-23.8 + col * 5.95, -46 - row * 4.9, w, 3.7, 0.4); g.fill(); }
-  g.fillStyle = old ? '#bdb6a3' : '#dfe5ee'; g.beginPath(); g.arc(X(20), Y(-41.5), 4.7 * K, 0, 7); g.fill(); g.fillStyle = old ? '#e9e4d2' : '#2a6cff'; g.beginPath(); g.arc(X(20), Y(-41.5), 3.2 * K, 0, 7); g.fill();
-  return c;
-}
-
 // ------------------------------------------------------------------ LCD (modern machines)
 export class LCD {
   constructor(model, w = 704, h = 512) {
     this.model = model; this.c = mkCanvas(w, h); this.g = this.c.getContext('2d'); this.t = 0;
     this.texture = tex(this.c, true); this.state = { phase: 'idle' };
     this.reel = [0, 0, 0]; this.holds = 0; this.mode = 'normal'; this.info = {}; this.flash = 0; this.cut = null; this.msgT = 0; this.msg = '';
-    this.W = w; this.H = h; this.acc = 0; this.meter = 0;
+    this.W = w; this.H = h; this.acc = 0; this.meter = 0; this.rest = 0; // rest: how long the last result stays up before the reels idle again
     this.sym = raster(packArt(model, 'symbols'), 8 * 160, 160); this.bg = raster(packArt(model, 'screen'), w, h);
   }
   // reel symbol s (0–7): the pack's own symbol art if it has any, else the digit
   symbol(g, s, x, y, size, glow) { if (this.sym) g.drawImage(this.sym, s * 160, 0, 160, 160, x - size * 0.72, y - size * 0.72, size * 1.44, size * 1.44); else glowText(g, String(s + 1), x, y, size, '#fff', glow); }
-  startSpin(plan) { this.state = { phase: 'spin', plan, t: 0, stopped: [false, false, false], rtick: 0 }; this.cut = null; }
-  win(kind) { this.state = { phase: 'win', t: 0, kind }; }
-  round(n, total, count, max, pay) { this.state = { phase: 'round', n, total, count, max, pay, t: this.state.phase === 'round' ? this.state.t : 0 }; }
-  end() { this.state = { phase: 'idle' }; }
+  startSpin(plan) { this.state = { phase: 'spin', plan, t: 0, stopped: [false, false, false], land: [] }; this.cut = null; }
+  win(kind) { this.state = { phase: 'win', t: 0, kind }; this.cut = null; }
+  still(i) { const s = this.state; return s.phase === 'spin' ? s.stopped[i] : s.phase !== 'idle' || this.rest > 0; } // reel i shows a result
+  round(n, total, count, max, pay, open = true) { this.state = { phase: 'round', n, total, count, max, pay, open, t: this.state.phase === 'round' ? this.state.t : 0 }; }
+  end() { this.state = { phase: 'idle' }; this.rest = 8; this.cut = null; }
+  fresh() { this.state = { phase: 'idle' }; this.cut = null; this.msgT = this.meter = this.rest = this.holds = 0; this.mode = 'normal'; }
   say(msg, t = 2) { this.msg = msg; this.msgT = t; }
   update(dt, events) {
     this.t += dt; const s = this.state; this.acc += dt; if (this.msgT > 0) this.msgT -= dt;
     if (s.phase === 'spin') {
       s.t += dt; const pl = s.plan;
-      const times = [pl.stopT[0], pl.stopT[1], pl.dur];
+      const times = [pl.stopT[0], pl.dur - 0.45, pl.stopT[1]]; // left, right, and the middle one last: a reach is two alike with one still turning
       for (let i = 0; i < 3; i++) {
-        const spd = (i === 1 && pl.reach && s.t > pl.stopT[1]) ? (s.t < pl.dur - 1.2 ? 9 : 4) : 26;
-        if (!s.stopped[i]) {
-          if (s.t >= times[i]) { s.stopped[i] = true; this.reel[i] = pl.s[i]; events?.stop?.(i); if (i === 1 && pl.reach) events?.reach?.(); }
-          else { this.reel[i] = (this.reel[i] + spd * dt) % 8; s.rtick = (s.rtick || 0) + spd * dt; }
-        }
+        if (s.stopped[i]) continue; const slow = i === 1 && pl.reach && s.t > pl.stopT[1], speed = slow ? 9 + 17 * Math.exp((pl.stopT[1] - s.t) * 6) : 26, left = times[i] - s.t;
+        if (left <= 0) { s.stopped[i] = true; this.reel[i] = pl.s[i]; events?.stop?.(i); if (i === 2 && pl.reach) events?.reach?.(); }
+        else if (s.land[i] || left <= (slow ? 2 : 0.8)) { // glide onto the symbol, starting at the speed it has; in a reach it creeps over the last ones
+          const land = () => { const way = speed * left, lo = way / (slow ? 3.4 : 2.8), d = lo + ((pl.s[i] - this.reel[i] - lo) % 8 + 8) % 8; return { from: this.reel[i], d, over: left, bend: slow ? (way / d - 0.2) / 0.8 : way / d }; }; // d: symbols still to go
+          const L = s.land[i] ||= land(), u = left / L.over;
+          this.reel[i] = (L.from + L.d * (1 - (slow ? 0.2 * u + 0.8 * u ** L.bend : u ** L.bend))) % 8;
+        } else this.reel[i] = (this.reel[i] + speed * dt) % 8;
       }
-      if (pl.reach === 2 && s.t > pl.stopT[1] + 2.0 && !this.cut) { this.cut = { t: 0, kind: pl.cuts?.[0] || 0 }; events?.cut?.(); }
+      if (pl.reach === 2 && s.t > pl.stopT[1] + 2.0 && !s.cutDone) { s.cutDone = true; this.cut = { t: 0, kind: pl.cuts?.[0] || 0 }; events?.cut?.(); } // once per spin
       if (this.cut) this.cut.t += dt;
       if (s.t >= pl.dur && s.stopped.every(Boolean)) { events?.done?.(pl); }
     } else if (s.phase === 'win' || s.phase === 'round') s.t += dt;
-    else for (let i = 0; i < 3; i++) this.reel[i] = (this.reel[i] + (6 + i * 2) * dt) % 8;
+    else if (this.rest > 0) this.rest -= dt; else for (let i = 0; i < 3; i++) this.reel[i] = (this.reel[i] + (6 + i * 2) * dt) % 8;
   }
   draw() {
     if (this.acc < 1 / 30) return; this.acc = 0;
@@ -142,7 +117,7 @@ export class LCD {
         const x = x0 + i * (rw + gap);
         g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, y0, rw, rh); g.strokeStyle = p.c; g.lineWidth = 3; g.strokeRect(x, y0, rw, rh);
         g.save(); g.beginPath(); g.rect(x, y0, rw, rh); g.clip();
-        const stopped = s.phase === 'spin' ? s.stopped[i] : s.phase !== 'idle';
+        const stopped = this.still(i);
         const pos = stopped ? Math.round(this.reel[i]) % 8 : this.reel[i], base = Math.floor(pos), fr = stopped ? 0 : pos - base;
         for (let k = -1; k <= 1; k++) {
           const sym = ((base - k) % 8 + 8) % 8 + 1, y = y0 + rh / 2 + (k + fr) * 96;
@@ -162,21 +137,21 @@ export class LCD {
       const pct = Math.min(1, s.count / s.max); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(90, 220, W - 180, 44); g.fillStyle = '#35ff8a'; g.fillRect(94, 224, (W - 188) * pct, 36);
       glowText(g, `COUNT ${s.count} / ${s.max}`, W / 2, 242, 30, '#fff', '#000');
       glowText(g, `${s.pay} BALLS`, W / 2, 340, 60, '#fff', '#f70');
-      glowText(g, 'ATTACKER OPEN', W / 2, 430, 40, '#ffe34a', '#f00');
+      if (this.msgT <= 0) glowText(g, s.open ? 'ATTACKER OPEN' : s.n < s.total ? 'NEXT ROUND' : 'BONUS COMPLETE', W / 2, 430, 40, s.open ? '#ffe34a' : '#fff', '#f00');
     }
     // footer: holds + info
     g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, H - 46, W, 46);
     for (let i = 0; i < 4; i++) { g.fillStyle = i < this.holds ? p.c : '#222'; g.shadowColor = p.c; g.shadowBlur = i < this.holds ? 14 : 0; g.beginPath(); g.arc(34 + i * 40, H - 23, 12, 0, 7); g.fill(); g.shadowBlur = 0; }
     g.font = `700 22px ${FONT}`; g.fillStyle = '#cfe'; g.textAlign = 'right'; g.fillText(this.info.text || '', W - 18, H - 22);
-    if (this.msgT > 0) glowText(g, this.msg, W / 2, H - 80, 34, '#fff', p.b);
+    if (this.msgT > 0 && s.phase !== 'win') glowText(g, this.msg, W / 2, H - 80, 34, '#fff', p.b);
     if (s.phase === 'idle' && this.msgT <= 0) glowText(g, storyLine(this.model, 'idle', Math.floor(t / 6), 'INSERT  BALLS'), W / 2, H - 100, 30, '#fff', p.a);
     this.drawMeter(g, W, H, p);
     this.texture.needsUpdate = true;
   }
   // charge meter (machines whose rules have a `charge`): fills from the charge gate, flashes when full
   drawMeter(g, W, H, p) {
-    const ch = this.model.rules.charge; if (!ch) return; const n = ch.need, full = this.meter >= 1, x = 16, y = 74, h = 300;
-    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - 6, y - 30, 46, h + 44); glowText(g, ch.label || 'CHARGE', x + 17, y - 14, 13, full ? '#fff' : p.c, p.c);
+    const ch = this.model.rules.charge; if (!ch) return; const n = ch.need, full = this.meter >= 1, x = 34, y = 74, h = 300;
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - 14, y - 30, 62, h + 44); glowText(g, ch.label || 'CHARGE', x + 17, y - 14, 13, full ? '#fff' : p.c, p.c, 'center', 58);
     for (let i = 0; i < n; i++) { const lit = i < Math.round(this.meter * n), yy = y + h - (i + 1) * (h / n) + 3; g.fillStyle = lit ? (full && Math.floor(this.t * 10) % 2 ? '#fff' : p.c) : 'rgba(255,255,255,.1)'; g.shadowColor = p.c; g.shadowBlur = lit ? 8 : 0; g.fillRect(x, yy, 34, h / n - 6); } g.shadowBlur = 0;
   }
   drawCut(g, W, H, p) {
@@ -192,6 +167,7 @@ export class LCD {
 export class MechWindow {
   constructor(model) { this.c = mkCanvas(256, 96); this.g = this.c.getContext('2d'); this.texture = tex(this.c); this.spin = 0; this.t = 0; this.digits = [1, 2, 3]; this.plan = null; this.flash = 0; }
   startSpin(plan) { this.plan = plan; this.t = 0; this.spin = 1; }
+  fresh() { this.plan = null; }
   update(dt, events) {
     if (!this.plan) return; this.t += dt;
     if (this.t >= this.plan.dur) { const pl = this.plan; this.digits = pl.s.map(v => v + 1); this.plan = null; events?.done?.(pl); }
@@ -216,20 +192,6 @@ export function ballRough() {
   for (let i = 0; i < 900; i++) { const v = 20 + r() * 30; g.fillStyle = `rgba(${v},${v},${v},.5)`; g.fillRect(r() * 512, r() * 256, 2 + r() * 5, 2 + r() * 5); }
   for (let i = 0; i < 150; i++) { const x = r() * 512, y = r() * 256, a = r() * 6.28, l = 6 + r() * 40, v = 90 + r() * 110; g.strokeStyle = `rgba(${v},${v},${v},${0.25 + r() * 0.4})`; g.lineWidth = 0.6 + r() * 0.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l * 0.5); g.stroke(); }
   return dataTex(c);
-}
-// fine grain used as bump (paint orange-peel, lacquer, plastic)
-export function grainTex(repeat = 4, seed = 5, coarse = 0.5) {
-  const c = mkCanvas(256, 256), g = c.getContext('2d'), r = rng(seed), id = g.createImageData(256, 256);
-  for (let i = 0; i < 65536; i++) { const v = 128 + (r() - 0.5) * 90; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
-  g.putImageData(id, 0, 0);
-  for (let i = 0; i < 260 * coarse; i++) { const v = r() < 0.5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${0.04 + r() * 0.05})`; g.beginPath(); g.arc(r() * 256, r() * 256, 4 + r() * 14, 0, 7); g.fill(); }
-  return dataTex(c, repeat);
-}
-// brushed-metal roughness (horizontal streaks)
-export function brushedTex(repeat = 2) {
-  const c = mkCanvas(256, 256), g = c.getContext('2d'), r = rng(31); g.fillStyle = 'rgb(120,120,120)'; g.fillRect(0, 0, 256, 256);
-  for (let y = 0; y < 256; y++) { const v = 90 + r() * 110; g.fillStyle = `rgba(${v},${v},${v},.6)`; g.fillRect(0, y, 256, 1); }
-  return dataTex(c, repeat);
 }
 // glass: faint dust specks, wipe smudges and a couple of fingerprints (alpha only matters)
 export function glassDirt() {
@@ -300,21 +262,12 @@ export class Counter {
       g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = `800 28px ${FONT}`; g.fillStyle = p.b; g.fillText('BALLS', 30, 60); g.font = `600 22px ${FONT}`; g.fillStyle = '#6f7f96'; g.fillText('持ち玉', 30, 104); g.fillText('IN TRAY', 30, 138);
       for (let i = 0; i < 5; i++) this.digit(g, 178 + i * 86, 30, 62, 132, str[i] === ' ' ? -1 : +str[i], '#ffb326', 'rgba(255,170,40,.07)');
       g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(632, 26, 2, 140);
-      g.textAlign = 'left'; g.font = `600 22px ${FONT}`; g.fillStyle = '#6f7f96'; g.fillText('SPENT', 660, 56); g.fillText('NET  ¥4/ball', 660, 122);
+      g.textAlign = 'left'; g.font = `600 22px ${FONT}`; g.fillStyle = '#6f7f96'; g.fillText('SPENT', 660, 56); g.fillText('NET', 660, 122);
       g.textAlign = 'right'; g.font = `800 34px ${FONT}`; g.fillStyle = '#e8f0ff'; g.fillText('¥' + spent.toLocaleString(), W - 30, 58); g.fillStyle = net >= 0 ? '#4dffb0' : '#ff6a7a'; g.fillText((net >= 0 ? '+' : '−') + '¥' + Math.abs(net).toLocaleString(), W - 30, 124);
     }
     this.texture.needsUpdate = true;
   }
 }
-// keycap label for a fascia button
-export function keyTex(label, sub, fg = '#fff', bg = '#222', w = 256, h = 144) {
-  const c = mkCanvas(w, h), g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let size = sub ? 54 : 62; g.font = `900 ${size}px ${FONT}`; while (g.measureText(label).width > w - 30 && size > 20) { size -= 3; g.font = `900 ${size}px ${FONT}`; }
-  g.fillText(label, w / 2, sub ? 56 : 74); if (sub) { g.font = `700 30px ${FONT}`; g.globalAlpha = 0.8; g.fillText(sub, w / 2, 108); g.globalAlpha = 1; }
-  return tex(c, true, 8);
-}
-
 // ------------------------------------------------------------------ idol LCD: an original chibi character ("Hana") who watches and plays with the balls
 function chromeBall(g, x, y, r) {
   const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.25, '#dfe6ee'); gr.addColorStop(0.6, '#77808c'); gr.addColorStop(0.85, '#2c3038'); gr.addColorStop(1, '#9aa3b0');
@@ -375,7 +328,7 @@ export class IdolLCD extends LCD {
     else if (o.mouth === 'wavy') { g.beginPath(); g.moveTo(-10, 15); g.quadraticCurveTo(-5, 10, 0, 15); g.quadraticCurveTo(5, 20, 10, 15); g.stroke(); }
     else { g.beginPath(); g.arc(0, 8, 9, 0.2, Math.PI - 0.2); g.stroke(); }
     // fringe + buns + ribbon
-    g.fillStyle = hair; g.beginPath(); g.moveTo(-68, -24); g.bezierCurveTo(-78, -104, 78, -104, 68, -24); g.bezierCurveTo(56, -52, 44, -58, 34, -40); g.bezierCurveTo(26, -60, 8, -62, 2, -44); g.bezierCurveTo(-6, -62, -26, -60, -32, -40); g.bezierCurveTo(-44, -58, -58, -50, -68, -24); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = hair; g.beginPath(); g.moveTo(-68, -24); g.bezierCurveTo(-80, -118, 80, -118, 68, -24); g.bezierCurveTo(56, -52, 44, -58, 34, -40); g.bezierCurveTo(26, -60, 8, -62, 2, -44); g.bezierCurveTo(-6, -62, -26, -60, -32, -40); g.bezierCurveTo(-44, -58, -58, -50, -68, -24); g.closePath(); g.fill(); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 5; g.beginPath(); g.arc(0, -40, 50, Math.PI * 1.2, Math.PI * 1.55); g.stroke(); g.strokeStyle = line; g.lineWidth = 3;
     g.beginPath(); g.moveTo(0, -88); g.quadraticCurveTo(14 + sway * 0.6, -116, 26 + sway, -104); g.stroke();
     for (const sx of [-1, 1]) { g.fillStyle = p.c; g.beginPath(); g.moveTo(sx * 58, -70); g.lineTo(sx * 82, -86); g.lineTo(sx * 80, -58); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx * 58, -70, 6, 0, 7); g.fill(); g.stroke(); }
@@ -419,15 +372,15 @@ export class IdolLCD extends LCD {
       for (let i = 0; i < 3; i++) {
         const x = x0 + i * (rw + gap); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x, y0, rw, rh, 8); g.fill();
         g.save(); g.beginPath(); g.rect(x, y0, rw, rh); g.clip();
-        const stopped = s.phase === 'spin' ? s.stopped[i] : s.phase !== 'idle', pos = stopped ? Math.round(this.reel[i]) % 8 : this.reel[i], base = Math.floor(pos), fr = stopped ? 0 : pos - base;
+        const stopped = this.still(i), pos = stopped ? Math.round(this.reel[i]) % 8 : this.reel[i], base = Math.floor(pos), fr = stopped ? 0 : pos - base;
         for (let k = -1; k <= 1; k++) { const sym = ((base - k) % 8 + 8) % 8 + 1, y = y0 + rh / 2 + (k + fr) * 64; g.font = `900 52px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = sym === 7 ? '#e0245e' : sym % 2 ? '#c2408a' : '#3a7bd5'; g.fillText(String(sym), x + rw / 2, y + 3); }
         g.restore();
         if (s.phase === 'win' && Math.floor(t * 8) % 2) { g.strokeStyle = p.c; g.lineWidth = 6; g.strokeRect(x, y0, rw, rh); }
       }
     }
-    if (reach && !this.cut) { const k = 1 + Math.sin(t * 14) * 0.08; g.save(); g.translate(150, 110); g.scale(k, k); g.rotate(-0.08); glowText(g, s.plan.reach === 2 ? storyLine(this.model, 'superReach', 0, 'SUPER REACH!!') : storyLine(this.model, 'reach', 0, 'REACH!'), 0, 0, 34, '#ffe34a', '#f00'); g.restore(); }
+    if (reach && !this.cut) { const k = 1 + Math.sin(t * 14) * 0.08; g.save(); g.translate(166, 110); g.scale(k, k); g.rotate(-0.08); glowText(g, s.plan.reach === 2 ? storyLine(this.model, 'superReach', 0, 'SUPER REACH!!') : storyLine(this.model, 'reach', 0, 'REACH!'), 0, 0, 34, '#ffe34a', '#f00', 'center', 280); g.restore(); }
     if (this.cut) this.drawCut(g, W, H, p);
-    if (s.phase === 'win') { const k = 1 + Math.sin(t * 10) * 0.07; g.save(); g.translate(W / 2, 440); g.scale(k, k); glowText(g, s.kind === 'kakuhen' ? 'FEVER!!  大当り' : 'BONUS  大当り', 0, 0, 42, '#fff', '#e0245e'); g.restore(); }
+    if (s.phase === 'win') { const k = 1 + Math.sin(t * 10) * 0.07; g.save(); g.translate(W / 2, 440); g.scale(k, k); glowText(g, s.kind === 'kakuhen' ? storyLine(this.model, 'fever', 0, 'FEVER!!  大当り') : storyLine(this.model, 'win', 0, 'BONUS  大当り'), 0, 0, 42, '#fff', '#e0245e'); g.restore(); }
     if (s.phase === 'round') {
       glowText(g, `ROUND ${s.n} / ${s.total}`, 140, 96, 34, '#fff', '#e0245e');
       const pct = Math.min(1, s.count / s.max); g.fillStyle = 'rgba(20,6,30,.6)'; g.fillRect(W - 250, 80, 226, 30); g.fillStyle = '#35ff8a'; g.fillRect(W - 247, 83, 220 * pct, 24);
@@ -437,8 +390,9 @@ export class IdolLCD extends LCD {
     g.fillStyle = 'rgba(20,6,30,.6)'; g.fillRect(0, H - 44, W, 44);
     for (let i = 0; i < 4; i++) { g.fillStyle = i < this.holds ? p.c : '#3a2440'; g.beginPath(); g.arc(32 + i * 38, H - 22, 11, 0, 7); g.fill(); }
     g.font = `700 21px ${FONT}`; g.fillStyle = '#ffe6f2'; g.textAlign = 'right'; g.fillText(this.info.text || '', W - 16, H - 21);
-    if (this.msgT > 0) glowText(g, this.msg, W / 2, H - 72, 30, '#fff', p.a);
-    if (s.phase === 'idle' && !pl) glowText(g, storyLine(this.model, 'idle', 0, 'Land a ball in the roof cup or the WARP — Hana plays it!'), W / 2, H - 70, 22, '#fff', '#5a2346');
+    if (this.msgT > 0 && s.phase !== 'win') glowText(g, this.msg, W / 2, H - 72, 30, '#fff', p.a);
+    if (s.phase === 'idle' && !pl && this.msgT <= 0) glowText(g, storyLine(this.model, 'idle', 0, 'Land a ball in the roof cup or the WARP: Hana plays it!'), W / 2, H - 70, 22, '#fff', '#5a2346');
+    this.drawMeter(g, W, H, p);
     this.texture.needsUpdate = true;
   }
 }

@@ -1,0 +1,393 @@
+{
+ "format": "pachinko-pack/1",
+ "id": "graviton",
+ "name": "GRAVITON ZERO 2199",
+ "maker": "LAGRANGE WORKS",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "GRAVITY IS OPTIONAL",
+ "era": "modern",
+ "palette": {
+  "a": "#8a6bff",
+  "b": "#5fe3ff",
+  "c": "#ffb25a",
+  "bg1": "#141034",
+  "bg2": "#04040c",
+  "led": [
+   "#5fe3ff",
+   "#8a6bff",
+   "#ffffff",
+   "#5fe3ff"
+  ]
+ },
+ "style": {
+  "cabinet": "#e9edf5"
+ },
+ "story": {
+  "premise": "The black hole was delivered on a Tuesday, in a box marked THIS WAY UP. Nobody at Lagrange Works has agreed since on which way that is. The machine is safe as long as somebody keeps feeding it.",
+  "howto": "5 balls circling the hole at once → supernova: the hole opens wide and pays 5 for each ball it takes · it swallows 9 balls → the machine turns over, and the pockets that hang upside down pay 2 · the blue streams carry lost balls back up",
+  "cast": [
+   {
+    "name": "The hole",
+    "role": "eats, spins, bursts"
+   },
+   {
+    "name": "Up",
+    "role": "is a matter of opinion"
+   }
+  ],
+  "lines": {
+   "win": [
+    "SUPERNOVA  大当り",
+    "EVENT HORIZON  大当り"
+   ],
+   "round": [
+    "The hole is wide open: feed it!"
+   ],
+   "end": [
+    "Gravity is back, for now"
+   ],
+   "oneLeft": [
+    "One more in orbit!"
+   ],
+   "roll": [
+    "WHICH WAY IS UP?",
+    "HOLD ON TO YOUR BALLS"
+   ],
+   "upright": [
+    "There we are. Up is up again"
+   ],
+   "start": [
+    "Docked"
+   ]
+  }
+ },
+ "physics": {
+  "gravity": 400
+ },
+ "show": {
+  "scene": "void"
+ },
+ "rules": {
+  "kind": "orbit",
+  "need": 5,
+  "reach": 8.6,
+  "rounds": 1,
+  "perRound": 12,
+  "payRound": 5,
+  "roundTime": 20,
+  "roll": {
+   "need": 9,
+   "balls": 12,
+   "turn": 2.8,
+   "hold": 4.6
+  }
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "elements": [
+   {
+    "type": "well",
+    "id": "hole",
+    "x": 0,
+    "y": 1.4,
+    "r": 4.6,
+    "core": 1.15,
+    "pay": 0,
+    "need": 5,
+    "drift": 0.68,
+    "v": 42,
+    "grip": 80
+   },
+   {
+    "type": "stream",
+    "id": "riseL",
+    "x": -13.2,
+    "y": -7.7,
+    "w": 2.6,
+    "h": 27.6,
+    "v": 84
+   },
+   {
+    "type": "stream",
+    "id": "riseR",
+    "x": 14.1,
+    "y": -7.7,
+    "w": 2.6,
+    "h": 27.6,
+    "v": 84
+   },
+   {
+    "type": "pocket",
+    "id": "skyL",
+    "role": "side",
+    "pay": 2,
+    "x": -11.6,
+    "y": 11.2,
+    "hw": 0.9,
+    "funnel": 1,
+    "flip": true
+   },
+   {
+    "type": "pocket",
+    "id": "skyR",
+    "role": "side",
+    "pay": 2,
+    "x": 12.5,
+    "y": 11.2,
+    "hw": 0.9,
+    "funnel": 1,
+    "flip": true
+   },
+   {
+    "type": "pocket",
+    "id": "zenith",
+    "role": "prize",
+    "pay": 2,
+    "x": 0,
+    "y": 14.6,
+    "hw": 1,
+    "funnel": 1.6,
+    "flip": true
+   },
+   {
+    "type": "pocket",
+    "id": "dockL",
+    "role": "side",
+    "pay": 1,
+    "x": -6.6,
+    "y": -11.6,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "pocket",
+    "id": "dockR",
+    "role": "side",
+    "pay": 1,
+    "x": 7,
+    "y": -11.6,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "pocket",
+    "id": "lander",
+    "role": "prize",
+    "pay": 1,
+    "x": 0.2,
+    "y": -15.4,
+    "hw": 0.9,
+    "funnel": 0.8
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -8,
+    "step": 1.7
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.6,
+    "a0": 118,
+    "a1": 100,
+    "gap": 1.62
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.6,
+    "a0": 80,
+    "a1": 48,
+    "gap": 1.62
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 6.9,
+    "a0": 98.5,
+    "a1": 128,
+    "gap": 0.62
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 6.9,
+    "a0": 81.5,
+    "a1": 52,
+    "gap": 0.62
+   },
+   {
+    "type": "line",
+    "x0": 12.1,
+    "y0": 5.5,
+    "x1": 8.2,
+    "y1": 3.4,
+    "gap": 0.62
+   },
+   {
+    "type": "line",
+    "x0": -10.9,
+    "y0": 5.4,
+    "x1": -8.7,
+    "y1": 4.2,
+    "gap": 0.62
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 7.4,
+    "a0": 150,
+    "a1": 215,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 7.4,
+    "a0": -30,
+    "a1": 28,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 9.9,
+    "a0": 112,
+    "a1": 156,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 9.9,
+    "a0": 22,
+    "a1": 68,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 9.9,
+    "a0": 196,
+    "a1": 236,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 9.9,
+    "a0": -56,
+    "a1": -16,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 12.4,
+    "a0": 62,
+    "a1": 40,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 12.4,
+    "a0": 118,
+    "a1": 140,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 12.6,
+    "a0": 214,
+    "a1": 246,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 12.6,
+    "a0": -66,
+    "a1": -34,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 15.4,
+    "a0": 232,
+    "a1": 262,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 1.4,
+    "r": 15.4,
+    "a0": -82,
+    "a1": -52,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "hex",
+    "x0": -18.4,
+    "x1": 18.4,
+    "y0": 21.3,
+    "y1": -19,
+    "dx": 3.3,
+    "dy": 2.3
+   }
+  ]
+ }
+}

@@ -1,0 +1,460 @@
+{
+ "format": "pachinko-pack/1",
+ "id": "circus",
+ "name": "CIRCUS CANNON 1977",
+ "maker": "POLESTAR",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "人間大砲",
+ "era": "antique",
+ "palette": {
+  "a": "#c8281e",
+  "b": "#1f4f8f",
+  "c": "#efb52e",
+  "bg1": "#f3e6c6",
+  "bg2": "#d9b46a",
+  "led": [
+   "#c8281e",
+   "#efb52e",
+   "#1f4f8f"
+  ]
+ },
+ "style": {
+  "wood": "#5a2f1a",
+  "accent": "#c8281e",
+  "enamel": "#f5ead0",
+  "metal": "chrome",
+  "rail": "chrome",
+  "nail": "brass"
+ },
+ "display": {
+  "kind": "none"
+ },
+ "story": {
+  "premise": "The circus comes on a Tuesday and leaves on a Sunday. For eleven years the Great Bonzo has been fired out of a cannon at Madame Zazie, who hangs from a trapeze by her knees and catches him, except for the four times she did not. She says the net is the better story.",
+  "howto": "The cannon waits on the left. A ball that drops in its breech is loaded, and a second later it is fired at the flyer on the trapeze. If she catches it, the big doors open for two rounds: five balls each, 8 for every ball. The blue rings pay 2, and the right one opens the lion's mouth, which pays 3.",
+  "cast": [
+   {
+    "name": "Madame Zazie",
+    "role": "the flyer; catches about one in five"
+   },
+   {
+    "name": "The Great Bonzo",
+    "role": "goes in at the breech, twice nightly"
+   },
+   {
+    "name": "Leopold",
+    "role": "the lion; yawns when somebody rings"
+   }
+  ],
+  "lines": {
+   "load": [
+    "Somebody climbs into the barrel",
+    "Drum roll, please",
+    "The fuse is lit"
+   ],
+   "fire": [
+    "BANG!",
+    "And away he goes!",
+    "Fire!"
+   ],
+   "win": [
+    "CAUGHT!  大当り",
+    "SHE HAS HIM!  大当り"
+   ],
+   "end": [
+    "Everybody bows, and the band packs up",
+    "The sawdust settles. Next show"
+   ]
+  }
+ },
+ "physics": {
+  "gravity": 400
+ },
+ "rules": {
+  "kind": "vslot",
+  "rounds": 2,
+  "perRound": 5,
+  "payRound": 8,
+  "roundTime": 25,
+  "wingOpen": 5
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "circle"
+  },
+  "elements": [
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -8.6,
+      13.2
+     ],
+     [
+      0,
+      18
+     ],
+     [
+      8.6,
+      13.2
+     ]
+    ],
+    "r": 0.2,
+    "e": 0.25,
+    "keepOut": {
+     "x": 0,
+     "y": 15.6,
+     "hw": 8.6,
+     "hh": 3.2
+    }
+   },
+   {
+    "type": "trapeze",
+    "id": "flyer",
+    "x": 2.4,
+    "y": 16.1,
+    "len": 4.8,
+    "swing": 32,
+    "period": 2.8,
+    "art": "art/flyer.svg",
+    "style": {
+     "color": "#efb52e",
+     "artW": 3.1,
+     "artH": 4.5,
+     "artY": 1.75
+    }
+   },
+   {
+    "type": "cannon",
+    "id": "cannon",
+    "x": -10.4,
+    "y": -6.4,
+    "aim": 74,
+    "swing": 4.5,
+    "speed": 121,
+    "period": 3.6,
+    "style": {
+     "color": "#c8281e",
+     "wheel": "#efb52e"
+    }
+   },
+   {
+    "type": "popper",
+    "id": "drum",
+    "x": 2.4,
+    "y": -4.4,
+    "r": 1.6,
+    "kick": 100,
+    "style": {
+     "color": "#c8281e",
+     "skirt": "#f5ead0"
+    },
+    "art": "art/drum.svg"
+   },
+   {
+    "type": "spinner",
+    "x": 6.2,
+    "y": 5.8,
+    "r": 1.2,
+    "style": {
+     "rim": "#c8281e"
+    },
+    "face": "art/star.svg"
+   },
+   {
+    "type": "spinner",
+    "x": 8.6,
+    "y": 2.4,
+    "r": 1.2,
+    "style": {
+     "rim": "#efb52e"
+    },
+    "face": "art/star.svg"
+   },
+   {
+    "type": "spinner",
+    "x": 9.2,
+    "y": -1.8,
+    "r": 1.2,
+    "style": {
+     "rim": "#1f4f8f"
+    },
+    "face": "art/star.svg"
+   },
+   {
+    "type": "pocket",
+    "id": "ringL",
+    "role": "side",
+    "pay": 2,
+    "x": -3.4,
+    "y": -5.6,
+    "hw": 0.8,
+    "funnel": 0.3,
+    "style": {
+     "color": "#1f4f8f"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "ringR",
+    "role": "side",
+    "pay": 2,
+    "x": 7.6,
+    "y": -7,
+    "hw": 0.8,
+    "funnel": 0.5,
+    "opens": [
+     "lion"
+    ],
+    "style": {
+     "color": "#1f4f8f"
+    }
+   },
+   {
+    "type": "tulip",
+    "id": "lion",
+    "role": "tulip",
+    "pay": 3,
+    "x": 13.4,
+    "y": -4.4,
+    "hw": 0.85,
+    "style": {
+     "petal": "#efb52e",
+     "body": "#c8281e"
+    }
+   },
+   {
+    "type": "spinner",
+    "x": -12.6,
+    "y": 7.4,
+    "r": 1.3,
+    "style": {
+     "rim": "#f5ead0"
+    },
+    "face": "art/nose.svg"
+   },
+   {
+    "type": "windmill",
+    "x": 13.6,
+    "y": 7.6,
+    "len": 2,
+    "blades": 4
+   },
+   {
+    "type": "attacker",
+    "id": "attacker",
+    "x": 0,
+    "y": -12.3
+   }
+  ],
+  "nails": [
+   {
+    "type": "pins",
+    "at": [
+     [
+      0.57,
+      20.59
+     ],
+     [
+      13.7,
+      15.95
+     ]
+    ]
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      -10.6,
+      11.4
+     ],
+     [
+      -12.7,
+      11.2
+     ],
+     [
+      -14.6,
+      10
+     ],
+     [
+      -9.6,
+      9
+     ],
+     [
+      -15.6,
+      7.4
+     ],
+     [
+      -9.8,
+      6.2
+     ],
+     [
+      -14.9,
+      4.8
+     ],
+     [
+      -11.2,
+      4.2
+     ],
+     [
+      -13,
+      3.6
+     ]
+    ]
+   },
+   {
+    "type": "line",
+    "x0": -16.4,
+    "y0": 1.6,
+    "x1": -15.6,
+    "y1": 0.1,
+    "gap": 0.78
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      -9.4,
+      0.6
+     ],
+     [
+      -10.4,
+      -1.6
+     ]
+    ]
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      -11.6,
+      1.6
+     ],
+     [
+      -13.6,
+      1.2
+     ],
+     [
+      -12.6,
+      -0.6
+     ]
+    ]
+   },
+   {
+    "type": "line",
+    "x0": 18.95,
+    "y0": 5.05,
+    "x1": 16.4,
+    "y1": 1.2,
+    "gap": 0.78
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      11.2,
+      11
+     ],
+     [
+      13.2,
+      11.8
+     ],
+     [
+      15.2,
+      11
+     ],
+     [
+      11.2,
+      4.6
+     ],
+     [
+      13.2,
+      3.6
+     ],
+     [
+      15.2,
+      4.4
+     ],
+     [
+      12.2,
+      1.4
+     ],
+     [
+      14.2,
+      1.6
+     ],
+     [
+      16,
+      -1.6
+     ]
+    ]
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      0.2,
+      -1.6
+     ],
+     [
+      -1,
+      -3
+     ],
+     [
+      4.6,
+      -1.6
+     ],
+     [
+      5.8,
+      -3
+     ],
+     [
+      -5.6,
+      -2.4
+     ],
+     [
+      -6.6,
+      -4.6
+     ],
+     [
+      0,
+      -8.4
+     ],
+     [
+      4.6,
+      -8.2
+     ],
+     [
+      -6.4,
+      -8.6
+     ],
+     [
+      -8.4,
+      -9.8
+     ],
+     [
+      10,
+      -8.8
+     ],
+     [
+      12,
+      -8
+     ],
+     [
+      -4.4,
+      1
+     ],
+     [
+      -2.4,
+      0.2
+     ],
+     [
+      -3.4,
+      -1.8
+     ]
+    ]
+   }
+  ]
+ }
+}

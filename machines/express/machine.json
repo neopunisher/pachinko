@@ -1,0 +1,543 @@
+{
+ "format": "pachinko-pack/1",
+ "id": "express",
+ "name": "NIGHT EXPRESS 1972",
+ "maker": "HOKUTO",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "夜行列車",
+ "era": "antique",
+ "palette": {
+  "a": "#17305c",
+  "b": "#b8322a",
+  "c": "#e8b84a",
+  "bg1": "#24406f",
+  "bg2": "#101d3a",
+  "led": [
+   "#e8b84a",
+   "#b8322a",
+   "#f1e6c8"
+  ]
+ },
+ "style": {
+  "wood": "#3d2417",
+  "accent": "#17305c",
+  "enamel": "#f1e6c8",
+  "metal": "chrome",
+  "rail": "chrome",
+  "nail": "brass"
+ },
+ "display": {
+  "kind": "none"
+ },
+ "story": {
+  "premise": "The 22:40 to the north is never late, because the signalman at Hoshino Junction has never pulled the wrong lever. He counts under his breath. Fifteen go to the sidings, and the sixteenth goes all the way.",
+  "howto": "A ball that falls in the signal tower throws the points it passes, so the next one goes the other way. Four sets in a row let exactly every sixteenth ball through to the terminus: two rounds of five balls, 9 for each. Look at the levers and you know how far it is. Soft shots find the tower, hard shots earn 3 at the right platform.",
+  "cast": [
+   {
+    "name": "Signalman Ota",
+    "role": "counts to sixteen, then starts again"
+   },
+   {
+    "name": "The 22:40",
+    "role": "four sleeping cars and a dining car"
+   },
+   {
+    "name": "The sidings",
+    "role": "where the other fifteen go"
+   }
+  ],
+  "lines": {
+   "win": [
+    "TERMINUS!  大当り",
+    "THE NIGHT EXPRESS IS IN  大当り"
+   ],
+   "end": [
+    "The platform empties, and the lamps stay on",
+    "The signalman starts to count again"
+   ]
+  }
+ },
+ "physics": {
+  "gravity": 400
+ },
+ "rules": {
+  "kind": "vslot",
+  "rounds": 2,
+  "perRound": 5,
+  "payRound": 9,
+  "roundTime": 25,
+  "wingOpen": 5
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "circle"
+  },
+  "elements": [
+   {
+    "type": "switch",
+    "id": "p1",
+    "x": -0.85,
+    "y": 9.4,
+    "first": "L",
+    "funnel": 0.8,
+    "style": {
+     "color": "#e8b84a",
+     "back": "#17305c",
+     "lamp": "#b8322a"
+    }
+   },
+   {
+    "type": "switch",
+    "id": "p2",
+    "x": 0.85,
+    "y": 5.65,
+    "first": "R",
+    "funnel": 0,
+    "style": {
+     "color": "#e8b84a",
+     "back": "#17305c",
+     "lamp": "#b8322a"
+    }
+   },
+   {
+    "type": "switch",
+    "id": "p3",
+    "x": -0.85,
+    "y": 1.9000000000000004,
+    "first": "L",
+    "funnel": 0,
+    "style": {
+     "color": "#e8b84a",
+     "back": "#17305c",
+     "lamp": "#b8322a"
+    }
+   },
+   {
+    "type": "switch",
+    "id": "p4",
+    "x": 0.85,
+    "y": -1.8499999999999996,
+    "first": "R",
+    "funnel": 0,
+    "style": {
+     "color": "#e8b84a",
+     "back": "#17305c",
+     "lamp": "#b8322a"
+    }
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -0.7700000000000001,
+      8
+     ],
+     [
+      -3.75,
+      6
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -2.47,
+      8.65
+     ],
+     [
+      -3.67,
+      7.84
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      2.47,
+      8
+     ],
+     [
+      2.47,
+      8.78
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      0.7700000000000001,
+      4.25
+     ],
+     [
+      3.75,
+      2.2500000000000004
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      2.47,
+      4.9
+     ],
+     [
+      3.67,
+      4.09
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -2.47,
+      4.25
+     ],
+     [
+      -2.47,
+      6.8593
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -0.7700000000000001,
+      0.5000000000000004
+     ],
+     [
+      -3.75,
+      -1.4999999999999996
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -2.47,
+      1.1500000000000004
+     ],
+     [
+      -3.67,
+      0.3400000000000003
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      2.47,
+      0.5000000000000004
+     ],
+     [
+      2.47,
+      3.1093000000000006
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      0.87,
+      9.9
+     ],
+     [
+      3.3,
+      8.2
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "pocket",
+    "id": "terminus",
+    "role": "jackpot",
+    "pay": 1,
+    "x": -0.2,
+    "y": -4.55,
+    "hw": 0.95,
+    "funnel": 0.1,
+    "style": {
+     "color": "#b8322a"
+    }
+   },
+   {
+    "type": "spinner",
+    "x": 0,
+    "y": 17.4,
+    "r": 1.4,
+    "style": {
+     "rim": "#e8b84a"
+    },
+    "face": "art/clock.svg"
+   },
+   {
+    "type": "windmill",
+    "x": -10.6,
+    "y": 9,
+    "len": 2,
+    "blades": 4
+   },
+   {
+    "type": "windmill",
+    "x": 10.6,
+    "y": 9,
+    "len": 2,
+    "blades": 4
+   },
+   {
+    "type": "spinner",
+    "x": -9.4,
+    "y": 1.6,
+    "r": 1.35,
+    "style": {
+     "rim": "#f1e6c8"
+    },
+    "face": "art/wheel.svg"
+   },
+   {
+    "type": "spinner",
+    "x": 9.4,
+    "y": 1.6,
+    "r": 1.35,
+    "style": {
+     "rim": "#f1e6c8"
+    },
+    "face": "art/wheel.svg"
+   },
+   {
+    "type": "pocket",
+    "id": "sideL",
+    "role": "side",
+    "pay": 1,
+    "x": -13.2,
+    "y": -3.6,
+    "hw": 0.8,
+    "funnel": 0.5,
+    "opens": [
+     "signalL"
+    ],
+    "style": {
+     "color": "#2f7d5a"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "sideR",
+    "role": "side",
+    "pay": 3,
+    "x": 13.2,
+    "y": -3.6,
+    "hw": 0.8,
+    "funnel": 0.5,
+    "opens": [
+     "signalR"
+    ],
+    "style": {
+     "color": "#2f7d5a"
+    }
+   },
+   {
+    "type": "tulip",
+    "id": "signalL",
+    "role": "tulip",
+    "pay": 1,
+    "x": -6.6,
+    "y": -6,
+    "hw": 0.85,
+    "style": {
+     "petal": "#b8322a",
+     "body": "#17305c"
+    }
+   },
+   {
+    "type": "tulip",
+    "id": "signalR",
+    "role": "tulip",
+    "pay": 1,
+    "x": 6.6,
+    "y": -6,
+    "hw": 0.85,
+    "style": {
+     "petal": "#b8322a",
+     "body": "#17305c"
+    }
+   },
+   {
+    "type": "attacker",
+    "id": "attacker",
+    "x": 0,
+    "y": -12.3
+   }
+  ],
+  "nails": [
+   {
+    "type": "pins",
+    "at": [
+     [
+      0.57,
+      20.59
+     ],
+     [
+      9.6,
+      19.13
+     ]
+    ]
+   },
+   {
+    "type": "pins",
+    "mirror": true,
+    "at": [
+     [
+      0,
+      14.6
+     ],
+     [
+      2,
+      14.9
+     ],
+     [
+      4,
+      15.2
+     ],
+     [
+      6,
+      15
+     ],
+     [
+      8,
+      14.2
+     ],
+     [
+      1,
+      13.1
+     ],
+     [
+      3,
+      13.3
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      7,
+      12.4
+     ],
+     [
+      4,
+      11.2
+     ],
+     [
+      6,
+      10.4
+     ],
+     [
+      5,
+      8.6
+     ]
+    ]
+   },
+   {
+    "type": "line",
+    "x0": 18.95,
+    "y0": 5.05,
+    "x1": 17.2,
+    "y1": 2.45,
+    "gap": 0.78
+   },
+   {
+    "type": "line",
+    "x0": -16.4,
+    "y0": 1.6,
+    "x1": -15,
+    "y1": -1,
+    "gap": 0.78
+   },
+   {
+    "type": "pins",
+    "mirror": true,
+    "at": [
+     [
+      7,
+      5
+     ],
+     [
+      9,
+      5.4
+     ],
+     [
+      11,
+      5.4
+     ],
+     [
+      13,
+      4.6
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      12.4,
+      2.4
+     ],
+     [
+      6.6,
+      0.6
+     ],
+     [
+      11.4,
+      -0.4
+     ],
+     [
+      9.4,
+      -1.6
+     ],
+     [
+      7.2,
+      -2
+     ],
+     [
+      5.2,
+      -1.2
+     ],
+     [
+      10.6,
+      -4.4
+     ],
+     [
+      9.4,
+      -8.6
+     ],
+     [
+      11.4,
+      -7.6
+     ],
+     [
+      4.2,
+      -8.8
+     ]
+    ]
+   }
+  ]
+ }
+}

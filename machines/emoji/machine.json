@@ -1,0 +1,60 @@
+{
+  "format": "pachinko-pack/1",
+  "id": "emoji",
+  "name": "CR BIG HUG",
+  "maker": "SMILEY WORKS",
+  "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+  "tagline": "ぎゅっとハグ",
+  "era": "modern",
+  "palette": { "a": "#ff4f9a", "b": "#2fa8ff", "c": "#ffd23f", "bg1": "#5fd0ff", "bg2": "#ff9ad2", "led": [ "#ffd23f", "#ff4f9a", "#2fa8ff", "#5be07a" ] },
+  "style": { "cabinet": "#ffc21f", "tray": "#ff4f9a", "handle": "#2fa8ff" },
+  "display": { "kind": "none" },
+  "story": {
+    "premise": "Somewhere in the group chat there is one face that only wants to hug people. Land a ball in a heart pocket and its arms swing open. Most hugs are just hugs. If the ball lands in the gold notch in its mouth, the whole chat goes off.",
+    "howto": "Any heart pocket → the arms swing open once · a ball in the gold notch of the wheel = JACKPOT · another gold in the round earns the next round · the golden poop opens both tulips",
+    "cast": [
+      { "name": "Huggy", "role": "the big face in the middle" },
+      { "name": "Lucky", "role": "the golden poop on wheels, a good-luck charm" },
+      { "name": "The group chat", "role": "every bumper that yells when you hit it" }
+    ],
+    "lines": {
+      "start": [ "Arms out!", "Bring it in!", "Hug incoming" ],
+      "catch": [ "Got you!", "Squeeeeze", "Caught one" ],
+      "lose": [ "Just a hug this time", "Left on read" ],
+      "win": [ "BIG HUG!!  大当り" ],
+      "round": [ "GROUP HUG! Everybody in" ],
+      "again": [ "GOLD! One more round" ],
+      "end": [ "Seen ✓✓" ]
+    }
+  },
+  "physics": { "gravity": 400 },
+  "rules": { "kind": "hane", "rounds": 8, "perRound": 8, "payRound": 8, "payCatch": 3, "flapRound": 30, "flapOpen": 0.5, "flapGap": 0.4, "wingOpen": 6 },
+  "board": {
+    "art": "art/board.svg",
+    "frame": { "type": "arch" },
+    "elements": [
+      { "type": "hane", "id": "hug", "x": 0, "y": 6, "span": 5, "len": 4, "notches": 6, "r": 2.5, "speed": 2.4, "wing": "art/hand.svg", "art": "art/huggy.svg", "style": { "back": "#c97a08", "wing": "#ffc21f", "wingH": 2.2, "wheel": "#e0325c", "lose": "#7a1230", "wheelArt": "art/tongue.svg" } },
+      { "type": "pocket", "id": "heartC", "role": "start", "pay": 1, "flaps": 1, "x": 0, "y": -7.4, "hw": 0.95, "funnel": 0.7, "style": { "color": "#ff2f6e" } },
+      { "type": "pocket", "id": "heartL", "role": "start", "pay": 1, "flaps": 1, "x": -10.4, "y": -4.6, "hw": 0.9, "funnel": 0.5, "style": { "color": "#ff2f6e" } },
+      { "type": "pocket", "id": "heartR", "role": "start", "pay": 1, "flaps": 1, "x": 10.4, "y": -4.6, "hw": 0.9, "funnel": 0.5, "style": { "color": "#ff2f6e" } },
+      { "type": "tulip", "id": "tulipL", "role": "tulip", "pay": 3, "x": -11.6, "y": -13, "hw": 0.95, "style": { "petal": "#ff4f9a", "body": "#2f9e44" } },
+      { "type": "tulip", "id": "tulipR", "role": "tulip", "pay": 3, "x": 11.6, "y": -13, "hw": 0.95, "style": { "petal": "#ff4f9a", "body": "#2f9e44" } },
+      { "type": "shuttle", "id": "lucky", "role": "side", "pay": 2, "opens": [ "tulipL", "tulipR" ], "x": 0, "y": -14.4, "run": 5, "period": 6, "hw": 0.95, "funnel": 0.7, "art": "art/poop.svg", "style": { "color": "#ffc21f", "lamp": "#fff2a0", "artW": 2.9, "artH": 2.5, "artY": -0.75 } },
+      { "type": "popper", "id": "joy", "x": -12.8, "y": 3.6, "r": 1.55, "kick": 110, "art": "art/joy.svg", "style": { "color": "#ffc21f", "lamp": "#2fa8ff" } },
+      { "type": "popper", "id": "angry", "x": 12.8, "y": 3.6, "r": 1.55, "kick": 110, "art": "art/angry.svg", "style": { "color": "#ff5a3a", "lamp": "#ffd23f" } },
+      { "type": "spinner", "x": -12.6, "y": 10.6, "r": 1.5, "face": "art/hearteyes.svg", "style": { "rim": "#ff4f9a" } },
+      { "type": "spinner", "x": 12.6, "y": 10.6, "r": 1.5, "face": "art/cool.svg", "style": { "rim": "#2fa8ff" } },
+      { "type": "spinner", "x": -5.4, "y": 16.6, "r": 1.4, "face": "art/zany.svg", "style": { "rim": "#5be07a" } },
+      { "type": "spinner", "x": 5.4, "y": 16.6, "r": 1.4, "face": "art/party.svg", "style": { "rim": "#a05cff" } },
+      { "type": "spinner", "x": -5.6, "y": -8.4, "r": 1.3, "face": "art/ghost.svg", "style": { "rim": "#7b61ff" } },
+      { "type": "spinner", "x": 5.6, "y": -8.4, "r": 1.3, "face": "art/cat.svg", "style": { "rim": "#ff8a1f" } }
+    ],
+    "nails": [
+      { "type": "sweep", "cx": 0, "cy": 4, "r": 19, "a0": 40, "a1": 0, "step": 5.1 },
+      { "type": "column", "x": 19, "y0": 3.7, "y1": -18.5, "step": 1.7 },
+      { "type": "column", "x": -17.35, "y0": 2.4, "y1": -8, "step": 1.7 },
+      { "type": "pins", "mirror": true, "at": [ [ 8.2, 12.2 ] ] },
+      { "type": "hex", "x0": -18.4, "x1": 18.4, "y0": 21.5, "y1": -19, "dx": 1.8, "dy": 1.4 }
+    ]
+  }
+}

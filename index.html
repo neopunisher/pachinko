@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pachinko Parlor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.36' cy='.3' r='.75'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23b9c2d0'/%3E%3Cstop offset='1' stop-color='%23303643'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#07060d;color:#e8f0ff;font:13px/1.35 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;user-select:none}
@@ -33,8 +34,8 @@ body.drop::after{content:'Drop the machine pack to install it';position:fixed;in
 input[type=range]{width:100%;accent-color:#4de3ff}
 #gaugeBox{height:4px;background:#223;border-radius:3px;overflow:hidden}#gauge{height:100%;background:linear-gradient(90deg,#4de3ff,#ff2bd6);width:35%}
 #fire{background:#1d5cff;border-color:#9cf;font-weight:700;padding:9px 20px}
-#toast{position:fixed;left:50%;top:15%;transform:translateX(-50%);font-size:34px;font-weight:900;letter-spacing:.05em;text-shadow:0 0 18px #ff2bd6,0 0 4px #000;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center;white-space:nowrap}
-#toast.show{opacity:1}#toast.info{font-size:15px;font-weight:700;top:auto;bottom:48px;text-shadow:0 0 10px #000}#toast.win{color:#ffe45a;font-size:56px;text-shadow:0 0 30px #ff7a00,0 0 6px #a30}
+#toast{position:fixed;left:50%;top:15%;transform:translateX(-50%);font-size:34px;font-weight:900;letter-spacing:.05em;text-shadow:0 0 18px #ff2bd6,0 0 4px #000;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center;white-space:nowrap}#toast.info{white-space:normal;width:max-content;max-width:92vw}
+#toast.show{opacity:1}#toast.info{font-size:15px;font-weight:700;top:auto;bottom:48px;text-shadow:0 0 10px #000}#toast.win{color:#ffe45a;font-size:clamp(20px,calc(146vw/var(--n,20)),56px);text-shadow:0 0 30px #ff7a00,0 0 6px #a30}
 #snd{position:fixed;right:14px;bottom:14px;z-index:5;font-size:13px;padding:6px 11px;border-radius:999px;opacity:.75}
 #snd:hover,#snd.on,#logbtn:hover{opacity:1}
 #logbtn{position:fixed;right:92px;bottom:14px;z-index:5;font-size:13px;padding:6px 11px;border-radius:999px;opacity:.75}
@@ -44,24 +45,22 @@ input[type=range]{width:100%;accent-color:#4de3ff}
 #logp table{border-collapse:collapse;margin:6px 0;width:100%}#logp td,#logp th{padding:2px 8px;text-align:right;border-bottom:1px solid rgba(255,255,255,.1)}#logp td:first-child,#logp th:first-child{text-align:left}
 #logp .lh{display:flex;gap:8px;align-items:center}#logp .lh .sp{flex:1}#logp .lh button{padding:3px 9px;font-size:12px}
 #hover{position:fixed;left:50%;bottom:16px;font-weight:600;letter-spacing:.03em;transform:translateX(-50%);font-size:15px;text-shadow:0 0 8px #000;pointer-events:none}
-#cut{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}#cut.on{opacity:.85;transition:none}
 body.overview .playonly,body.flying .playonly{display:none!important}
 body.play .ovonly,body.flying .ovonly{display:none!important}
 #ov{left:50%;top:14px;transform:translateX(-50%);text-align:center}
 #ov h2{margin:0;font-size:19px;letter-spacing:.2em;font-weight:800;background:linear-gradient(90deg,#ff2bd6,#27e8ff);-webkit-background-clip:text;color:transparent}
 #help{right:14px;top:14px;max-width:300px;font-size:11.5px;opacity:.85;line-height:1.6}
 kbd{background:#223;border:1px solid #567;border-radius:4px;padding:0 5px;font-size:11px}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:#07060d;font-size:20px;letter-spacing:.2em}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#07060d;font-size:20px;letter-spacing:.2em;text-align:center;z-index:9}#loading b{display:block;width:260px;height:3px;margin:16px auto 0;background:#1b1a2c;border-radius:2px}#loading i{display:block;width:0;height:100%;background:#4de3ff;border-radius:2px}
 #tl.ovhide{display:none}
 #tl,#help{transition:opacity .6s}.faded{opacity:0!important;pointer-events:none}
 #chip{left:14px;top:14px;padding:6px 10px;font-size:12px;display:flex;gap:8px;align-items:center}#chip #modeBadge{margin:0}
-#credit{position:fixed;left:14px;bottom:14px;z-index:5;font-size:13px;padding:6px 11px;border-radius:999px;color:#fff;text-decoration:none;background:rgba(40,48,90,.8);border:1px solid rgba(140,180,255,.35);opacity:.75}#credit:hover,#credit:focus-visible{opacity:1}
 body.overview #tl,body.flying #tl{display:none}
+#credit{position:fixed;left:14px;bottom:14px;z-index:5;font-size:13px;padding:6px 11px;border-radius:999px;color:#fff;text-decoration:none;background:rgba(40,48,90,.8);border:1px solid rgba(140,180,255,.35);opacity:.75}#credit:hover,#credit:focus-visible{opacity:1}
 </style>
 </head>
 <body>
-<div id="loading">LOADING PARLOR…</div>
-<div id="cut"></div>
+<div id="loading"><div><span>LOADING PARLOR…</span><b><i></i></b></div></div>
 <div id="toast"></div>
 <div id="caption"></div>
 <div id="hover"></div>
@@ -76,7 +75,7 @@ body.overview #tl,body.flying #tl{display:none}
   <div id="rules"></div>
 </div>
 <div class="panel playonly" id="chip"><div id="modeBadge">NORMAL</div><div class="sub" id="stat"></div></div>
-<div class="panel playonly faded" id="help">Hold <kbd>↓</kbd> or <kbd>Space</kbd> (or the handle) to charge, release to shoot &nbsp; <kbd>←</kbd><kbd>→</kbd> switch machine &nbsp; <kbd>Esc</kbd> leave machine &nbsp; <kbd>M</kbd> sound &nbsp; <kbd>N</kbd> music<br>Weak shots drop left-centre, strong shots ride the rail to the right.</div>
+<div class="panel playonly faded" id="help">Hold <kbd>↓</kbd> or <kbd>Space</kbd> (or the handle) to charge, release to shoot<br><kbd>A</kbd> auto-shoot at the last pull &nbsp; <kbd>Z</kbd> close-up of the board<br><kbd>B</kbd> buy balls &nbsp; <kbd>C</kbd> cash out &nbsp; <kbd>←</kbd><kbd>→</kbd> switch machine &nbsp; <kbd>Esc</kbd> leave<br><kbd>M</kbd> sound &nbsp; <kbd>N</kbd> music &nbsp; <kbd>L</kbd> play log &nbsp; <kbd>H</kbd> this help<br><kbd>X</kbd> effects in the room on or off (future machines)</div>
 <!-- The licence asks every copy and embed to keep this credit visible. -->
 <a id="credit" href="https://github.com/neopunisher/pachinko" target="_blank" rel="noopener">Pachinko Parlor by Carter Cole</a>
 <script type="module" src="./dist/main.js"></script>

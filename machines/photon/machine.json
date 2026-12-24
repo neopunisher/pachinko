@@ -1,0 +1,385 @@
+{
+ "format": "pachinko-pack/1",
+ "id": "photon",
+ "name": "PHOTON HARP 3001",
+ "maker": "LUMEN ORCHESTRA",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "PLAY THE LIGHT",
+ "era": "modern",
+ "palette": {
+  "a": "#ff3d9a",
+  "b": "#38e8ff",
+  "c": "#ffd166",
+  "bg1": "#1a0d30",
+  "bg2": "#05030c",
+  "led": [
+   "#ff3d9a",
+   "#ffd166",
+   "#38e8ff",
+   "#8f7bff"
+  ]
+ },
+ "style": {
+  "cabinet": "#17131f"
+ },
+ "story": {
+  "premise": "The last concert hall on Earth had no audience left, so the harp learned to play to pachinko balls instead. They have no taste at all, but they never miss a rehearsal.",
+  "howto": "The string that shines is the next note: send a ball through it · each finished line pays 4 · all 4 lines → THE DROP: the harp plays your tune, and the balls play along: 32 notes, each pays 1 · a ball that enters a door leaves by the other of its colour",
+  "cast": [
+   {
+    "name": "The harp",
+    "role": "plays itself, given balls"
+   },
+   {
+    "name": "The bass",
+    "role": "has not stopped since 2998"
+   }
+  ],
+  "lines": {
+   "win": [
+    "THE DROP  大当り",
+    "FULL TUNE  大当り"
+   ],
+   "round": [
+    "Every string pays!"
+   ],
+   "end": [
+    "Encore?"
+   ],
+   "oneLeft": [
+    "One more note!"
+   ],
+   "line": [
+    "A line!"
+   ]
+  }
+ },
+ "physics": {
+  "gravity": 400
+ },
+ "show": {
+  "scene": "harp"
+ },
+ "rules": {
+  "kind": "tune",
+  "tune": [
+   [
+    0,
+    2,
+    4,
+    5,
+    4,
+    2,
+    3,
+    1
+   ],
+   [
+    2,
+    4,
+    6,
+    7,
+    6,
+    4,
+    5,
+    3
+   ],
+   [
+    7,
+    5,
+    6,
+    4,
+    5,
+    3,
+    4,
+    2
+   ],
+   [
+    0,
+    3,
+    2,
+    5,
+    4,
+    7,
+    6,
+    7
+   ]
+  ],
+  "linePay": 4,
+  "rest": 1,
+  "bpm": 124,
+  "rounds": 1,
+  "perRound": 32,
+  "payRound": 1,
+  "roundTime": 24
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "elements": [
+   {
+    "type": "string",
+    "id": "str0",
+    "n": 0,
+    "x0": -6.837,
+    "y0": -10.476,
+    "x1": -10.472,
+    "y1": 13.89
+   },
+   {
+    "type": "string",
+    "id": "str1",
+    "n": 1,
+    "x0": -4.558,
+    "y0": -9.075,
+    "x1": -6.786,
+    "y1": 12.729
+   },
+   {
+    "type": "string",
+    "id": "str2",
+    "n": 2,
+    "x0": -2.152,
+    "y0": -7.595,
+    "x1": -3.229,
+    "y1": 11.917
+   },
+   {
+    "type": "string",
+    "id": "str3",
+    "n": 3,
+    "x0": 0.392,
+    "y0": -6.03,
+    "x1": 0.249,
+    "y1": 11.417
+   },
+   {
+    "type": "string",
+    "id": "str4",
+    "n": 4,
+    "x0": 3.087,
+    "y0": -4.372,
+    "x1": 3.692,
+    "y1": 11.208
+   },
+   {
+    "type": "string",
+    "id": "str5",
+    "n": 5,
+    "x0": 5.947,
+    "y0": -2.612,
+    "x1": 7.142,
+    "y1": 11.305
+   },
+   {
+    "type": "string",
+    "id": "str6",
+    "n": 6,
+    "x0": 8.987,
+    "y0": -0.741,
+    "x1": 10.649,
+    "y1": 11.767
+   },
+   {
+    "type": "string",
+    "id": "str7",
+    "n": 7,
+    "x0": 12.225,
+    "y0": 1.253,
+    "x1": 14.272,
+    "y1": 12.632
+   },
+   {
+    "type": "score",
+    "x0": -8,
+    "y0": -12.562173913043479,
+    "x1": 12.8,
+    "y1": 0.27956521739130435,
+    "lines": 4,
+    "notes": 8
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      14.6,
+      1.1
+     ],
+     [
+      13.4,
+      1.8
+     ],
+     [
+      -9.6,
+      -12.4
+     ]
+    ],
+    "r": 0.16,
+    "e": 0.25
+   },
+   {
+    "type": "portal",
+    "id": "doorA",
+    "x": -12.6,
+    "y": -14.9,
+    "r": 1.7,
+    "face": 42,
+    "to": "doorB",
+    "color": "#ff8a3d"
+   },
+   {
+    "type": "portal",
+    "id": "doorB",
+    "x": 13.2,
+    "y": 14.6,
+    "r": 1.7,
+    "face": 215,
+    "to": "doorA",
+    "exit": true,
+    "color": "#ff8a3d"
+   },
+   {
+    "type": "portal",
+    "id": "doorC",
+    "x": 4.2,
+    "y": -15.6,
+    "r": 1.5,
+    "face": 90,
+    "to": "doorD",
+    "color": "#38a8ff"
+   },
+   {
+    "type": "portal",
+    "id": "doorD",
+    "x": 17,
+    "y": -2.6,
+    "r": 1.5,
+    "face": 215,
+    "to": "doorC",
+    "exit": true,
+    "color": "#38a8ff"
+   },
+   {
+    "type": "pocket",
+    "id": "pillar",
+    "role": "side",
+    "pay": 1,
+    "x": -14.7,
+    "y": -3.2,
+    "hw": 0.85,
+    "funnel": 0.8
+   },
+   {
+    "type": "pocket",
+    "id": "bass",
+    "role": "prize",
+    "pay": 2,
+    "x": 8.6,
+    "y": -8.6,
+    "hw": 0.9,
+    "funnel": 1
+   },
+   {
+    "type": "pocket",
+    "id": "pedal",
+    "role": "side",
+    "pay": 2,
+    "x": -2.4,
+    "y": -15.4,
+    "hw": 0.9,
+    "funnel": 1
+   },
+   {
+    "type": "pocket",
+    "id": "fifth",
+    "role": "side",
+    "pay": 1,
+    "x": 13,
+    "y": -15.2,
+    "hw": 0.9,
+    "funnel": 1
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -8,
+    "step": 1.7
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      -10.54,
+      14.31
+     ],
+     [
+      -6.832,
+      13.149
+     ],
+     [
+      -3.253,
+      12.337
+     ],
+     [
+      0.245,
+      11.837
+     ],
+     [
+      3.709,
+      11.628
+     ],
+     [
+      7.18,
+      11.725
+     ],
+     [
+      10.708,
+      12.187
+     ],
+     [
+      14.353,
+      13.052
+     ]
+    ]
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.6,
+    "a0": 116,
+    "a1": 62,
+    "gap": 1.75
+   },
+   {
+    "type": "hex",
+    "x0": -17.2,
+    "x1": 18.4,
+    "y0": 17,
+    "y1": -19,
+    "dx": 3.6,
+    "dy": 2.45
+   }
+  ]
+ }
+}

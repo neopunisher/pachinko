@@ -1,0 +1,33 @@
+// Machine parts for the things that float round the future machines: gears, gimbal rings, bearings, turbines, rocks.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { spun, layOut, skin } from '../relief.js';
+export const TAU = Math.PI * 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export const weld = list => { const g = mergeGeometries(list.map(q => { const o = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(o.attributes)) if (!['position', 'normal', 'uv'].includes(k)) o.deleteAttribute(k); return o; })); return layOut(g); };
+const extrude = (s, th, b = 0.14, seg = 2, curve = 48) => new THREE.ExtrudeGeometry(s, { depth: th - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: seg, curveSegments: curve }).translate(0, 0, b - th / 2);
+const round = (s, r, cw) => { const p = new THREE.Path(); p.absarc(0, 0, r, 0, TAU, cw); s.holes.push(p); return s; }, hole = (s, x, y, r) => { const p = new THREE.Path(); p.absarc(x, y, r, 0, TAU, true); s.holes.push(p); };
+// a gear with n teeth out to radius R. Two gears mesh when their radii are as their numbers of teeth. bore: its hole · spokes: windows in the web
+export function gear(n, R, th = 1.6, { bore = R * 0.16, spokes = 0, tooth = 2.1 * R / n * 1.12, rim = R * 0.16, hub = R * 0.3 } = {}) {
+  const s = new THREE.Shape(), r0 = R - tooth, p = TAU / n; for (let i = 0; i < n; i++) for (const [r, f] of [[r0, 0.02], [r0, 0.13], [R - tooth * 0.45, 0.24], [R, 0.33], [R, 0.67], [R - tooth * 0.45, 0.76], [r0, 0.87]]) { const a = (i + f - 0.5) * p; i || f > 0.02 ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); } s.closePath();
+  if (bore > 0) round(s, bore, true); if (spokes) { const a0 = hub, a1 = r0 - rim, w = Math.min(0.42, 0.9 * R / 10 / a0); for (let i = 0; i < spokes; i++) { const q = new THREE.Path(), c = (i + 0.5) / spokes * TAU, h = Math.PI / spokes; q.absarc(0, 0, a1, c - h + w * a0 / a1 * 0.7, c + h - w * a0 / a1 * 0.7, false); q.absarc(0, 0, a0, c + h - w, c - h + w, true); q.closePath(); s.holes.push(q); } }
+  return extrude(s, th, Math.min(0.14, tooth * 0.12), 2, 14);
+}
+// a flat ring from radius r to R, with n round holes to make it light
+export function hoop(R, r, th, n = 0, size = 0.3) { const s = new THREE.Shape(); s.absarc(0, 0, R, 0, TAU, false); round(s, r, true); for (let i = 0; i < n; i++) hole(s, Math.cos(i / n * TAU) * (R + r) / 2, Math.sin(i / n * TAU) * (R + r) / 2, (R - r) * size); return extrude(s, th, Math.min(0.16, th * 0.2), 2, 96); }
+export const pins = (n, R, r, h, a0 = 0) => weld(Array.from({ length: n }, (_, i) => spun([[0, h / 2], [r * 0.7, h / 2], [r, h / 2 - r * 0.35], [r, -h / 2], [0, -h / 2]], 10).translate(Math.cos(a0 + i / n * TAU) * R, Math.sin(a0 + i / n * TAU) * R, 0)));
+// a bearing whose shaft points along +y at (0, R): housing, collar, bolts
+export const bearing = (R, r = 1.5, h = 2.6) => weld([spun([[0, h * 0.62], [r * 0.55, h * 0.62], [r * 0.62, h * 0.5], [r, h * 0.42], [r, h * 0.1], [r * 0.82, h * 0.04], [r * 0.82, -h * 0.1], [r, -h * 0.16], [r, -h * 0.42], [r * 0.6, -h * 0.5], [r * 0.42, -h * 0.62], [0, -h * 0.62]], 28), pins(6, r * 0.8, r * 0.13, h * 0.98)]).rotateX(-Math.PI / 2).translate(0, R, 0);
+// a wheel of n twisted blades between hub and rim
+export function turbine(R, r, n, w = 2.4, twist = 0.7) {
+  const list = [spun([[r * 0.2, w * 0.7], [r * 0.7, w * 0.62], [r, w * 0.3], [r, -w * 0.3], [r * 0.7, -w * 0.62], [r * 0.2, -w * 0.7]], 32), spun([[R - 0.55, w * 0.42], [R - 0.1, w * 0.42], [R, w * 0.3], [R, -w * 0.3], [R - 0.1, -w * 0.42], [R - 0.55, -w * 0.42], [R - 0.62, 0], [R - 0.55, w * 0.42]], 96)];
+  for (let i = 0; i < n; i++) { const g = new THREE.BoxGeometry(R - r - 0.3, 0.24, w, 10, 1, 4), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const u = p.getX(k) / (R - r) + 0.5, a = twist * (0.5 + 0.7 * u), y = p.getY(k), z = p.getZ(k), c = Math.cos(a), s = Math.sin(a), yy = y * c + z * s, bend = Math.sin(u * 1.4) * 1.1; p.setXYZ(k, p.getX(k) + (R + r) / 2 - 0.1, yy + bend - 0.5, z * c - y * s); } g.computeVertexNormals(); list.push(g.rotateZ(i / n * TAU)); } return weld(list);
+}
+const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); }, smooth = u => u * u * (3 - 2 * u);
+export function noise3(x, y, z) { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = smooth(x - i), v = smooth(y - j), w = smooth(z - k), L = (a, b, t) => a + (b - a) * t, h = (a, b, c) => hash(i + a, j + b, k + c); return L(L(L(h(0, 0, 0), h(1, 0, 0), u), L(h(0, 1, 0), h(1, 1, 0), u), v), L(L(h(0, 0, 1), h(1, 0, 1), u), L(h(0, 1, 1), h(1, 1, 1), u), v), w); }
+export function rock(seed, detail = 5) { const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position, v = V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const a = noise3(v.x * 1.3 + seed, v.y * 1.3, v.z * 1.3), b = noise3(v.x * 3.1, v.y * 3.1 + seed, v.z * 3.1), c = noise3(v.x * 7, v.y * 7, v.z * 7 + seed), k = 0.62 + a * 0.62 - Math.max(0, 0.42 - b) * 0.7 + c * 0.08; p.setXYZ(i, v.x * k, v.y * k * 0.86, v.z * k * 0.94); } g.computeVertexNormals(); return layOut(g); }
+// the metals of the works. They mirror the hall, and the hall's fade leaves them alone
+export function metals(env) {
+  const S = (o, t, k) => skin(new THREE.MeshStandardMaterial({ envMap: env, fog: false, ...o }), t, k), P = (o, t, k, coat) => skin(new THREE.MeshPhysicalMaterial({ envMap: env, fog: false, ...o }), t, k, { coat });
+  return { steel: S({ color: 0xd9dee7, metalness: 0.95, roughness: 0.27, envMapIntensity: 1.25 }, 'brushed', 0.6), dark: S({ color: 0x5b6274, metalness: 0.9, roughness: 0.42, envMapIntensity: 1.15 }, 'brushed', 0.8), brass: S({ color: 0xe0b052, metalness: 1, roughness: 0.28, envMapIntensity: 1.15 }, 'brushed', 0.5), copper: S({ color: 0xd9834f, metalness: 1, roughness: 0.32, envMapIntensity: 1.1 }, 'brushed', 0.5), iron: S({ color: 0x4a4038, metalness: 0.75, roughness: 0.62, envMapIntensity: 0.95 }, 'cast', 1.2), black: P({ color: 0x0d0f15, metalness: 0.2, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.16, envMapIntensity: 1.1 }, 'mould', 0.8, 0.5), rock: S({ color: 0x5b5670, metalness: 0.05, roughness: 0.9, envMapIntensity: 0.8 }, 'stone', 1.6), white: P({ color: 0xe9edf5, metalness: 0.05, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 0.8 }, 'peel', 0.5, 0.2) };
+}
+export const glowing = (c, k = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), fog: false });

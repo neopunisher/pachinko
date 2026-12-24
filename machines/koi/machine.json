@@ -11,7 +11,7 @@
   "display": { "kind": "mech" },
   "story": {
     "premise": "They say a koi that climbs the whole waterfall passes the Dragon Gate and comes out the other side a dragon. Every ball is a koi starting up the falls. The red pearl at the top lights for the ones that make it.",
-    "howto": "Ball in the gate pocket → the upper tulips open and the three reels turn (1/32). Each tulip opens the one below it. Three alike → the Dragon Gate opens.",
+    "howto": "Ball in the gate pocket → the upper tulips open and the three reels turn (1/35). Each tulip opens the one below it. Three alike → the Dragon Gate opens.",
     "cast": [
       {
         "name": "The Pearl",
@@ -35,7 +35,7 @@
     }
   },
   "physics": { "gravity": 400 },
-  "rules": { "kind": "mech", "odds": 32, "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 10, "payRound": 15, "roundTime": 30, "wingOpen": 4.5 },
+  "rules": { "kind": "mech", "odds": 35, "support": 0, "st": 0, "kakuhenShare": 0, "rounds": 3, "perRound": 4, "payRound": 15, "roundTime": 30, "wingOpen": 4.5 },
   "board": {
     "art": "art/board.svg",
     "frame": { "type": "circle" },
@@ -43,14 +43,14 @@
       { "type": "dome", "id": "pearl", "x": 0, "y": 12.6, "r": 1.7, "color": "#e01818" },
       { "type": "wall", "arc": { "cx": 0, "cy": 4.6, "r": 4.9, "a0": 30, "a1": 150, "step": 15 }, "e": 0.3, "keepOut": { "x": 0, "y": 8.2, "hw": 4.4, "hh": 1.9 } },
       { "type": "digits", "x": 0, "y": 5.6, "style": { "chrome": true } },
-      { "type": "pocket", "id": "start", "role": "start", "pay": 3, "x": 0, "y": 0.6, "hw": 0.9, "funnel": 1.3, "opens": [ "tulipL", "tulipR" ], "style": { "color": "#d8322a" } },
-      { "type": "tulip", "id": "tulipL", "role": "tulip", "pay": 6, "x": -7.4, "y": -2.4, "hw": 0.85, "opens": [ "lowL" ], "style": { "petal": "#ff7a1a", "body": "#d9dde2", "shield": "chrome" } },
-      { "type": "tulip", "id": "tulipR", "role": "tulip", "pay": 6, "x": 7.4, "y": -2.4, "hw": 0.85, "opens": [ "lowR" ], "style": { "petal": "#ff7a1a", "body": "#d9dde2", "shield": "chrome" } },
-      { "type": "tulip", "id": "lowL", "role": "tulip", "pay": 8, "x": -9, "y": -9.6, "hw": 0.85, "style": { "petal": "#ff7a1a", "body": "#d9dde2", "shield": "chrome" } },
-      { "type": "tulip", "id": "lowR", "role": "tulip", "pay": 8, "x": 9, "y": -9.6, "hw": 0.85, "style": { "petal": "#ff7a1a", "body": "#d9dde2", "shield": "chrome" } },
+      { "type": "pocket", "id": "start", "role": "start", "pay": 1, "x": 0, "y": 0.6, "hw": 0.9, "funnel": 1.3, "opens": [ "tulipL", "tulipR" ], "style": { "color": "#d8322a" } },
+      { "type": "tulip", "id": "tulipL", "role": "tulip", "pay": 1, "x": -7.4, "y": -2.4, "hw": 0.85, "opens": [ "lowL" ], "style": { "petal": "#ff7a1a", "body": "#d9dde2", "shield": "chrome" } },
+      { "type": "tulip", "id": "tulipR", "role": "tulip", "pay": 1, "x": 7.4, "y": -2.4, "hw": 0.85, "opens": [ "lowR" ], "style": { "petal": "#ff7a1a", "body": "#d9dde2", "shield": "chrome" } },
+      { "type": "tulip", "id": "lowL", "role": "tulip", "pay": 2, "x": -9, "y": -9.6, "hw": 0.85, "style": { "petal": "#ff7a1a", "body": "#d9dde2", "shield": "chrome" } },
+      { "type": "tulip", "id": "lowR", "role": "tulip", "pay": 2, "x": 9, "y": -9.6, "hw": 0.85, "style": { "petal": "#ff7a1a", "body": "#d9dde2", "shield": "chrome" } },
       { "type": "attacker", "id": "attacker", "x": 0, "y": -10.8, "hw": 2.4, "ramp": 1.6 },
-      { "type": "pocket", "id": "sideL", "role": "side", "pay": 5, "x": -13.2, "y": -3.4, "hw": 0.8, "funnel": 1.1, "style": { "color": "#1f5fa8" } },
-      { "type": "pocket", "id": "sideR", "role": "side", "pay": 5, "x": 13.2, "y": -3.4, "hw": 0.8, "funnel": 1.1, "style": { "color": "#1f5fa8" } },
+      { "type": "pocket", "id": "sideL", "role": "side", "pay": 1, "x": -13.2, "y": -3.4, "hw": 0.8, "funnel": 1.1, "style": { "color": "#1f5fa8" } },
+      { "type": "pocket", "id": "sideR", "role": "side", "pay": 1, "x": 13.2, "y": -3.4, "hw": 0.8, "funnel": 1.1, "style": { "color": "#1f5fa8" } },
       { "type": "spinner", "x": -8.6, "y": 10.4, "r": 1.35, "face": "art/spinner.svg", "style": { "rim": "#f1ede2", "pin": "chrome" } },
       { "type": "spinner", "x": 8.6, "y": 10.4, "r": 1.35, "face": "art/spinner.svg", "style": { "rim": "#f1ede2", "pin": "chrome" } },
       { "type": "spinner", "x": -12.4, "y": 3.4, "r": 1.35, "face": "art/spinner.svg", "style": { "rim": "#f1ede2", "pin": "chrome" } },

@@ -1,0 +1,811 @@
+{
+ "format": "pachinko-pack/1",
+ "id": "derby",
+ "name": "GRAND DERBY 1979",
+ "maker": "KOMADORI",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "本命か、大穴か",
+ "era": "antique",
+ "palette": {
+  "a": "#c8322c",
+  "b": "#1f6b45",
+  "c": "#f2d27a",
+  "bg1": "#dfe7d8",
+  "bg2": "#8fb27c",
+  "led": [
+   "#c8322c",
+   "#e9b23a",
+   "#2a5fa8",
+   "#2c2a33"
+  ]
+ },
+ "style": {
+  "wood": "#6b4022",
+  "accent": "#1f6b45",
+  "enamel": "#efe7d2",
+  "metal": "chrome",
+  "rail": "chrome",
+  "nail": "brass"
+ },
+ "display": {
+  "kind": "none"
+ },
+ "story": {
+  "premise": "The last Sunday in May, and the whole town has a ticket on Stable Income. The man at the stable door says Also Ran only looks asleep. Every ball that lands is a furlong, so whoever wins, it was partly your doing.",
+  "howto": "A ball in a numbered pocket runs that horse one furlong; Also Ran, behind the upside-down horseshoe, runs three. First to ten furlongs pays its prize at once: 20, 30, 45 or 80 balls. Soft pulls feed Stable Income, two thirds of a pull finds Also Ran, hard pulls feed Rent Money.",
+  "cast": [
+   {
+    "name": "Stable Income",
+    "role": "red, number 1; everybody's favourite, pays 20"
+   },
+   {
+    "name": "Rent Money",
+    "role": "yellow, number 2; pays 30"
+   },
+   {
+    "name": "Second Mortgage",
+    "role": "blue, number 3; pays 45"
+   },
+   {
+    "name": "Also Ran",
+    "role": "black, number 4; hard to reach, three furlongs a ball, pays 80"
+   }
+  ],
+  "lines": {
+   "homestretch": [
+    "One furlong left, and the stand is on its feet.",
+    "Final furlong. Somebody's hat is already in the air.",
+    "One more ball does it. Nobody breathes."
+   ],
+   "win": [
+    "Past the post, and strangers are hugging.",
+    "The judge looks at the photograph, then at you, and nods.",
+    "A good race. The horse would like a carrot."
+   ],
+   "end": [
+    "The field walks back to the gate, and everybody is sure again.",
+    "Torn tickets blow over the lawn. Next race.",
+    "The jockeys weigh in, the horses drink, the tote opens."
+   ]
+  }
+ },
+ "physics": {
+  "gravity": 400,
+  "launch": {
+   "vmin": 164.6,
+   "vmax": 181
+  }
+ },
+ "rules": {
+  "kind": "derby",
+  "laps": 10
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "circle"
+  },
+  "elements": [
+   {
+    "type": "track",
+    "x": 0,
+    "y": 9.4,
+    "w": 15,
+    "lane": 1.65,
+    "runners": [
+     {
+      "name": "Stable Income",
+      "prize": 20,
+      "color": "#c8322c",
+      "art": "art/horse1.svg",
+      "w": 2.7,
+      "h": 1.75
+     },
+     {
+      "name": "Rent Money",
+      "prize": 30,
+      "color": "#e9b23a",
+      "art": "art/horse2.svg",
+      "w": 2.7,
+      "h": 1.75
+     },
+     {
+      "name": "Second Mortgage",
+      "prize": 45,
+      "color": "#2a5fa8",
+      "art": "art/horse3.svg",
+      "w": 2.7,
+      "h": 1.75
+     },
+     {
+      "name": "Also Ran",
+      "prize": 80,
+      "color": "#2c2a33",
+      "art": "art/horse4.svg",
+      "w": 2.7,
+      "h": 1.75
+     }
+    ],
+    "art": "art/track.svg"
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -8.8,
+      13.41
+     ],
+     [
+      0,
+      15.52
+     ],
+     [
+      8.8,
+      13.41
+     ]
+    ],
+    "r": 0.2,
+    "e": 0.25
+   },
+   {
+    "type": "bell",
+    "id": "bell",
+    "x": 0,
+    "y": 17.6,
+    "r": 0.8
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -12.6,
+      -3.2
+     ],
+     [
+      -13.17,
+      -3.14
+     ],
+     [
+      -13.72,
+      -2.98
+     ],
+     [
+      -14.23,
+      -2.72
+     ],
+     [
+      -14.68,
+      -2.36
+     ],
+     [
+      -15.06,
+      -1.92
+     ],
+     [
+      -15.34,
+      -1.42
+     ],
+     [
+      -15.52,
+      -0.87
+     ],
+     [
+      -15.6,
+      -0.3
+     ],
+     [
+      -15.56,
+      0.27
+     ],
+     [
+      -15.42,
+      0.83
+     ],
+     [
+      -15.17,
+      1.35
+     ],
+     [
+      -14.83,
+      1.81
+     ]
+    ],
+    "r": 0.22,
+    "e": 0.25
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -12.6,
+      -3.2
+     ],
+     [
+      -12.03,
+      -3.14
+     ],
+     [
+      -11.48,
+      -2.98
+     ],
+     [
+      -10.97,
+      -2.72
+     ],
+     [
+      -10.52,
+      -2.36
+     ],
+     [
+      -10.14,
+      -1.92
+     ],
+     [
+      -9.86,
+      -1.42
+     ],
+     [
+      -9.68,
+      -0.87
+     ],
+     [
+      -9.6,
+      -0.3
+     ],
+     [
+      -9.64,
+      0.27
+     ],
+     [
+      -9.78,
+      0.83
+     ],
+     [
+      -10.03,
+      1.35
+     ],
+     [
+      -10.37,
+      1.81
+     ]
+    ],
+    "r": 0.22,
+    "e": 0.25
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      13.58,
+      1.94
+     ],
+     [
+      13.99,
+      1.76
+     ],
+     [
+      14.36,
+      1.53
+     ],
+     [
+      14.7,
+      1.24
+     ],
+     [
+      15,
+      0.91
+     ],
+     [
+      15.24,
+      0.53
+     ],
+     [
+      15.42,
+      0.13
+     ],
+     [
+      15.54,
+      -0.3
+     ],
+     [
+      15.6,
+      -0.74
+     ],
+     [
+      15.59,
+      -1.19
+     ],
+     [
+      15.51,
+      -1.63
+     ],
+     [
+      15.37,
+      -2.05
+     ],
+     [
+      15.17,
+      -2.45
+     ]
+    ],
+    "r": 0.22,
+    "e": 0.25
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      11.62,
+      1.94
+     ],
+     [
+      11.21,
+      1.76
+     ],
+     [
+      10.84,
+      1.53
+     ],
+     [
+      10.5,
+      1.24
+     ],
+     [
+      10.2,
+      0.91
+     ],
+     [
+      9.96,
+      0.53
+     ],
+     [
+      9.78,
+      0.13
+     ],
+     [
+      9.66,
+      -0.3
+     ],
+     [
+      9.6,
+      -0.74
+     ],
+     [
+      9.61,
+      -1.19
+     ],
+     [
+      9.69,
+      -1.63
+     ],
+     [
+      9.83,
+      -2.05
+     ],
+     [
+      10.03,
+      -2.45
+     ]
+    ],
+    "r": 0.22,
+    "e": 0.25
+   },
+   {
+    "type": "pocket",
+    "id": "h1",
+    "role": "side",
+    "pay": 1,
+    "x": -12.6,
+    "y": -2.3,
+    "hw": 0.95,
+    "funnel": 1.65,
+    "runner": 0,
+    "style": {
+     "color": "#c8322c"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "h2",
+    "role": "side",
+    "pay": 1,
+    "x": -5.8,
+    "y": -7.8,
+    "hw": 0.85,
+    "funnel": 0.6,
+    "runner": 1,
+    "style": {
+     "color": "#e9b23a"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "h3",
+    "role": "side",
+    "pay": 1,
+    "x": 5.8,
+    "y": -7.8,
+    "hw": 0.85,
+    "funnel": 0.5,
+    "runner": 2,
+    "style": {
+     "color": "#2a5fa8"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "h4",
+    "role": "side",
+    "pay": 4,
+    "x": 12.6,
+    "y": -2.4,
+    "hw": 0.8,
+    "funnel": 0.32,
+    "runner": 3,
+    "steps": 3,
+    "style": {
+     "color": "#2c2a33"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "tote",
+    "role": "side",
+    "pay": 2,
+    "x": 0,
+    "y": -10.6,
+    "hw": 0.8,
+    "funnel": 0.6,
+    "style": {
+     "color": "#efe7d2"
+    }
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -9.57,
+      4.59
+     ],
+     [
+      -9.43,
+      4.19
+     ],
+     [
+      -9.24,
+      3.81
+     ],
+     [
+      -9,
+      3.46
+     ],
+     [
+      -8.71,
+      3.15
+     ],
+     [
+      -8.39,
+      2.87
+     ],
+     [
+      -8.04,
+      2.63
+     ],
+     [
+      -7.66,
+      2.45
+     ],
+     [
+      -7.25,
+      2.31
+     ],
+     [
+      -4.95,
+      1.69
+     ]
+    ],
+    "mirror": true,
+    "e": 0.25
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      16.86,
+      12.2
+     ],
+     [
+      14.96,
+      11.35
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      18.26,
+      -3.9
+     ],
+     [
+      13.7,
+      -5.5
+     ]
+    ],
+    "e": 0.25
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -16.67,
+      -3.6
+     ],
+     [
+      -14.6,
+      -4.8
+     ]
+    ],
+    "e": 0.25
+   },
+   {
+    "type": "windmill",
+    "x": -13.2,
+    "y": 10.2,
+    "len": 1.8,
+    "blades": 2
+   },
+   {
+    "type": "windmill",
+    "x": 13,
+    "y": 10.2,
+    "len": 1.8,
+    "blades": 2
+   },
+   {
+    "type": "spinner",
+    "x": 0,
+    "y": -4.4,
+    "r": 1.6,
+    "style": {
+     "rim": "#efe7d2"
+    },
+    "face": "art/shoe.svg"
+   },
+   {
+    "type": "spinner",
+    "x": -10,
+    "y": -8.5,
+    "r": 1.3,
+    "style": {
+     "rim": "#efe7d2"
+    },
+    "face": "art/shoe.svg"
+   },
+   {
+    "type": "spinner",
+    "x": 10,
+    "y": -8.5,
+    "r": 1.3,
+    "style": {
+     "rim": "#efe7d2"
+    },
+    "face": "art/shoe.svg"
+   }
+  ],
+  "nails": [
+   {
+    "type": "pins",
+    "at": [
+     [
+      1.1,
+      20.25
+     ],
+     [
+      0.83,
+      19.5
+     ],
+     [
+      0.44,
+      18.8
+     ],
+     [
+      0,
+      16.45
+     ]
+    ]
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      -11.6,
+      7.07
+     ],
+     [
+      -13.8,
+      7.07
+     ],
+     [
+      -15.45,
+      7.5
+     ],
+     [
+      -10.6,
+      5.6
+     ],
+     [
+      -12.7,
+      5
+     ],
+     [
+      -14.9,
+      5.29
+     ]
+    ]
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      11.6,
+      7.07
+     ],
+     [
+      13.8,
+      7.07
+     ],
+     [
+      16,
+      7.65
+     ],
+     [
+      10.6,
+      5.6
+     ],
+     [
+      12.7,
+      5
+     ],
+     [
+      14.9,
+      5.29
+     ],
+     [
+      17,
+      6.11
+     ],
+     [
+      16,
+      3.55
+     ],
+     [
+      12.6,
+      0.6
+     ]
+    ]
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      17,
+      0.2
+     ],
+     [
+      17.15,
+      -2
+     ]
+    ]
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      3.2,
+      18.4
+     ],
+     [
+      5.1,
+      17.7
+     ],
+     [
+      6.9,
+      16.9
+     ],
+     [
+      8.6,
+      15.9
+     ]
+    ],
+    "mirror": true
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      8.3,
+      -2.2
+     ],
+     [
+      9.9,
+      8.1
+     ],
+     [
+      3.6,
+      -9.6
+     ]
+    ],
+    "mirror": true
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      2.9,
+      -5.95
+     ],
+     [
+      1.65,
+      -7.35
+     ]
+    ],
+    "mirror": true
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      4.1,
+      -4.9
+     ],
+     [
+      5.8,
+      -4.1
+     ],
+     [
+      7.5,
+      -4.9
+     ]
+    ],
+    "mirror": true
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      7.14,
+      -10.92
+     ],
+     [
+      4.87,
+      -11.9
+     ],
+     [
+      2.46,
+      -12.5
+     ],
+     [
+      8.72,
+      -9.95
+     ]
+    ],
+    "mirror": true
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      0,
+      -7.8
+     ],
+     [
+      0,
+      -12.7
+     ]
+    ]
+   }
+  ]
+ }
+}

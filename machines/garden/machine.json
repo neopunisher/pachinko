@@ -1,0 +1,498 @@
+{
+ "format": "pachinko-pack/1",
+ "id": "garden",
+ "name": "BAMBOO GARDEN 1969",
+ "maker": "TAKEZONO",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "竹の庭",
+ "era": "antique",
+ "palette": {
+  "a": "#2f6b4a",
+  "b": "#c8452e",
+  "c": "#f2dfa0",
+  "bg1": "#e9e3c8",
+  "bg2": "#cfd3ae",
+  "led": [
+   "#c8452e",
+   "#f2dfa0",
+   "#2f6b4a"
+  ]
+ },
+ "style": {
+  "wood": "#6a4526",
+  "accent": "#2c5f45",
+  "enamel": "#efe8d0",
+  "metal": "chrome",
+  "rail": "brass",
+  "nail": "brass"
+ },
+ "display": {
+  "kind": "none"
+ },
+ "story": {
+  "premise": "The old gardener built one thing in his life that he was proud of: a wheel that lifts water to a bamboo pipe, and a pipe that is never in a hurry. It fills, it bows, it empties, it knocks once on the stone. Now and then the pond gives something back.",
+  "howto": "Balls that fall in the trough are carried up by the water wheel and run into the bamboo. The sixth one tips it, and all six pour towards the pond. One in the red pocket is the jackpot: 66 balls. A ring lets the lotus on its side open.",
+  "cast": [
+   {
+    "name": "The wheel",
+    "role": "never stops; takes whatever falls in its trough"
+   },
+   {
+    "name": "The bamboo",
+    "role": "holds five balls and bows to the sixth"
+   },
+   {
+    "name": "The pond",
+    "role": "the red pocket at the bottom of the garden"
+   }
+  ],
+  "lines": {
+   "lift": [
+    "Up it goes",
+    "The wheel has one"
+   ],
+   "tip": [
+    "Clonk.",
+    "The bamboo bows",
+    "All six at once"
+   ],
+   "win": [
+    "THE POND ANSWERS  大当り",
+    "A RIPPLE, THEN A RAIN OF SILVER  大当り"
+   ],
+   "end": [
+    "The garden is quiet again",
+    "The bamboo swings back and waits"
+   ]
+  }
+ },
+ "physics": {
+  "gravity": 400,
+  "launch": {
+   "vmin": 164.7,
+   "vmax": 181
+  }
+ },
+ "rules": {
+  "kind": "vslot",
+  "prize": 66,
+  "wingOpen": 4,
+  "gateChance": 1
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "circle"
+  },
+  "elements": [
+   {
+    "type": "lift",
+    "id": "wheel",
+    "x": 6.6,
+    "y": 3,
+    "r": 4.2,
+    "dir": -1,
+    "speed": 1.1,
+    "style": {
+     "hubArt": "art/hub.svg"
+    }
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      2.17,
+      3.58
+     ],
+     [
+      -1.15,
+      2.69
+     ]
+    ],
+    "e": 0.1
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      0,
+      10
+     ],
+     [
+      1.41,
+      8.62
+     ],
+     [
+      2.9,
+      7.59
+     ],
+     [
+      4.4,
+      6.99
+     ]
+    ],
+    "e": 0.25
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      0,
+      10
+     ],
+     [
+      -1.41,
+      8.62
+     ],
+     [
+      -2.9,
+      7.59
+     ],
+     [
+      -4.4,
+      6.99
+     ]
+    ],
+    "e": 0.25,
+    "keepOut": {
+     "x": 0.73,
+     "y": 6.35,
+     "hw": 4.47,
+     "hh": 3.66
+    }
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -3.14,
+      3.67
+     ],
+     [
+      -3.14,
+      7.47
+     ]
+    ],
+    "e": 0.2
+   },
+   {
+    "type": "tipper",
+    "id": "bamboo",
+    "x": -6.12,
+    "y": 0.72,
+    "count": 6,
+    "dir": 1
+   },
+   {
+    "type": "wall",
+    "arc": {
+     "cx": 0,
+     "cy": -5,
+     "r": 7,
+     "a0": 140,
+     "a1": 222,
+     "step": 8
+    },
+    "e": 0.3
+   },
+   {
+    "type": "wall",
+    "arc": {
+     "cx": 0,
+     "cy": -5,
+     "r": 7,
+     "a0": 30.54,
+     "a1": -42,
+     "step": 8
+    },
+    "e": 0.3
+   },
+   {
+    "type": "pocket",
+    "id": "pond",
+    "role": "jackpot",
+    "pay": 1,
+    "x": 0,
+    "y": -10.6,
+    "hw": 0.75,
+    "funnel": 0.1,
+    "style": {
+     "color": "#c8452e"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "lilyL",
+    "role": "side",
+    "pay": 2,
+    "x": -3.7,
+    "y": -7,
+    "hw": 0.8,
+    "funnel": 0,
+    "style": {
+     "color": "#3f8a52"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "lilyR",
+    "role": "side",
+    "pay": 2,
+    "x": 3.7,
+    "y": -7,
+    "hw": 0.8,
+    "funnel": 0,
+    "style": {
+     "color": "#3f8a52"
+    }
+   },
+   {
+    "type": "gate",
+    "id": "ringL",
+    "x": -10,
+    "y": 4.9,
+    "opens": [
+     "lotusL"
+    ]
+   },
+   {
+    "type": "gate",
+    "id": "ringR",
+    "x": 13.8,
+    "y": 4.8,
+    "opens": [
+     "lotusR"
+    ]
+   },
+   {
+    "type": "tulip",
+    "id": "lotusL",
+    "role": "tulip",
+    "pay": 2,
+    "x": -11,
+    "y": -5,
+    "hw": 0.85,
+    "style": {
+     "petal": "#e58aa6",
+     "body": "#3c7a4e",
+     "round": true
+    }
+   },
+   {
+    "type": "tulip",
+    "id": "lotusR",
+    "role": "tulip",
+    "pay": 2,
+    "x": 12,
+    "y": -5,
+    "hw": 0.85,
+    "style": {
+     "petal": "#e58aa6",
+     "body": "#3c7a4e",
+     "round": true
+    }
+   },
+   {
+    "type": "spinner",
+    "x": 3,
+    "y": 17,
+    "r": 1.35,
+    "e": 0.45,
+    "face": "art/sasa.svg"
+   },
+   {
+    "type": "spinner",
+    "x": 0,
+    "y": -5,
+    "r": 1.2,
+    "face": "art/sasa.svg"
+   },
+   {
+    "type": "spinner",
+    "x": -11,
+    "y": 10.8,
+    "r": 1.35,
+    "face": "art/sasa.svg"
+   },
+   {
+    "type": "spinner",
+    "x": 14.2,
+    "y": 10.8,
+    "r": 1.35,
+    "face": "art/sasa.svg"
+   },
+   {
+    "type": "bell",
+    "id": "furin",
+    "x": 16.5,
+    "y": 1.8,
+    "r": 1
+   },
+   {
+    "type": "windmill",
+    "x": -12.4,
+    "y": 1.6,
+    "len": 2.2
+   }
+  ],
+  "nails": [
+   {
+    "type": "pins",
+    "at": [
+     [
+      3.3,
+      21.23
+     ],
+     [
+      17.38,
+      10.24
+     ],
+     [
+      18.99,
+      3.5
+     ],
+     [
+      18.53,
+      -1.78
+     ]
+    ]
+   },
+   {
+    "type": "line",
+    "x0": 6.8,
+    "y0": 11,
+    "x1": 13.1,
+    "y1": 6.6,
+    "gap": 0.6
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 8.4,
+    "a0": 148,
+    "a1": 48,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 10.2,
+    "a0": 141,
+    "a1": 54,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 12,
+    "a0": 128,
+    "a1": 60,
+    "gap": 2.05,
+    "fit": true
+   },
+   {
+    "type": "pins",
+    "mirror": true,
+    "at": [
+     [
+      9.1,
+      13.4
+     ]
+    ]
+   },
+   {
+    "type": "pins",
+    "mirror": true,
+    "at": [
+     [
+      0,
+      -13.4
+     ],
+     [
+      1.9,
+      -13.2
+     ]
+    ]
+   },
+   {
+    "type": "pins",
+    "mirror": true,
+    "at": [
+     [
+      3,
+      -2.9
+     ],
+     [
+      5,
+      -3.6
+     ]
+    ]
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": -5,
+    "r": 9,
+    "a0": 196,
+    "a1": 232,
+    "gap": 2,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": -5,
+    "r": 10.9,
+    "a0": 203,
+    "a1": 240,
+    "gap": 2,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": -5,
+    "r": 12.8,
+    "a0": 207,
+    "a1": 228,
+    "gap": 2,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": -5,
+    "r": 9,
+    "a0": -16,
+    "a1": -52,
+    "gap": 2,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": -5,
+    "r": 10.9,
+    "a0": -23,
+    "a1": -60,
+    "gap": 2,
+    "fit": true
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": -5,
+    "r": 12.8,
+    "a0": -27,
+    "a1": -48,
+    "gap": 2,
+    "fit": true
+   }
+  ]
+ }
+}

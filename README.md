@@ -2,7 +2,7 @@
 
 # Pachinko Parlor
 
-A 3D pachinko hall in the browser, with eleven machines to sit down at. Click one, hold Space or the
+A 3D pachinko hall in the browser, with 23 machines to sit down at. Click one, hold Space or the
 handle to pull the shooter, and let go to fire a ball down through the nails. Every ball is simulated
 against every nail. The money is pretend.
 
@@ -36,15 +36,27 @@ Then open http://127.0.0.1:8765. It wants a keyboard, a desktop-sized window and
 | Pack | Name | Kind | The jackpot | Author |
 | --- | --- | --- | --- | --- |
 | `neon` | CR NEON FEVER 99 | modern | three reels on a screen, 1 in 99 | Carter Cole |
-| `koi` | DRAGON GATE KOI 1971 | wooden, 1960s-70s | three mechanical digits, 1 in 32 | Carter Cole |
-| `bitquest` | CR BIT QUEST 88 | modern | three reels on a screen, 1 in 88 | Carter Cole |
+| `graviton` | GRAVITON ZERO 2199 | modern | five balls circling a black hole at once | Carter Cole |
+| `koi` | DRAGON GATE KOI 1971 | wooden, 1960s-70s | three mechanical digits, 1 in 35 | Carter Cole |
+| `emoji` | CR BIG HUG | modern | a ball in the gold notch, scooped up by hugging arms | Carter Cole |
 | `classic` | NISHIJIN TULIP 1968 | wooden, 1960s-70s | three mechanical digits, 1 in 38 | Carter Cole |
+| `forge` | DRAGON FORGE 2088 | modern | melt the ice off the vault with glowing balls | Carter Cole |
+| `circus` | CIRCUS CANNON 1977 | wooden, 1950s-80s | a ball fired from a cannon and caught on the trapeze | Carter Cole |
+| `bitquest` | CR BIT QUEST 88 | modern | three reels on a screen, 1 in 88 | Carter Cole |
+| `derby` | GRAND DERBY 1979 | wooden, 1950s-80s | a horse race of ten furlongs | Carter Cole |
+| `photon` | PHOTON HARP 3001 | modern | play all four lines of the tune | Carter Cole |
 | `owl` | NIGHT OWL POKER 1974 | wooden, 1960s-70s | collect five cards | Carter Cole |
+| `goldmine` | CR GOLD RUSH 129 | modern | three reels on a screen, 1 in 129 | Carter Cole |
 | `ocean` | CR DEEP OCEAN 199 | modern | three reels on a screen, 1 in 199 | Carter Cole |
+| `garden` | BAMBOO GARDEN 1969 | wooden, 1950s-80s | a ball in the red pocket, past the water wheel and bamboo | Carter Cole |
+| `scale` | MICRO MACRO 2140 | modern | fill the S, M and L tubes | Carter Cole |
 | `orbital` | CR ORBITAL GUARD ZERO | modern | three physical drums, 1 in 159 | Carter Cole |
 | `honey` | HONEY CLOCK 1973 | wooden, 1960s-70s | a clock hand | Carter Cole |
+| `crane` | PAPER CRANE 1984 | wooden, 1950s-80s | a ball in the gold notch, scooped up by flapping wings | Carter Cole |
 | `sakura` | CR SAKURA IDOL 77 | modern | three reels on a screen, 1 in 77 | Carter Cole |
+| `matsuri` | MATSURI SMART BALL 1955 | wooden, 1950s-80s | three lines of four on one card | Carter Cole |
 | `starfall` | STARFALL 1976 | wooden, 1960s-70s | a ball in a silver bowl | Carter Cole |
+| `express` | NIGHT EXPRESS 1972 | wooden, 1950s-80s | every sixteenth ball through the railway points | Carter Cole |
 | `raijin` | CR RAIJIN GOLD 319 | modern | three reels on a screen, 1 in 319 | Carter Cole |
 
 ## What is in a pack

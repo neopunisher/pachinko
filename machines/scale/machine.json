@@ -1,0 +1,548 @@
+{
+ "format": "pachinko-pack/1",
+ "id": "scale",
+ "era": "modern",
+ "name": "MICRO MACRO 2140",
+ "maker": "LILLIPUT DYNAMICS",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "SIZE IS A MATTER OF TASTE",
+ "palette": {
+  "a": "#27c8ff",
+  "b": "#ff5fa8",
+  "c": "#ffe08a",
+  "bg1": "#0f3040",
+  "bg2": "#04121a",
+  "led": [
+   "#27c8ff",
+   "#ff5fa8",
+   "#ffe08a",
+   "#e8f6ff"
+  ]
+ },
+ "style": {
+  "cabinet": "#e4e9ec",
+  "handle": "#ff5fa8",
+  "tray": "#2f9fcb"
+ },
+ "story": {
+  "premise": "Lilliput Dynamics promised to solve the housing shortage by making everyone smaller. The company is still trading. Its directors can be seen on request, with a lens.",
+  "howto": "SHRINK makes a ball smaller, GROW makes it bigger, and the two rings change places every 8 seconds · the slide sorts what lands on it into S, M and L · all three tubes full → jackpot: first every shot bursts into 3 small balls, then every shot is a giant · a ball is worth its size · mouse holes only take small balls, spring lids only giants · a ball in a corner bath floats up again as a bubble",
+  "cast": [
+   {
+    "name": "Dr. Minim",
+    "role": "managing director, 4 mm tall"
+   },
+   {
+    "name": "Max",
+    "role": "the intern, somewhat larger than planned"
+   }
+  ],
+  "lines": {
+   "win": [
+    "A FULL SET  大当り",
+    "S · M · L  大当り"
+   ],
+   "mini": [
+    "Every shot is three!"
+   ],
+   "giant": [
+    "Giants! Mind your fingers"
+   ],
+   "end": [
+    "Back to normal, more or less"
+   ],
+   "oneLeft": []
+  }
+ },
+ "physics": {
+  "gravity": 400
+ },
+ "show": {
+  "scene": "scale"
+ },
+ "rules": {
+  "kind": "sizes",
+  "fill": [
+   14,
+   9,
+   7
+  ],
+  "worth": [
+   1,
+   1,
+   2
+  ],
+  "swap": 8,
+  "rounds": 2,
+  "acts": [
+   {
+    "to": "mini",
+    "split": 3,
+    "perRound": 16
+   },
+   {
+    "to": "giant",
+    "perRound": 8
+   }
+  ],
+  "perRound": 16,
+  "payRound": 2,
+  "roundTime": 18
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "matter": {
+   "steel": {},
+   "mini": {
+    "r": 0.34,
+    "mass": 0.24,
+    "drag": 0.08,
+    "look": "blue"
+   },
+   "giant": {
+    "r": 0.85,
+    "mass": 3.7,
+    "bounce": 0.85,
+    "look": "rose"
+   },
+   "bubble": {
+    "r": 0.72,
+    "mass": 0.05,
+    "gravity": -0.28,
+    "drag": 4,
+    "bounce": 0.4,
+    "pop": 3.4,
+    "look": "bubble"
+   }
+  },
+  "sizes": [
+   "mini",
+   "steel",
+   "giant"
+  ],
+  "elements": [
+   {
+    "type": "changer",
+    "id": "nozzle",
+    "x": -8.7,
+    "y": 20.3,
+    "r": 1.5,
+    "hw": 0.45,
+    "hh": 1.4,
+    "to": "mini",
+    "upright": true,
+    "off": true
+   },
+   {
+    "type": "changer",
+    "id": "ringL",
+    "x": -9,
+    "y": 9.6,
+    "r": 2.2,
+    "by": -1
+   },
+   {
+    "type": "changer",
+    "id": "ringR",
+    "x": 10.9,
+    "y": 9.6,
+    "r": 2.2,
+    "by": 1
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -11.6,
+      8
+     ],
+     [
+      -8.1,
+      6.4
+     ]
+    ],
+    "e": 0.18
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      13.5,
+      8
+     ],
+     [
+      10,
+      6.4
+     ]
+    ],
+    "e": 0.18
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      6.85,
+      5.65
+     ],
+     [
+      -2.65,
+      2.8
+     ]
+    ],
+    "e": 0.18
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -6.5,
+      5.1
+     ],
+     [
+      -6.1,
+      0.92
+     ]
+    ],
+    "e": 0.18
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -6.05,
+      0.972
+     ],
+     [
+      -2.85,
+      0.204
+     ]
+    ],
+    "e": 0.18
+   },
+   {
+    "type": "grate",
+    "x0": -2.85,
+    "y0": 0.20400000000000007,
+    "x1": -0.25,
+    "y1": -0.4199999999999998,
+    "fit": 0.45
+   },
+   {
+    "type": "grate",
+    "x0": -0.25,
+    "y0": -0.4199999999999998,
+    "x1": 2.65,
+    "y1": -1.116,
+    "fit": 0.7
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      2.65,
+      -1.116
+     ],
+     [
+      3.95,
+      -1.428
+     ]
+    ],
+    "e": 0.18
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -2.85,
+      0.204
+     ],
+     [
+      -2.85,
+      -5.2
+     ],
+     [
+      2.65,
+      -5.2
+     ],
+     [
+      2.65,
+      -1.116
+     ]
+    ],
+    "e": 0.18
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      -0.25,
+      -0.54
+     ],
+     [
+      -0.25,
+      -5.2
+     ]
+    ],
+    "e": 0.18
+   },
+   {
+    "type": "wall",
+    "pts": [
+     [
+      3.95,
+      -1.428
+     ],
+     [
+      3.95,
+      -7.4
+     ],
+     [
+      7.65,
+      -7.4
+     ],
+     [
+      7.65,
+      0.472
+     ]
+    ],
+    "e": 0.18
+   },
+   {
+    "type": "sensor",
+    "id": "binS",
+    "role": "bin",
+    "x": -1.55,
+    "y": -3.31,
+    "hw": 1.24,
+    "hh": 1.8900000000000001
+   },
+   {
+    "type": "gauge",
+    "n": 0,
+    "of": 14,
+    "x": -1.55,
+    "y": -5.1000000000000005,
+    "w": 2.4,
+    "h": 4.78
+   },
+   {
+    "type": "sensor",
+    "id": "binM",
+    "role": "bin",
+    "x": 1.2,
+    "y": -3.708,
+    "hw": 1.39,
+    "hh": 1.492
+   },
+   {
+    "type": "gauge",
+    "n": 1,
+    "of": 9,
+    "x": 1.2,
+    "y": -5.1000000000000005,
+    "w": 2.6999999999999997,
+    "h": 3.984
+   },
+   {
+    "type": "sensor",
+    "id": "binL",
+    "role": "bin",
+    "x": 5.800000000000001,
+    "y": -4.864,
+    "hw": 1.79,
+    "hh": 2.5360000000000005
+   },
+   {
+    "type": "gauge",
+    "n": 2,
+    "of": 7,
+    "x": 5.800000000000001,
+    "y": -7.300000000000001,
+    "w": 3.5,
+    "h": 6.072000000000001
+   },
+   {
+    "type": "zone",
+    "x": 0.85,
+    "y": 0.4,
+    "hw": 8.9,
+    "hh": 5.8
+   },
+   {
+    "type": "zone",
+    "x": 5.800000000000001,
+    "y": -7,
+    "hw": 2.55,
+    "hh": 2.1
+   },
+   {
+    "type": "seesaw",
+    "id": "saw",
+    "x": 0.85,
+    "y": -10.6,
+    "len": 5.2
+   },
+   {
+    "type": "zone",
+    "x": -5.9,
+    "y": -9.5,
+    "hw": 0.5,
+    "hh": 0.5
+   },
+   {
+    "type": "zone",
+    "x": 7.6,
+    "y": -9.5,
+    "hw": 0.5,
+    "hh": 0.5
+   },
+   {
+    "type": "pocket",
+    "id": "mouseL",
+    "role": "prize",
+    "pay": 3,
+    "x": -5.3500000000000005,
+    "y": -14.6,
+    "hw": 0.75,
+    "fit": 0.45,
+    "style": {
+     "color": "#1f9fd0"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "mouseR",
+    "role": "prize",
+    "pay": 3,
+    "x": 7.05,
+    "y": -14.6,
+    "hw": 0.75,
+    "fit": 0.45,
+    "style": {
+     "color": "#1f9fd0"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "whaleL",
+    "role": "prize",
+    "pay": 4,
+    "x": -13.55,
+    "y": 2,
+    "hw": 1.15,
+    "fit": -0.7,
+    "style": {
+     "color": "#e0428c"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "whaleR",
+    "role": "prize",
+    "pay": 4,
+    "x": 15.25,
+    "y": 2,
+    "hw": 1.15,
+    "fit": -0.7,
+    "style": {
+     "color": "#e0428c"
+    }
+   },
+   {
+    "type": "pocket",
+    "id": "sideL",
+    "role": "side",
+    "pay": 1,
+    "x": -12.55,
+    "y": -6.6,
+    "hw": 1,
+    "funnel": 0.6
+   },
+   {
+    "type": "pocket",
+    "id": "sideR",
+    "role": "side",
+    "pay": 1,
+    "x": 14.25,
+    "y": -6.6,
+    "hw": 1,
+    "funnel": 0.6
+   },
+   {
+    "type": "changer",
+    "id": "bathL",
+    "x": -13.55,
+    "y": -13.6,
+    "r": 3,
+    "to": "bubble",
+    "style": "bath"
+   },
+   {
+    "type": "changer",
+    "id": "bathR",
+    "x": 15.25,
+    "y": -13.6,
+    "r": 3,
+    "to": "bubble",
+    "style": "bath"
+   },
+   {
+    "type": "changer",
+    "id": "needle",
+    "x": 0,
+    "y": 19.4,
+    "hw": 11,
+    "hh": 0.7,
+    "to": "steel",
+    "from": "bubble",
+    "hidden": true
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.4,
+    "a0": 112,
+    "a1": 48,
+    "gap": 2.3
+   },
+   {
+    "type": "hex",
+    "x0": -17.2,
+    "x1": 18.4,
+    "y0": 16.4,
+    "y1": -19,
+    "dx": 3.3,
+    "dy": 2.35
+   }
+  ]
+ }
+}

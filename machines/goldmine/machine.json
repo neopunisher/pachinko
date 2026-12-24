@@ -1,0 +1,336 @@
+{
+ "format": "pachinko-pack/1",
+ "id": "goldmine",
+ "name": "CR GOLD RUSH 129",
+ "maker": "YAMABUKI",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "STRIKE IT RICH",
+ "era": "modern",
+ "palette": {
+  "a": "#ffbf2e",
+  "b": "#2fb8ac",
+  "c": "#e0402a",
+  "bg1": "#4a2a12",
+  "bg2": "#1c0f08",
+  "led": [
+   "#ffbf2e",
+   "#e0402a",
+   "#ffe9b0",
+   "#2fb8ac"
+  ]
+ },
+ "style": {
+  "cabinet": "#6e3a12"
+ },
+ "display": {
+  "kind": "lcd",
+  "scene": "reels"
+ },
+ "story": {
+  "premise": "Old Mabel sold the mule, the boots and the good pan to buy one last crate of dynamite. Everybody in town says the seam is dead. Mabel says everybody in town should stand further back.",
+  "howto": "Mine cart → spin · 1/129 · fever 1/12.9 · the WARP drops a ball on the ledge above the cart · shoot right in fever and jackpots",
+  "cast": [
+   {
+    "name": "Old Mabel",
+    "role": "has a feeling about this one"
+   },
+   {
+    "name": "The cart",
+    "role": "runs back and forth under the ledge; every ball it catches is a spin"
+   },
+   {
+    "name": "TNT",
+    "role": "three barrels, and none of them asleep"
+   }
+  ],
+  "lines": {
+   "idle": [
+    "CATCH THE CART"
+   ],
+   "reach": [
+    "REACH!"
+   ],
+   "superReach": [
+    "SUPER REACH!!"
+   ],
+   "cut": [
+    "激アツ!!",
+    "FIRE IN THE HOLE!",
+    "STAND BACK!!"
+   ],
+   "win": [
+    "PAY DIRT  大当り"
+   ],
+   "fever": [
+    "GOLD RUSH!!  大当り"
+   ]
+  }
+ },
+ "physics": {
+  "gravity": 400
+ },
+ "rules": {
+  "kind": "lcd",
+  "odds": 129,
+  "oddsHigh": 12.9,
+  "support": 50,
+  "st": 100,
+  "kakuhenShare": 0.55,
+  "rounds": 5,
+  "perRound": 6,
+  "payRound": 15,
+  "roundTime": 25,
+  "wingOpen": 2.2
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "elements": [
+   {
+    "type": "lcd",
+    "x": 0,
+    "y": 10.2,
+    "scale": 0.8,
+    "stage": {
+     "delay": 0.7,
+     "accept": 0
+    }
+   },
+   {
+    "type": "warp",
+    "x": -12.6,
+    "y": 8.6,
+    "tx": -4.6,
+    "ty": 3.7,
+    "tvx": 26,
+    "tvy": -6,
+    "tube": [
+     [
+      -12.6,
+      8.2,
+      0.6
+     ],
+     [
+      -12.2,
+      5.4,
+      1.1
+     ],
+     [
+      -9.4,
+      4.2,
+      1.2
+     ],
+     [
+      -4.6,
+      3.7,
+      0.7
+     ]
+    ]
+   },
+   {
+    "type": "stage",
+    "x": 0,
+    "y": 1,
+    "w": 6,
+    "depth": 1.4,
+    "gap": 0.85,
+    "style": {
+     "color": "#5a3216"
+    }
+   },
+   {
+    "type": "shuttle",
+    "id": "start",
+    "role": "start",
+    "pay": 2,
+    "x": 0,
+    "y": -6,
+    "run": 5.2,
+    "period": 4.6,
+    "hw": 1.05,
+    "funnel": 0.8,
+    "style": {
+     "color": "#5a3216",
+     "lamp": "#ffbf2e",
+     "artW": 3.6,
+     "artH": 2.5,
+     "artY": -0.5
+    },
+    "art": "art/cart.svg"
+   },
+   {
+    "type": "popper",
+    "id": "tnt1",
+    "x": -9.4,
+    "y": -4.4,
+    "r": 1.4,
+    "kick": 125,
+    "style": {
+     "color": "#e0402a"
+    },
+    "art": "art/tnt.svg"
+   },
+   {
+    "type": "popper",
+    "id": "tnt2",
+    "x": -3.4,
+    "y": -12.6,
+    "r": 1.4,
+    "kick": 125,
+    "style": {
+     "color": "#e0402a"
+    },
+    "art": "art/tnt.svg"
+   },
+   {
+    "type": "popper",
+    "id": "tnt3",
+    "x": 13.4,
+    "y": 0.6,
+    "r": 1.4,
+    "kick": 125,
+    "style": {
+     "color": "#e0402a"
+    },
+    "art": "art/tnt.svg"
+   },
+   {
+    "type": "gate",
+    "id": "gate",
+    "x": 15,
+    "y": 9.5,
+    "opens": [
+     "denchu"
+    ]
+   },
+   {
+    "type": "tulip",
+    "id": "denchu",
+    "role": "denchu",
+    "pay": 2,
+    "x": 9.5,
+    "y": -9.8,
+    "hw": 1
+   },
+   {
+    "type": "attacker",
+    "id": "attacker",
+    "x": 9.5,
+    "y": -16.9,
+    "hw": 2.9
+   },
+   {
+    "type": "pocket",
+    "id": "sideL",
+    "role": "side",
+    "pay": 2,
+    "x": -14.6,
+    "y": -11.5,
+    "hw": 0.8,
+    "funnel": 0.4
+   },
+   {
+    "type": "pocket",
+    "id": "sideR",
+    "role": "side",
+    "pay": 2,
+    "x": 15.8,
+    "y": -10.5,
+    "hw": 0.75,
+    "funnel": 0.3
+   },
+   {
+    "type": "pocket",
+    "id": "sideM",
+    "role": "side",
+    "pay": 1,
+    "x": -8.6,
+    "y": -14.6,
+    "hw": 0.8,
+    "funnel": 0.4
+   },
+   {
+    "type": "windmill",
+    "x": -13.4,
+    "y": 2.2
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -8,
+    "step": 1.7
+   },
+   {
+    "type": "hex",
+    "x0": -18.4,
+    "x1": 18.4,
+    "y0": 21.5,
+    "y1": -19,
+    "dx": 1.8,
+    "dy": 1.4,
+    "pattern": {
+     "type": "rings",
+     "k": 1.15,
+     "cut": -0.35
+    }
+   },
+   {
+    "type": "pins",
+    "at": [
+     [
+      -12.6,
+      13.4
+     ],
+     [
+      -14.4,
+      12.2
+     ],
+     [
+      -10.8,
+      12.2
+     ],
+     [
+      -12.6,
+      11.4
+     ],
+     [
+      -15.4,
+      9.6
+     ],
+     [
+      -13.8,
+      15.2
+     ],
+     [
+      -11.4,
+      15.2
+     ]
+    ]
+   }
+  ]
+ },
+ "art": {
+  "symbols": "art/symbols.svg"
+ }
+}

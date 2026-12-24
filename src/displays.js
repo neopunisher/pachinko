@@ -3,10 +3,11 @@
 // round(...), end(), plus `state` (so the cabinet lights know when a reach is on).
 import * as THREE from 'three';
 import { LCD, mkCanvas, tex, storyLine, raster, packArt } from './art.js';
+import { spun } from './relief.js';
 
 const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Arial Black",Impact,sans-serif';
 const TAU = Math.PI * 2;
-function label(g, text, x, y, size, fill, glow, align = 'center') { g.font = `900 ${size}px ${FONT}`; g.textAlign = align; g.textBaseline = 'middle'; g.shadowColor = glow; g.shadowBlur = glow ? size * 0.14 : 0; g.fillStyle = fill; g.fillText(text, x, y); g.shadowBlur = 0; }
+function label(g, text, x, y, size, fill, glow, align = 'center', room = g.canvas.width - 40) { g.font = `900 ${size}px ${FONT}`; const wide = g.measureText(text).width; if (wide > room) g.font = `900 ${size *= room / wide}px ${FONT}`; g.textAlign = align; g.textBaseline = 'middle'; g.shadowColor = glow; g.shadowBlur = glow ? size * 0.14 : 0; g.fillStyle = fill; g.fillText(text, x, y); g.shadowBlur = 0; }
 
 // ------------------------------------------------------------------ drum reels
 // Three printed drums turning behind a window, with a slim dot-matrix strip under them for the count and messages.
@@ -38,7 +39,7 @@ export class DrumDisplay extends LCD {
     for (const x of [-2.6, 2.6, -7.85, 7.85]) box(0.42, half * 2 + 0.1, 1.25, x, cy, 0.62, trim);
     // win-line pointers
     this.lamp = new THREE.MeshBasicMaterial({ color: p.c });
-    for (const sx of [-1, 1]) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.7, 3).rotateZ(-sx * Math.PI / 2), this.lamp); t.position.set(sx * 7.55, cy, 1.3); root.add(t); }
+    for (const sx of [-1, 1]) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.7, 3).rotateZ(sx * Math.PI / 2), this.lamp); t.position.set(sx * 7.55, cy, 1.3); root.add(t); }
     // header plate
     const hc = mkCanvas(704, 78), hg = hc.getContext('2d'); hg.fillStyle = '#05050a'; hg.fillRect(0, 0, 704, 78); label(hg, model.name, 352, 41, 40, '#fff', p.a); const ht = tex(hc, true, 8);
     const head = new THREE.Mesh(new THREE.PlaneGeometry(d.w - 0.6, 1.5), new THREE.MeshBasicMaterial({ map: ht, color: 0xcfcfcf })); head.position.set(0, top - 0.95, 1.16); root.add(head);
@@ -62,7 +63,7 @@ export class DrumDisplay extends LCD {
     for (let i = 0; i < 4; i++) { g.fillStyle = i < this.holds ? p.c : '#23232e'; g.beginPath(); g.arc(30 + i * 34, 34, 11, 0, 7); g.fill(); }
     label(g, this.mode === 'kakuhen' ? 'FEVER MODE' : this.mode === 'support' ? 'TIME SAVING' : 'NORMAL', 16, 80, 21, this.mode === 'normal' ? '#8f9bb8' : p.c, p.c, 'left');
     let mid = '', col = '#fff', glow = p.a;
-    if (s.phase === 'round') { mid = `ROUND ${s.n}/${s.total}   ${s.count}/${s.max}   ${s.pay} BALLS`; glow = '#f70'; }
+    if (s.phase === 'round') { mid = `ROUND ${s.n}/${s.total}   ${s.open ? `${s.count}/${s.max}` : s.n < s.total ? 'NEXT…' : 'DONE'}   ${s.pay} BALLS`; glow = '#f70'; }
     else if (s.phase === 'win') { mid = Math.floor(t * 4) % 2 ? storyLine(this.model, s.kind === 'kakuhen' ? 'fever' : 'win', 0, 'BONUS  大当り') : ''; col = '#ffe34a'; glow = '#f00'; }
     else if (this.cut) { mid = storyLine(this.model, 'cut', this.cut.kind, 'GET READY!!'); col = '#ffe34a'; glow = '#f00'; if (this.cut.t > 2.2) this.cut = null; }
     else if (reach) { mid = Math.floor(t * 5) % 2 ? storyLine(this.model, s.plan.reach === 2 ? 'superReach' : 'reach', 0, 'REACH') : ''; col = '#ffe34a'; glow = '#f00'; }
@@ -78,16 +79,18 @@ export class DrumDisplay extends LCD {
 // ------------------------------------------------------------------ clock roulette
 // The hand is the lottery: it spins, slows and stops on an hour. 12 is the jackpot.
 export class ClockDisplay {
-  constructor(model, d, faceTex, mats) {
+  constructor(model, d, face, mats) { // face: the moulded dial, or nothing
     this.model = model; this.a = 0; this.state = { phase: 'idle' }; this.info = {}; this.mode = 'normal'; this.holds = 0; this.hour = -1;
     const root = this.root = new THREE.Group(); root.position.set(d.x, d.y, 0); const r = d.r;
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.03, 1.0, 8).rotateX(Math.PI / 2).rotateZ(Math.PI / 8), mats.rim); rim.position.z = 0.5; rim.castShadow = true; root.add(rim);
-    const face = new THREE.Mesh(new THREE.CircleGeometry(r * 0.86, 40), new THREE.MeshPhysicalMaterial({ map: faceTex, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2, emissiveMap: faceTex, emissive: 0xffffff, emissiveIntensity: 0.12 })); face.position.z = 1.02; root.add(face);
+    const oct = new THREE.Shape(Array.from({ length: 8 }, (_, i) => { const a = (i + 0.5) / 8 * TAU, k = r * 0.96 / Math.cos(Math.PI / 8) * 0.96; return new THREE.Vector2(Math.cos(a) * k, Math.sin(a) * k); }));
+    const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(oct, { depth: 0.72, bevelEnabled: true, bevelThickness: 0.16, bevelSize: r * 0.045, bevelSegments: 4 }), mats.rim); rim.position.z = 0.16; rim.castShadow = true; root.add(rim);
+    const seat = new THREE.Mesh(spun([[r * 0.85, 0.98], [r * 0.86, 1.16], [r * 0.885, 1.25], [r * 0.92, 1.24], [r * 0.945, 1.12], [r * 0.95, 1.0]], 72), mats.bezel); seat.castShadow = true; root.add(seat);
+    if (face) { face.position.z = 1.0; root.add(face); }
     const hand = this.hand = new THREE.Group(); hand.position.z = 1.14;
     const sh = new THREE.Shape(); sh.moveTo(-0.16, -0.35); sh.lineTo(0.16, -0.35); sh.lineTo(0.09, r * 0.62); sh.lineTo(0, r * 0.74); sh.lineTo(-0.09, r * 0.62); sh.closePath();
-    const ptr = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: false }), mats.hand); ptr.castShadow = true; hand.add(ptr);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.22, 16).rotateX(Math.PI / 2), mats.hub); hub.position.z = 0.1; hand.add(hub); root.add(hand);
-    const glass = new THREE.Mesh(new THREE.SphereGeometry(r * 0.88, 28, 10, 0, TAU, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.22), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, roughness: 0.03, depthWrite: false })); glass.position.z = 1.05; root.add(glass);
+    const ptr = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.03, bevelSegments: 2 }), mats.hand); ptr.castShadow = true; hand.add(ptr);
+    const hub = new THREE.Mesh(spun([[0, 0.2], [0.12, 0.18], [0.2, 0.12], [0.24, 0.02], [0.3, 0], [0.3, -0.1]], 24), mats.hub); hub.position.z = 0.1; hand.add(hub); root.add(hand);
+    const glass = new THREE.Mesh(new THREE.SphereGeometry(r * 0.88, 28, 10, 0, TAU, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.22), mats.glass); glass.position.z = 1.05; root.add(glass);
   }
   startSpin(plan) {
     const H = plan.hours, target = plan.hour / H * TAU, a0 = ((this.a % TAU) + TAU) % TAU, turns = plan.reach ? 4 : 3;
@@ -101,8 +104,9 @@ export class ClockDisplay {
       if (u >= 1) { this.a = pl.hour / pl.hours * TAU; this.state = { phase: 'idle' }; ev?.done?.(pl); }
     } else if (s.phase === 'win') { s.t += dt; this.a += dt * 7; }
   }
-  win() { this.state = { phase: 'win', t: 0 }; } round() {} say() {}
+  win() { this.state = { phase: 'win', t: 0 }; } // no say(): a clock has no screen, so its lines go to the caption under the machine
   end() { if (this.state.phase === 'win') { this.state = { phase: 'idle' }; this.a = 0; } }
+  fresh() { this.state = { phase: 'idle' }; }
   draw() { this.hand.rotation.z = -this.a; }
 }
 
@@ -132,7 +136,7 @@ export class BattleLCD extends LCD {
       for (let i = 0; i < 3; i++) {
         const x = x0 + i * (rw + gap); g.fillStyle = '#05040c'; g.fillRect(x - 6, y0 - 6, rw + 12, rw + 12); g.fillStyle = p.c; g.fillRect(x - 6, y0 - 6, rw + 12, 4); g.fillRect(x - 6, y0 + rw + 2, rw + 12, 4); g.fillRect(x - 6, y0 - 6, 4, rw + 12); g.fillRect(x + rw + 2, y0 - 6, 4, rw + 12);
         g.save(); g.beginPath(); g.rect(x, y0, rw, rw); g.clip();
-        const stopped = spin ? s.stopped[i] : s.phase !== 'idle', pos = stopped ? Math.round(this.reel[i]) % 8 : this.reel[i], base = Math.floor(pos), fr = stopped ? 0 : pos - base;
+        const stopped = this.still(i), pos = stopped ? Math.round(this.reel[i]) % 8 : this.reel[i], base = Math.floor(pos), fr = stopped ? 0 : pos - base;
         for (let k = -1; k <= 1; k++) { const sym = ((base - k) % 8 + 8) % 8; this.symbol(g, sym, x + rw / 2, y0 + rw / 2 + (k + fr) * rw, 66, p.a); }
         g.restore();
         if (s.phase === 'win' && Math.floor(t * 8) % 2) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y0, rw, rw); }
@@ -147,8 +151,8 @@ export class BattleLCD extends LCD {
       const k = s.plan.reach === 2 ? 'foe2' : 'foe1', size = s.plan.reach === 2 ? 230 : 150, enter = Math.min(1, (s.t - s.plan.stopT[1]) / 0.6), dead = s.plan.hit && prog > 0.92;
       const hitNow = lunge > 0.92, mx = 520 + (1 - enter) * 300 + (hitNow ? 10 : 0), my = 408 - Math.abs(Math.sin(t * 4)) * 6;
       if (!dead || Math.floor(t * 16) % 2) this.sprite(k, mx, my, size, false, dead ? 0.6 : 1);
-      const hp = Math.max(s.plan.hit ? 0 : 0.14, 1 - prog * (s.plan.hit ? 1.09 : 0.86)); g.fillStyle = '#000'; g.fillRect(420, 196, 208, 22); g.fillStyle = hp > 0.3 ? '#35ff8a' : '#ff4a4a'; g.fillRect(424, 200, 200 * hp, 14);
-      label(g, s.plan.reach === 2 ? storyLine(this.model, 'foe2', 0, 'DRAGON') : storyLine(this.model, 'foe1', 0, 'SLIME'), 524, 180, 20, '#fff', '#000');
+      const hp = Math.max(s.plan.hit ? 0 : 0.14, 1 - prog * (s.plan.hit ? 1.09 : 0.86)); g.fillStyle = '#000'; g.fillRect(548, 104, 144, 22); g.fillStyle = hp > 0.3 ? '#35ff8a' : '#ff4a4a'; g.fillRect(552, 108, 136 * hp, 14);
+      label(g, s.plan.reach === 2 ? storyLine(this.model, 'foe2', 0, 'DRAGON') : storyLine(this.model, 'foe1', 0, 'SLIME'), 620, 84, 20, '#fff', '#000', 'center', 150);
       if (hitNow) { label(g, String(10 + Math.floor(t * 7) % 80), mx - 40, my - size - 6 + Math.sin(t * 30) * 4, 30, '#fff', '#f00'); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(0, 0, W, H); }
       if (lost) label(g, storyLine(this.model, 'lose', 0, 'IT GOT AWAY…'), W / 2, 300, 34, '#fff', '#000');
       else if (!this.cut) { const kk = 1 + Math.sin(t * 14) * 0.06; g.save(); g.translate(170, 216); g.scale(kk, kk); label(g, s.plan.reach === 2 ? storyLine(this.model, 'superReach', 0, 'BOSS BATTLE!!') : storyLine(this.model, 'reach', 0, 'ENCOUNTER!'), 0, 0, 30, '#ffe34a', '#f00'); g.restore(); }
@@ -166,7 +170,7 @@ export class BattleLCD extends LCD {
     for (let i = 0; i < 4; i++) { g.fillStyle = i < this.holds ? p.c : '#2a2440'; g.fillRect(20 + i * 36, H - 34, 24, 24); }
     g.font = `700 20px ${FONT}`; g.fillStyle = '#cfe'; g.textAlign = 'right'; g.fillText(this.info.text || '', W - 14, H - 21);
     if (this.msgT > 0) label(g, this.msg, W / 2, 470 - 30, 26, '#fff', p.b);
-    else if (s.phase === 'idle') label(g, storyLine(this.model, 'idle', Math.floor(t / 6), 'PRESS START'), W / 2, 300, 30, Math.floor(t * 2) % 2 ? '#fff' : p.c, '#000');
+    else if (s.phase === 'idle') label(g, storyLine(this.model, 'idle', Math.floor(t / 6), 'PRESS START'), 470, 300, 30, Math.floor(t * 2) % 2 ? '#fff' : p.c, '#000', 'center', 430);
     this.drawMeter(g, W, H, p);
     this.texture.needsUpdate = true;
   }

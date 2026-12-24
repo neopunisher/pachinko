@@ -52,7 +52,7 @@
     }
   },
   "physics": { "gravity": 400 },
-  "rules": { "kind": "lcd", "odds": 319, "oddsHigh": 31.9, "support": 100, "st": 150, "kakuhenShare": 0.7, "rounds": 12, "perRound": 10, "payRound": 15, "roundTime": 25, "wingOpen": 2.4, "charge": { "need": 6, "label": "CHARGE" } },
+  "rules": { "kind": "lcd", "odds": 319, "oddsHigh": 31.9, "support": 100, "st": 150, "kakuhenShare": 0.7, "rounds": 6, "perRound": 10, "payRound": 15, "roundTime": 25, "wingOpen": 2.4, "charge": { "need": 6, "label": "CHARGE" } },
   "board": {
     "art": "art/board.svg",
     "frame": { "type": "arch" },
@@ -60,11 +60,11 @@
       { "type": "lcd", "x": 0, "y": 8.6, "stage": { "delay": 0.7, "accept": 0.2 } },
       { "type": "warp", "x": -12.55, "y": 8.9, "tx": 0, "ty": 15.95 },
       { "type": "gate", "id": "gate", "x": 15, "y": 9.5, "opens": [ "denchu" ] },
-      { "type": "pocket", "id": "start", "role": "start", "pay": 3, "x": 0, "y": -7, "hw": 1, "funnel": 1.5, "guides": true },
-      { "type": "tulip", "id": "denchu", "role": "denchu", "pay": 3, "x": 9.5, "y": -9.8, "hw": 1 },
+      { "type": "pocket", "id": "start", "role": "start", "pay": 2, "x": 0, "y": -7, "hw": 1, "funnel": 1.5, "guides": true },
+      { "type": "tulip", "id": "denchu", "role": "denchu", "pay": 2, "x": 9.5, "y": -9.8, "hw": 1 },
       { "type": "attacker", "id": "attacker", "x": 9.5, "y": -16.9, "hw": 2.9 },
-      { "type": "pocket", "id": "sideL", "role": "side", "pay": 3, "x": -15.2, "y": -12.5, "hw": 0.75, "funnel": 0.3 },
-      { "type": "pocket", "id": "sideR", "role": "side", "pay": 3, "x": 15.8, "y": -10.5, "hw": 0.75, "funnel": 0.3 },
+      { "type": "pocket", "id": "sideL", "role": "side", "pay": 1, "x": -15.2, "y": -12.5, "hw": 0.75, "funnel": 0.3 },
+      { "type": "pocket", "id": "sideR", "role": "side", "pay": 1, "x": 15.8, "y": -10.5, "hw": 0.75, "funnel": 0.3 },
       { "type": "windmill", "x": -12.8, "y": 0.2 },
       { "type": "windmill", "x": 12.2, "y": 1.2 },
       { "type": "windmill", "x": -6.2, "y": -12.2 },
@@ -72,7 +72,7 @@
       { "type": "gate", "id": "charge", "role": "charge", "x": -15.2, "y": -4.6 }
     ],
     "nails": [
-      { "type": "column", "x": 19, "y0": 19.2, "y1": -18.5, "step": 1.7 },
+      { "type": "sweep", "cx": 0, "cy": 4, "r": 19, "a0": 40, "a1": 0, "step": 5.1 }, { "type": "column", "x": 19, "y0": 3.7, "y1": -18.5, "step": 1.7 },
       { "type": "column", "x": -17.35, "y0": 2.4, "y1": -8, "step": 1.7 },
       { "type": "hex", "x0": -18.4, "x1": 18.4, "y0": 21.5, "y1": -19, "dx": 1.8, "dy": 1.4 }
     ]
