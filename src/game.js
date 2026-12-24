@@ -211,7 +211,7 @@ export class Game {
     if (this.hane && !b.v && b.round > 0 && (b.phase === 'open' || b.phase === 'between')) { b.v = true; audio.reach(); if (b.round < this.R.rounds) this.say('again', 'V! Another round'); }
   }
   // debug: the next spin wins, or on a machine without spins the jackpot starts now
-  force() { if (this.lottery) this.forceHit = true; else if (!this.big) this.beginBig('normal', this.race ? Math.max(...this.layout.decor.find(d => d.type === 'track').runners.map(r => r.prize)) : undefined); return this.lottery; }
+  force() { if (this.lottery) this.forceHit = true; else if (this.R.kind === 'forge' && !this.big) this.melt(this.ice); /* the ice has to go, or the vault opens behind it */ else if (!this.big) this.beginBig('normal', this.race ? Math.max(...this.layout.decor.find(d => d.type === 'track').runners.map(r => r.prize)) : undefined); return this.lottery; }
   // table holes: a filled hole stays filled. Each finished line pays, enough lines are the jackpot, and `misses` lost balls end the card
   fill(id, m) {
     this.filled.add(id); this.mach.signal?.('cell', { id, on: true }); audio.stop();
