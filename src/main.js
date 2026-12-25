@@ -8,6 +8,7 @@ import { N8AOPass } from 'n8ao';
 import { MODELS, ORDER, register } from './models.js';
 import { loadPack } from './pack.js';
 import { track } from './track.js';
+import { stat } from './stats.js';
 import { mkCanvas, tex } from './art.js';
 import { buildMachine, disposeMachine, mats, FZ } from './machine.js';
 import { makeBallView } from './balls.js';
@@ -138,12 +139,26 @@ function gameAt(rec) {
   let o = full.get(rec); if (o) return o; const model = MODELS[rec.modelId], k = kinds.get(rec.modelId);
   k.game = new Game(model, k.api, player, { toast, caption, cue: (name, e) => { if (rec === active) show.cue(name, e); }, ...recorder(rec) }); full.set(rec, o = { game: k.game, get api() { return kinds.get(rec.modelId).api; } }); return o;
 }
+// What the site counts: one game is one sitting at a machine in which a ball was shot. A jackpot is a clear, running
+// out of balls is a fail.
+let sitting = null; // { facts, at, shots, won, jackpots, broke }
+const dropped = new Set(); // machines installed from a player's own file: their names are not sent
+function sat(rec) {
+  if (sitting || mode !== 'play' || rec !== active) return sitting;
+  const facts = { game: 'pachinko', level: dropped.has(rec.modelId) ? 'custom' : rec.modelId, mode: MODELS[rec.modelId].rules.kind };
+  sitting = { facts, at: Date.now(), shots: 0, won: 0, jackpots: 0, broke: false }; stat('game_start', facts); return sitting;
+}
+function stood(end) {
+  const v = sitting; if (!v) return; sitting = null;
+  stat('game_over', { ...v.facts, end, shots: v.shots, won: v.won, jackpots: v.jackpots, secs: Math.round((Date.now() - v.at) / 1000) });
+}
+addEventListener('pagehide', () => stood('quit'));
 // what a game reports while it is played: the record of the machine, and a note for a good payout
 function recorder(rec) {
   const r = () => save.of(rec.modelId);
   return {
-    award(n, label, e) { r().won += n; if (n >= 10 && label !== 'attacker') toast('+' + n + ' balls', 'info', 1); if (e) views.find(v => v.rec === rec)?.pay(n, e); },
-    shot() { r().shots++; r().since++; }, hit() { r().hits++; r().since = 0; }, bigEnd(total) { r().best = Math.max(r().best, total); },
+    award(n, label, e) { r().won += n; if (sitting && rec === active) sitting.won += n; if (n >= 10 && label !== 'attacker') toast('+' + n + ' balls', 'info', 1); if (e) views.find(v => v.rec === rec)?.pay(n, e); },
+    shot() { r().shots++; r().since++; const v = sat(rec); if (v && rec === active) v.shots++; }, hit() { r().hits++; r().since = 0; if (sitting && rec === active) { sitting.jackpots++; stat('game_clear', sitting.facts); } }, bigEnd(total) { r().best = Math.max(r().best, total); },
   };
 }
 // the player's balls that are not in the tray: still on a board, inside a part or on their way
@@ -200,6 +215,7 @@ function toggleClose() { standUp(); show.close = close = !close; zoom = 1; headF
 function settle() { if (!leaving) return; player.pour(full.get(leaving).game.clearBalls(), 400); leaving = null; }
 let away = 0; // seconds since the player left
 function leave() {
+  stood('leave');
   const g = full.get(active).game; g.cancelCharge(); g.auto = 0; dropInput(); setTip(''); if (!walk.on) { const k = camera.position.distanceTo(controls.target) / seat().p.distanceTo(seat().look) * zoom; zoom = Math.abs(k - 1) < 0.02 ? 1 : k; }
   settle(); leaving = active; away = 0; parlor.refresh(active.modelId);
 }
@@ -300,7 +316,7 @@ addEventListener('pointerup', e => {
 });
 $('snd').onclick = () => toggleSound();
 function toggleSound() { const on = audio.toggle(); $('snd').textContent = on ? '🔊 ON' : '🔇 OFF'; $('snd').classList.toggle('on', on); if (on) audio.coin(); }
-function buy() { if (mode !== 'play') return; track.note('buy', { balls: 250, yen: 1000 }); player.spent += 1000; player.pour(250, 150); audio.coin(); if (player.shots) toast('+250 balls · ¥1,000', 'info', 1.2); else toast('+250 balls · hold Space or ↓, or the handle, to charge · let go to shoot', 'info', 6); }
+function buy() { if (mode !== 'play') return; if (sitting) sitting.broke = false; track.note('buy', { balls: 250, yen: 1000 }); player.spent += 1000; player.pour(250, 150); audio.coin(); if (player.shots) toast('+250 balls · ¥1,000', 'info', 1.2); else toast('+250 balls · hold Space or ↓, or the handle, to charge · let go to shoot', 'info', 6); }
 function cashOut() {
   if (mode !== 'play') return; const n = player.tray + player.pourQ; if (n < 1) return; full.get(active).game.auto = 0;
   track.note('cashout', { balls: n, yen: n * 4 }); player.bank += n * 4; player.tray = 0; player.pourQ = 0; audio.coin(); toast(`Cashed out ${n} balls = ${yen(n * 4)}`, 'win', 3);
@@ -313,6 +329,7 @@ function updateHud(force) {
   hudT -= 1; if (hudT > 0 && !force) return; hudT = 6;
   if (mode !== 'play') return;
   const o = full.get(active), g = o.game; count(o.api);
+  if (sitting && !sitting.broke && player.tray < 1 && g.idle) { sitting.broke = true; stat('game_fail', { ...sitting.facts, shots: sitting.shots }); }
   o.api.button('buy').pulse = player.tray < 1 && player.pourQ < 1; o.api.button('sound').lit = audio.on;
   const st = g.status(); $('stat').textContent = st.stat + (close ? ` · ${player.tray} balls` : '') + (g.auto ? ' · auto-shoot' : ''); $('modeBadge').textContent = st.badge; $('modeBadge').className = st.cls;
 }
@@ -396,7 +413,7 @@ $('logp').onclick = e => { const a = e.target.dataset?.a; if (!a) return; const 
 // games: a jackpot under way on one machine survives another being installed.
 async function installPack(...files) {
   const got = []; for (const f of files) try { got.push(await loadPack(await f.arrayBuffer())); } catch (e) { toast(`${f.name ? f.name + ': ' : ''}pack refused: ${e.message}`, 'info', 6); console.error(e); }
-  if (!got.length) return null; while (mode === 'fly') await new Promise(r => setTimeout(r, 60)); // let a walk finish first
+  if (!got.length) return null; for (const m of got) dropped.add(m.id); while (mode === 'fly') await new Promise(r => setTimeout(r, 60)); // let a walk finish first
   if (mode === 'play') leave(); settle(); for (const v of views) { v.rec = null; v.root.removeFromParent(); }
   const games = [...full].filter(([rec]) => !got.some(m => m.id === rec.modelId)).map(([rec, o]) => [rec.modelId, o.game]); full.clear(); scene.remove(parlor.root); parlor.dispose(); hovered = active = last = null;
   for (const m of got) { const k = kinds.get(m.id); if (k) { show.drop(m.id); disposeMachine(k.api); k.env.dispose(); } register(m); kinds.set(m.id, buildKind(m)); }
