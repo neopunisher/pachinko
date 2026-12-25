@@ -1,0 +1,211 @@
+{
+ "format": "pachinko-pack/1",
+ "era": "modern",
+ "id": "aura",
+ "name": "AURA ASCENT 2311",
+ "maker": "HUNDRED NAILS SCHOOL",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "EVERY NAIL TEACHES",
+ "palette": {
+  "a": "#5dffb1",
+  "b": "#ffd24a",
+  "c": "#b48aff",
+  "bg1": "#0c2a26",
+  "bg2": "#030a0a",
+  "led": [
+   "#5dffb1",
+   "#ffd24a",
+   "#b48aff",
+   "#ffffff"
+  ]
+ },
+ "style": {
+  "cabinet": "#f0ece0",
+  "handle": "#18a06a",
+  "tray": "#2c6b58"
+ },
+ "story": {
+  "premise": "The school teaches one thing. A ball that has been struck often enough stops minding, and a ball that has stopped minding can do what it likes. The entrance examination is the board. Nobody has yet failed it twice in the same way.",
+  "howto": "Every nail a ball strikes feeds its aura · after 17 nails it wakes: it leaves the board, flies to the lantern and comes down the shaft · 9 woken balls → jackpot: three nails are enough, and every woken ball flies straight to the open door, which pays 4",
+  "cast": [
+   {
+    "name": "The master",
+    "role": "has been hit by everything once"
+   },
+   {
+    "name": "Candidate 406",
+    "role": "talented, late"
+   }
+  ],
+  "lines": {
+   "win": [
+    "FULL AWAKENING  大当り",
+    "THE HUNDREDTH NAIL  大当り"
+   ],
+   "round": [
+    "Three nails are enough now!"
+   ],
+   "end": [
+    "Breathe out. Again from the first nail"
+   ],
+   "oneLeft": [
+    "One more awakening!"
+   ],
+   "wake": [
+    "It wakes!",
+    "There it goes"
+   ],
+   "start": []
+  }
+ },
+ "physics": {
+  "gravity": 400,
+  "launch": {
+   "rate": 0.7,
+   "scatter": 0.012
+  }
+ },
+ "show": {
+  "scene": "summit"
+ },
+ "rules": {
+  "kind": "aura",
+  "need": 9,
+  "wakeBig": 3,
+  "drop": 4.4,
+  "rounds": 4,
+  "perRound": 10,
+  "payRound": 4,
+  "roundTime": 12
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "glow": "#5dffb1",
+  "elements": [
+   {
+    "type": "beacon",
+    "id": "beacon",
+    "x": 0.85,
+    "y": 9.6,
+    "wake": 17,
+    "shaft": 7,
+    "pay": 2
+   },
+   {
+    "type": "popper",
+    "x": -6.6,
+    "y": 4.4,
+    "r": 1.3
+   },
+   {
+    "type": "popper",
+    "x": 8.3,
+    "y": 4.4,
+    "r": 1.3
+   },
+   {
+    "type": "pocket",
+    "id": "stepL",
+    "role": "side",
+    "pay": 1,
+    "x": -11.4,
+    "y": -2.6,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "stepR",
+    "role": "side",
+    "pay": 1,
+    "x": 13.1,
+    "y": -2.6,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "bowl",
+    "role": "prize",
+    "pay": 2,
+    "x": 0.85,
+    "y": -6.4,
+    "hw": 0.95,
+    "funnel": 1.1
+   },
+   {
+    "type": "pocket",
+    "id": "rootL",
+    "role": "side",
+    "pay": 1,
+    "x": -8.2,
+    "y": -12.8,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "pocket",
+    "id": "rootR",
+    "role": "side",
+    "pay": 1,
+    "x": 9.9,
+    "y": -12.8,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "attacker",
+    "x": 0.85,
+    "y": -16.2,
+    "hw": 2.9,
+    "ramp": 3.2
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.6,
+    "a0": 116,
+    "a1": 48,
+    "gap": 1.7
+   },
+   {
+    "type": "hex",
+    "x0": -17.2,
+    "x1": 18.4,
+    "y0": 17,
+    "y1": -19,
+    "dx": 3,
+    "dy": 2.2
+   }
+  ]
+ }
+}

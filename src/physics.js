@@ -9,7 +9,7 @@ const E_REST = 14; // below this normal speed (cm/s) a contact is treated as res
 // all through one fast path (this and the per-cell lists make the engine about three times as fast).
 const even = keys => o => { const r = {}; for (const k of keys) r[k] = o[k]; for (const k in o) if (!(k in r)) r[k] = o[k]; return r; };
 const SEG = even(['ax', 'ay', 'bx', 'by', 'ex', 'ey', 'l2', 'r', 'e', 'mu', 'enabled', 'needBit', 'need', 'group', 'fit']);
-const CIRC = even(['x', 'y', 'r', 'e', 'mu', 'enabled', 'needBit', 'kick', 'bell', 'spin', 'deco', 'w', 'a', 'flash', 'id', 'group', 'lane', 'run', 'plain', 'tell']);
+const CIRC = even(['x', 'y', 'r', 'e', 'mu', 'enabled', 'needBit', 'kick', 'bell', 'spin', 'deco', 'w', 'a', 'flash', 'id', 'group', 'lane', 'run', 'plain', 'tell', 'sticky', 'node']);
 const SENSOR = even(['x', 'y', 'hw', 'hh', 'r', 'active', 'kind', 'mv', 'reach', 'bit', 'id', 'v', 'pull', 'drag', 'flip', 'share', 'm', 'tx', 'ty', 'tvx', 'tvy', 'delay', 'pAccept', 'alt', 'path', 'fire', 'holes', 'pV', 'to', 'ax', 'ay', 'ex', 'ey', 'l2', 'out', 'c', 's', 'by', 'from', 'split']);
 // What a ball can be made of. A board lists its own under `matter`; the first one is what the striker is fed with.
 //   r radius (cm) · mass (a steel ball is 1) · gravity (how strongly it falls: 0 floats, below 0 rises) · drag of the air · bounce (times that of what it hits) · pop (after so many seconds it is the first kind again)
@@ -34,6 +34,23 @@ const FIELD = {
   slow(s, f, i) { const d = Math.hypot(s.x[i] - f.x, s.y[i] - f.y); if (d < f.r) { s.pace[i] *= 1 + (f.k - 1) * Math.min(1, (f.r - d) / 0.6); f.n++; } },
   heat(s, f, i, dt) { if (Math.abs(s.x[i] - f.x) < f.hw && Math.abs(s.y[i] - f.y) < f.hh) { s.heat[i] = Math.min(1, s.heat[i] + f.rate * dt); if (f.up && s.vy[i] < 0) s.vy[i] += f.up * dt; f.n++; } },
   wind(s, f, i, dt) { const ax = Math.abs(s.x[i] - f.x), ay = Math.abs(s.y[i] - f.y); if (ax < f.hw && ay < f.hh) { const m = s.im[i]; s.vx[i] += f.ax * m * dt; s.vy[i] += f.ay * m * dt; f.n++; } },
+  // a ring that balls ride round, above the board: only those put into it (fly[i]: which way, and for how long). They get faster lap by lap,
+  // and two that meet head-on are a smash (see the ball-ball pass). One that meets nobody leaves at the exit
+  ring(s, f, i, dt) {
+    const q = s.fly[i]; if (!q) return; const dir = q > 0 ? 1 : -1, age = Math.abs(q) - 1, dx = s.x[i] - f.x, dy = s.y[i] - f.y, d = Math.hypot(dx, dy) || 1e-6, nx = dx / d, ny = dy / d, tx = -ny * dir, ty = nx * dir, v = Math.min(f.v1, f.v0 + f.gain * age);
+    f.n++; s.pull[i] = 0; s.fly[i] = dir * (Math.abs(q) + dt); s.x[i] = f.x + nx * f.r; s.y[i] = f.y + ny * f.r; s.vx[i] = tx * v; s.vy[i] = ty * v; // the pipe holds it: it can only go round
+    if (f.auto && age > f.autoT) { if (!s.kill.has(i)) { s.kill.add(i); s.booms.push([f, s.x[i], s.y[i], v, true]); } } // in a jackpot the other beam is always there
+    else if (age > f.hold && nx * f.ox + ny * f.oy > 0.97) { s.fly[i] = 0; const R = f.wall + s.br[i] + 0.06; s.x[i] = s.sx[i] = f.x + nx * R; s.y[i] = s.sy[i] = f.y + ny * R; s.vx[i] = nx * f.out + tx * f.out * 0.25; s.vy[i] = ny * f.out + ty * f.out * 0.25; s.events.push({ t: 'sensor', id: f.id + 'Out', x: s.x[i], y: s.y[i], ball: s.bid[i], life: s.life[i] }); }
+  },
+  // a planet: it pulls at what passes and lets it go again. The ball swings round it and leaves another way than it came
+  mass(s, f, i, dt) { const dx = f.x - s.x[i], dy = f.y - s.y[i], d2 = dx * dx + dy * dy; if (d2 > f.r * f.r) return; const d = Math.sqrt(d2) || 1e-6, a = f.gm * f.k / Math.max(d2, f.core * f.core) * Math.min(1, (f.r - d) / 1.2) * Math.min(1, Math.hypot(s.vx[i], s.vy[i]) / 60) * dt / d; s.vx[i] += dx * a; s.vy[i] += dy * a; f.n++; }, // (what hardly moves is left alone: nothing hangs under a planet)
+  // a ball that has struck `need` nails is awake: it leaves the board and flies to the gate, where it comes down
+  home(s, f, i, dt) {
+    if (!s.fly[i]) { s.heat[i] = Math.min(1, s.nPin[i] / f.need); if (s.nPin[i] < f.need || !f.live || s.y[i] < f.floor) return; } const dx = f.x - s.x[i], dy = f.y - s.y[i], d = Math.hypot(dx, dy) || 1e-6; f.n++; s.heat[i] = 1;
+    if (!s.fly[i]) { s.fly[i] = 1; s.vx[i] *= 0.3; s.vy[i] = Math.max(s.vy[i], 0) * 0.3 + 60; s.events.push({ t: 'sensor', id: f.id + 'Up', x: s.x[i], y: s.y[i], ball: s.bid[i], life: s.life[i] }); }
+    s.fly[i] += dt; if (d < 0.45) { s.fly[i] = 0; s.nPin[i] = 0; s.x[i] = s.sx[i] = f.x; s.y[i] = s.sy[i] = f.y; s.vx[i] = (Math.random() - 0.5) * f.spread; s.vy[i] = -30; s.events.push({ t: 'sensor', id: f.id + 'In', x: f.x, y: f.y, ball: s.bid[i], life: s.life[i] }); return; }
+    const rise = Math.min(1, (s.fly[i] - 1) / 0.5), k = Math.min(1, f.grip * rise * dt), v = Math.min(f.v, d * 9 + 30); s.pull[i] = 0; s.vx[i] += (dx / d * v - s.vx[i]) * k; s.vy[i] += (dy / d * v - s.vy[i]) * k;
+  },
 };
 
 export class Sim {
@@ -52,10 +69,10 @@ export class Sim {
     this.rot = new Float64Array(c); this.rx = new Float64Array(c); // spin angle & axis tilt for visuals
     this.w = new Float64Array(c); // spin about the board normal (rad/s), coupled to contacts by friction
     // what each ball is made of (index into matter), its radius now, 1 / mass, bounce, heat 0 … 1 · the pull of gravity on it and how fast its time runs, in this substep · until when no portal takes it
-    this.matter = (layout.matter || [STEEL]).map(m => ({ ...STEEL, ...m })); this.form = new Uint8Array(c); this.br = new Float64Array(c).fill(this.matter[0].r); this.im = new Float64Array(c).fill(1); this.be = new Float64Array(c).fill(1); this.heat = new Float32Array(c); this.pull = new Float64Array(c).fill(1); this.pace = new Float64Array(c).fill(1); this.port = new Float64Array(c); this.made = new Float32Array(c); this.sizes = layout.sizes || []; // made: seconds since it became what it is · sizes: the kinds of ball in order of size
+    this.matter = (layout.matter || [STEEL]).map(m => ({ ...STEEL, ...m })); this.form = new Uint8Array(c); this.br = new Float64Array(c).fill(this.matter[0].r); this.im = new Float64Array(c).fill(1); this.be = new Float64Array(c).fill(1); this.heat = new Float32Array(c); this.pull = new Float64Array(c).fill(1); this.pace = new Float64Array(c).fill(1); this.port = new Float64Array(c); this.made = new Float32Array(c); this.sizes = layout.sizes || []; this.fly = new Float64Array(c); this.curl = new Float32Array(c); this.kill = new Set(); this.booms = []; this.hist = null; this.rw = null; this.nodes = []; this.grow = layout.grow ? { ...layout.grow, on: false } : null; this.swing = layout.swing ? { ...layout.swing, a: 0, w: 0, cool: 0, side: 0, auto: false } : null; this.waves = []; // swing: a bell that hangs on the board and swings · waves: the rings of sound it has sent out // fly: not 0 while it is off the board (in a pipe, in the air): nothing on the board touches it · curl: how fast its way bends (rad/s) · kill, booms: see _reap · hist, rw: see remember · nodes, grow: the balls that froze to the tree // made: seconds since it became what it is · sizes: the kinds of ball in order of size
     this.fields = (layout.fields || []).map(f => ({ on: true, n: 0, ...f })); this.odd = !!layout.matter || this.fields.length > 0; this.cool = layout.cool ?? 0.12; // n: balls in it now · odd: other laws than those of a pachinko hall · cool: heat a ball loses in a second
     this.turn = 0; this.turnV = 0; this.ux = 0; this.uy = 1; this.sway = { x: 0, y: 0 }; this.quakes = []; // the cabinet's angle (rad, against the clock) and how fast it turns, the way up in the board's own frame · how far a quake has pushed the cabinet (cm)
-    const big = Math.max(...this.matter.map(m => m.r)), room = Math.max(0.7, big + 0.15); this.bc = Math.max(1.2, big * 2 + 0.1); this.bw = Math.ceil(60 / this.bc - 1e-9); this.bh = Math.ceil(69.6 / this.bc - 1e-9);
+    const big = Math.max(...this.matter.map(m => m.r)), room = Math.max(0.7, big + 0.15); this.room = room; this.ringF = this.fields.find(f => f.kind === 'ring') || null; this.bc = Math.max(1.2, big * 2 + 0.1); this.bw = Math.ceil(60 / this.bc - 1e-9); this.bh = Math.ceil(69.6 / this.bc - 1e-9);
     this.ride = new Float32Array(c); // seconds left in which a moving part is holding the ball (a cup, a trough): lying still there is not a stall
     this.n = 0;
     this.events = []; this.hits = [];
@@ -105,7 +122,7 @@ export class Sim {
     const i = this.n++; this.w[i] = w; this.ride[i] = 0;
     this.bid[i] = carry ? carry.ball : this.nextId++; this.nPin[i] = carry ? carry.pins : 0; this.peak[i] = carry ? carry.peak : y; this.slow[i] = 0; this.slowMax[i] = carry ? carry.slowMax : 0; this.life[i] = carry ? carry.life : 0;
     this.x[i] = this.sx[i] = x; this.y[i] = this.sy[i] = y; this.sat[i] = 0; this.vx[i] = vx; this.vy[i] = vy; this.age[i] = 0; this.flags[i] = 0;
-    this.rot[i] = Math.random() * 6.28; this.rx[i] = Math.random() * 6.28;
+    this.rot[i] = Math.random() * 6.28; this.rx[i] = Math.random() * 6.28; this.fly[i] = 0; this.curl[i] = 0;
     if (this.odd) { this.become(i, carry?.form ?? 0); this.br[i] = this.matter[this.form[i]].r; this.heat[i] = carry?.heat ?? 0; this.pull[i] = this.matter[this.form[i]].gravity; this.pace[i] = 1; this.port[i] = 0; this.made[i] = this.matter[this.form[i]].pop ? 0 : 9; }
     return i;
   }
@@ -122,14 +139,14 @@ export class Sim {
       this.x[i] = this.x[l]; this.y[i] = this.y[l]; this.vx[i] = this.vx[l]; this.vy[i] = this.vy[l];
       this.age[i] = this.age[l]; this.flags[i] = this.flags[l]; this.rot[i] = this.rot[l]; this.rx[i] = this.rx[l]; this.w[i] = this.w[l]; this.ride[i] = this.ride[l];
       this.bid[i] = this.bid[l]; this.nPin[i] = this.nPin[l]; this.peak[i] = this.peak[l]; this.slow[i] = this.slow[l]; this.slowMax[i] = this.slowMax[l]; this.life[i] = this.life[l]; this.sx[i] = this.sx[l]; this.sy[i] = this.sy[l]; this.sat[i] = this.sat[l];
-      if (this.odd) { this.form[i] = this.form[l]; this.br[i] = this.br[l]; this.im[i] = this.im[l]; this.be[i] = this.be[l]; this.heat[i] = this.heat[l]; this.pull[i] = this.pull[l]; this.pace[i] = this.pace[l]; this.port[i] = this.port[l]; this.made[i] = this.made[l]; }
+      if (this.odd) { this.form[i] = this.form[l]; this.br[i] = this.br[l]; this.im[i] = this.im[l]; this.be[i] = this.be[l]; this.heat[i] = this.heat[l]; this.pull[i] = this.pull[l]; this.pace[i] = this.pace[l]; this.port[i] = this.port[l]; this.made[i] = this.made[l]; this.fly[i] = this.fly[l]; this.curl[i] = this.curl[l]; }
     }
   }
   stats(i) { return { ball: this.bid[i], pins: this.nPin[i], peak: +this.peak[i].toFixed(1), slowMax: +this.slowMax[i].toFixed(2), life: +this.life[i].toFixed(2), ...(this.odd ? { form: this.form[i], heat: this.heat[i] } : {}) }; }
-  clear() { this.n = 0; this.pending.length = 0; }
+  clear() { this.n = 0; this.pending.length = 0; this.kill.clear(); this.booms.length = 0; this.rw = null; if (this.hist) this.hist.length = 0; }
 
   step(dt) {
-    this.time += dt;
+    this.time += dt; if (this.rw) return this._rewinding(dt);
     const { x, y, vx, vy } = this;
     // pending warps
     for (let k = this.pending.length - 1; k >= 0; k--) {
@@ -148,9 +165,10 @@ export class Sim {
     // windmills
     for (const m of this.wm) { m.w -= m.w * 0.5 * dt; if (Math.abs(m.w) < 1e-4) m.w = 0; if (m.w > 18) m.w = 18; if (m.w < -18) m.w = -18; m.a += m.w * dt; }
     for (const c of this.spinners) { c.w -= c.w * 1.1 * dt; c.a += c.w * dt; }
+    if (this.swing) this._swing(dt);
     for (const c of this.bells) if (c.w || c.a) { c.w += (-90 * c.a - 2.2 * c.w) * dt; c.a += c.w * dt; if (Math.abs(c.w) + Math.abs(c.a) < 1e-3) c.w = c.a = 0; } // hangs from its top and rings down
     for (const m of this.movers) this._drive(m, dt);
-    const g = this.g; this._gdt = g * dt; const odd = this.odd || this.turn !== 0 || this.turnV !== 0 || this.quakes.length > 0; if (odd) this._world(dt); else if (this.uy !== 1) { this.ux = 0; this.uy = 1; }
+    const g = this.g; this._gdt = g * dt; const odd = this.odd || this.turn !== 0 || this.turnV !== 0 || this.quakes.length > 0; if (odd) { this._world(dt); if (this.kill.size) this._reap(); } else if (this.uy !== 1) { this.ux = 0; this.uy = 1; }
     const { ux, uy, pull, pace } = this, tv = this.turnV;
     for (let i = 0; i < this.n; i++) {
       const h = odd ? dt * pace[i] : dt; this.age[i] += h; this.life[i] += h; if (y[i] > this.peak[i]) this.peak[i] = y[i];
@@ -166,9 +184,10 @@ export class Sim {
       this.w[i] -= this.w[i] * 0.05 * h; this.rot[i] += this.w[i] * h;
     }
     // moving parts first, fixed ones after: a ball pinched between the two ends up on the right side of the wall
-    for (const m of this.movers) for (let i = 0; i < this.n; i++) this._mover(i, m);
+    for (const m of this.movers) for (let i = 0; i < this.n; i++) if (!this.fly[i]) this._mover(i, m);
     // static colliders
     for (let i = 0; i < this.n; i++) {
+      if (this.fly[i]) continue;
       const ci = Math.floor((x[i] - GX0) / CELL), cj = Math.floor((y[i] - GY0) / CELL);
       if (ci < 0 || cj < 0 || ci >= GW || cj >= GH) continue;
       const h = ci * GH + cj, segs = this.gSeg[h], circs = this.gCirc[h], wind = this.gWind[h];
@@ -176,6 +195,8 @@ export class Sim {
       for (let k = 0; k < circs.length; k++) if (circs[k].enabled) this._circ(i, circs[k]);
       for (let k = 0; k < wind.length; k++) this._wind(i, wind[k]);
     }
+    if (this.swing) for (let i = 0; i < this.n; i++) if (!this.fly[i]) this._toller(i);
+    if (this.kill.size) this._reap();
     // ball-ball
     if (!this.noBB && this.n > 1) {
     const { head, next, cell, br, im, bc: BC, bw: BW, bh: BH } = this;
@@ -192,13 +213,15 @@ export class Sim {
           if (j <= i) continue;
           const dx = x[j] - x[i], dy = y[j] - y[i], d2 = dx * dx + dy * dy, D = br[i] + br[j];
           if (d2 >= D * D || d2 < 1e-9) continue;
+          const fi = this.fly[i], fj = this.fly[j]; if (!fi !== !fj) continue; // one is on the board, the other over it
+          if (fi * fj < 0 && this.ringF) { if (!this.kill.has(i) && !this.kill.has(j)) { this.kill.add(i); this.kill.add(j); this.booms.push([this.ringF, (x[i] + x[j]) / 2, (y[i] + y[j]) / 2, Math.hypot(vx[j] - vx[i], vy[j] - vy[i]) / 2, false]); } continue; } // two beams, head-on
           const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, mi = im[i], mj = im[j], half = 1 / (mi + mj), ov = (D - d) * half; // half: with balls of one kind each takes its half
           x[i] -= nx * ov * mi; y[i] -= ny * ov * mi; x[j] += nx * ov * mj; y[j] += ny * ov * mj;
           const rv = (vx[j] - vx[i]) * nx + (vy[j] - vy[i]) * ny;
           if (rv < 0) {
             const jj = -(1 + (rv > -E_REST ? 0 : 0.7)) * rv * half; vx[i] -= jj * nx * mi; vy[i] -= jj * ny * mi; vx[j] += jj * nx * mj; vy[j] += jj * ny * mj;
             // steel on steel: light friction couples the two spins
-            const tx = -ny, ty = nx, w = this.w, ri = br[i], rj = br[j], sl = (vx[j] - vx[i]) * tx + (vy[j] - vy[i]) * ty + (ri === rj ? (w[i] + w[j]) * ri : w[i] * ri + w[j] * rj); let jt = -sl * SLIP * half; const lim = 0.12 * jj; if (jt > lim) jt = lim; else if (jt < -lim) jt = -lim;
+            const tx = -ny, ty = nx, w = this.w, ri = br[i], rj = br[j], sl = (vx[j] - vx[i]) * tx + (vy[j] - vy[i]) * ty - (ri === rj ? (w[i] + w[j]) * ri : w[i] * ri + w[j] * rj); let jt = -sl * SLIP * half; const lim = 0.12 * jj; if (jt > lim) jt = lim; else if (jt < -lim) jt = -lim;
             vx[i] -= jt * tx * mi; vy[i] -= jt * ty * mi; vx[j] += jt * tx * mj; vy[j] += jt * ty * mj; w[i] -= jt * mi / (KI * ri); w[j] -= jt * mj / (KI * rj);
             if (rv < -60) this.hit('ball', x[i], y[i], -rv, undefined, i);
           }
@@ -206,6 +229,7 @@ export class Sim {
       }
     }
     for (let i = 0; i < this.n; i++) if (cell[i] >= 0) head[cell[i]] = -1;
+    if (this.kill.size) this._reap();
     }
     // anti-stall: a ball resting on a pin for a while gets a tiny shake (logged as a 'bump' with where it sat)
     for (let i = 0; i < this.n; i++) {
@@ -216,6 +240,7 @@ export class Sim {
     const outY = this.L.outY;
     for (let i = this.n - 1; i >= 0; i--) {
       if (y[i] < outY || y[i] > 40 || Math.abs(x[i]) > 30) { this.events.push({ t: 'out', x: x[i], y: y[i], ...this.stats(i) }); this._remove(i); continue; }
+      if (this.fly[i]) continue;
       const ci = Math.floor((x[i] - GX0) / CELL), cj = Math.floor((y[i] - GY0) / CELL), near = ci < 0 || cj < 0 || ci >= GW || cj >= GH ? this.riding : this.gSens[ci * GH + cj], nn = near.length, all = near === this.riding ? nn : nn + this.riding.length;
       for (let q = 0; q < all; q++) {
         const s = q < nn ? near[q] : this.riding[q - nn]; if (!s.active) continue;
@@ -259,6 +284,7 @@ export class Sim {
         } else { this.events.push({ t: 'sensor', id: s.id, x: x[i], y: y[i], end: true, ...this.stats(i) }); this._remove(i); break; }
       }
     }
+    if (this.hist && (this.histT += dt) >= 1 / 60) { this.histT = 0; this._record(); }
   }
   // One substep of a board where not everything is as usual: which way is down, how heavy each ball is, how fast its time runs, its size and its heat
   _world(dt) {
@@ -267,7 +293,7 @@ export class Sim {
       let sx = 0, sy = 0; for (const q of this.quakes) { q.t += dt; const e = q.p * Math.max(0, 1 - q.t / q.T) ** 2, a = 57 * q.t + q.a, b = 71 * q.t + q.a * 1.7, u = 0.34 * e * Math.sin(a), v = 0.24 * e * Math.sin(b); sx += u; sy += v; qx += 3249 * u; qy += 5041 * v; } this.quakes = this.quakes.filter(q => q.t < q.T); this.sway.x = this.quakes.length ? sx : 0; this.sway.y = this.quakes.length ? sy : 0;
     }
     const grow = 2.4 * dt, cool = this.cool * dt; for (let i = 0; i < n; i++) {
-      const m = matter[form[i]], d = m.r - br[i]; pull[i] = m.gravity; pace[i] = 1; if (d !== 0) br[i] = Math.abs(d) <= grow ? m.r : br[i] + Math.sign(d) * grow; if (heat[i] > 0) heat[i] = Math.max(0, heat[i] - cool); vx[i] += qx * dt; vy[i] += qy * dt; if ((this.made[i] += dt) > m.pop) { this.become(i, 0); this.events.push({ t: 'sensor', id: 'pop', x: x[i], y: y[i], ball: this.bid[i], life: this.life[i] }); }
+      const m = matter[form[i]], d = m.r - br[i]; pull[i] = m.gravity; pace[i] = 1; if (d !== 0) br[i] = Math.abs(d) <= grow ? m.r : br[i] + Math.sign(d) * grow; if (heat[i] > 0) heat[i] = Math.max(0, heat[i] - cool); vx[i] += qx * dt; vy[i] += qy * dt; const cu = this.curl[i]; if (cu) { const a = cu * dt, co = Math.cos(a), si = Math.sin(a), u = vx[i]; vx[i] = u * co - vy[i] * si; vy[i] = u * si + vy[i] * co; this.curl[i] = Math.abs(cu) < 0.4 ? 0 : cu * (1 - 0.9 * dt); } if ((this.made[i] += dt) > m.pop) { this.become(i, 0); this.events.push({ t: 'sensor', id: 'pop', x: x[i], y: y[i], ball: this.bid[i], life: this.life[i] }); }
     }
     for (const f of this.fields) { f.n = 0; if (f.on) for (let i = 0; i < n; i++) FIELD[f.kind](this, f, i, dt); }
   }
@@ -286,6 +312,7 @@ export class Sim {
       const lo = m.lo ?? -Infinity, hi = m.hi ?? Infinity, b = m.bounce ?? 0.25;
       if (m.a < lo) { m.a = lo; if (m.w < 0) this._stop(m, 'lo', b); } else if (m.a > hi) { m.a = hi; if (m.w > 0) this._stop(m, 'hi', b); }
     }
+    else if (m.drive === 'orbit') { const k = TAU / m.period, p = k * m.t + (m.phase || 0); m.x = m.ox + m.R * Math.cos(p); m.y = m.oy + m.R * Math.sin(p); m.vx = -m.R * k * Math.sin(p); m.vy = m.R * k * Math.cos(p); } // goes round (ox, oy) and stays upright, like the car of a big wheel
     m.c = Math.cos(m.a); m.s = Math.sin(m.a);
   }
   // a free part reaching its stop: knocks if it came with some speed (the clonk of the bamboo)
@@ -323,6 +350,56 @@ export class Sim {
     const lim = mu * (jn + this._gdt * Math.max(0, on)); let jt = -slip * SLIP; if (jt > lim) jt = lim; else if (jt < -lim) jt = -lim;
     vx[i] += jt * tx; vy[i] += jt * ty; w[i] -= jt / (KI * br);
   }
+  // ---- time that can run back. A board asks for it with remember(): the balls as they were, 60 times a second, for so many seconds
+  remember(seconds) { this.hist = []; this.histMax = Math.ceil(seconds * 60); this.histT = 0; }
+  _record() {
+    const n = this.n, a = new Float64Array(n * 11), M = this.movers, W = this.wm, m = new Float64Array(M.length * 2 + W.length); for (let i = 0, k = 0; i < n; i++) { a[k++] = this.bid[i]; a[k++] = this.x[i]; a[k++] = this.y[i]; a[k++] = this.vx[i]; a[k++] = this.vy[i]; a[k++] = this.w[i]; a[k++] = this.age[i]; a[k++] = this.life[i]; a[k++] = this.flags[i]; a[k++] = this.form[i]; a[k++] = this.heat[i]; }
+    M.forEach((q, i) => { m[i * 2] = q.a; m[i * 2 + 1] = q.t; }); W.forEach((q, i) => { m[M.length * 2 + i] = q.a; }); this.hist.push({ n, a, m }); if (this.hist.length > this.histMax) this.hist.shift();
+  }
+  _restore(f) {
+    const a = f.a, M = this.movers; this.n = f.n; for (let i = 0, k = 0; i < f.n; i++) {
+      this.bid[i] = a[k++]; this.x[i] = this.sx[i] = a[k++]; this.y[i] = this.sy[i] = a[k++]; this.vx[i] = a[k++]; this.vy[i] = a[k++]; this.w[i] = a[k++]; this.age[i] = a[k++]; this.life[i] = a[k++]; this.flags[i] = a[k++]; const form = a[k++], q = this.matter[form]; this.form[i] = form; this.heat[i] = a[k++];
+      this.br[i] = q.r; this.im[i] = 1 / q.mass; this.be[i] = q.bounce; this.pull[i] = q.gravity; this.pace[i] = 1; this.port[i] = 0; this.made[i] = 9; this.fly[i] = this.curl[i] = this.ride[i] = this.sat[i] = this.slow[i] = this.slowMax[i] = this.nPin[i] = 0; this.peak[i] = this.y[i]; this.rot[i] = this.bid[i] * 2.4;
+    }
+    M.forEach((q, i) => { q.a = f.m[i * 2]; q.t = f.m[i * 2 + 1]; this._drive(q, 0); }); this.wm.forEach((q, i) => { q.a = f.m[M.length * 2 + i]; });
+  }
+  // Time runs back for `seconds`, `rate` times as fast as it ran: balls that were lost in them are on the board again, balls that were shot in them were
+  // never shot (they go back to the tray). After that every ball is of the kind `form`, and `split` of each go on. Returns how long it takes (0: it cannot)
+  rewind(seconds, { rate = 1.8, form, split = 1 } = {}) { if (!this.hist || this.rw) return 0; const left = Math.min(this.hist.length, Math.round(seconds * 60)); if (!left) return 0; const was = new Set(); for (let i = 0; i < this.n; i++) was.add(this.bid[i]); this.rw = { left, of: left, rate, acc: 0, form, split, was }; this.pending.length = 0; return left / 60 / rate; }
+  _rewinding(dt) {
+    const q = this.rw; q.acc += dt * 60 * q.rate; let f = null; while (q.acc >= 1 && q.left > 0 && this.hist.length) { q.acc--; q.left--; f = this.hist.pop(); } if (f) this._restore(f); if (q.left > 0 && this.hist.length) return;
+    this.rw = null; const now = new Set(), n = this.n, L = this.L.launch; for (let i = 0; i < n; i++) now.add(this.bid[i]);
+    for (const b of q.was) if (!now.has(b)) this.events.push({ t: 'sensor', id: 'return', x: L.x, y: L.y, end: true, ball: b, life: 0 }); // shot in those seconds and still on its way: it was never shot
+    for (let i = 0; i < n; i++) {
+      if (!q.was.has(this.bid[i])) this.bid[i] = this.nextId++; // it had ended: this is another life
+      if (q.form !== undefined) { this.become(i, q.form); this.br[i] = this.matter[q.form].r; this.made[i] = 0; }
+      for (let k = 1; k < q.split; k++) { const a = Math.random() * 6.283, j = this.spawn(this.x[i] + Math.cos(a) * 0.3, this.y[i] + Math.sin(a) * 0.3, this.vx[i] + Math.cos(a) * 26, this.vy[i] + Math.sin(a) * 26, this.w[i]); if (j < 0) break; this.flags[j] = this.flags[i]; this.age[j] = this.age[i]; if (q.form !== undefined) { this.become(j, q.form); this.br[j] = this.matter[q.form].r; } }
+    }
+    this.events.push({ t: 'rewound', n: this.n });
+  }
+  // balls that are to go, and bursts that are to come: done between the passes over the balls, never in the middle of one
+  _reap() { const l = [...this.kill].sort((a, b) => b - a), B = this.booms; this.kill.clear(); this.booms = []; for (const i of l) if (i < this.n) this._remove(i); for (const b of B) this._burst(...b); }
+  // two beams met: a spray of small things, half of them curling one way and half the other
+  _burst(f, x, y, e, auto) {
+    const n = auto ? f.sprayBig ?? f.spray : f.spray, a0 = Math.atan2(y - f.y, x - f.x), R = f.wall + 0.55; // they leave the dais outward, in a fan
+    for (let k = 0; k < n; k++) { const u = (k + 0.5) / n - 0.5, at = a0 + u * n * 0.13, a = a0 + u * 2.3 + (Math.random() - 0.5) * 0.3, v = 70 + Math.random() * 80 + Math.min(60, e * 0.3), j = this.spawn(f.x + Math.cos(at) * R, f.y + Math.sin(at) * R, Math.cos(a) * v, Math.sin(a) * v + 25); if (j < 0) break; const to = f.to[k % f.to.length]; this.become(j, to); this.br[j] = this.matter[to].r; this.made[j] = 9; this.curl[j] = (k % 2 ? 1 : -1) * f.curl * (0.7 + Math.random() * 0.6); }
+    this.events.push({ t: 'smash', id: f.id, x, y, e, n, auto: !!auto });
+  }
+  // a ball is put into the ring: dir 1 goes against the clock (it starts at the left), -1 with it (at the right)
+  inject(id, dir) { const f = this.field(id), a = f.inA[dir > 0 ? 0 : 1], i = this.spawn(f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r, -Math.sin(a) * dir * f.v0, Math.cos(a) * dir * f.v0); if (i >= 0) this.fly[i] = dir; return i; }
+  // ---- the tree: a ball that touches it becomes a part of it, and the next one can land on that
+  _root(i, c) {
+    const G = this.grow, x = this.x[i], y = this.y[i]; if (this.kill.has(i) || this.fly[i] || this.nodes.length >= G.max || x < G.x0 || x > G.x1 || y < G.y0 || y > G.y1) return false;
+    const k = this._node(x, y, this.br[i], c.node ?? -1); this.kill.add(i); this.events.push({ t: 'sensor', id: G.id, x, y, node: k, parent: c.node ?? -1, depth: this.nodes[k].depth, end: true, ...this.stats(i) }); return true;
+  }
+  _node(x, y, r, parent) { const o = CIRC({ e: 0.3, mu: 0.3, enabled: true, w: 0, a: 0, x, y, r, deco: true, plain: true, sticky: true, node: this.nodes.length }); this.circs.push(o); this._insert(this.gCirc, o, x, y, x, y, r + this.room); this.nodes.push({ x, y, r, parent, depth: parent < 0 ? 1 : this.nodes[parent].depth + 1, c: o }); return o.node; }
+  _takeOut(o) { const i = this.circs.indexOf(o); if (i >= 0) this.circs.splice(i, 1); for (const cell of this.gCirc) { const k = cell.indexOf(o); if (k >= 0) cell.splice(k, 1); } }
+  // a part of the tree lets go: it is a ball again (returns its index)
+  release(k, vx = 0, vy = 0) { const q = this.nodes[k]; if (!q || q.gone) return -1; q.gone = true; this._takeOut(q.c); return this.spawn(q.x, q.y, vx, vy); }
+  // all of it is gone at once (no balls come of it)
+  fell() { for (const q of this.nodes) if (!q.gone) this._takeOut(q.c); this.nodes.length = 0; }
+  // a part that grows out of part `parent` (-1: the seed) at angle a, if there is room for it (returns its number, or -1)
+  graft(parent, a) { const G = this.grow, p = parent < 0 ? G.seed : this.nodes[parent], r = BALL_R, x = p.x + Math.cos(a) * (p.r + r), y = p.y + Math.sin(a) * (p.r + r); if (!p || p.gone || x < G.x0 || x > G.x1 || y < G.y0 || y > G.y1 || this.nodes.some(q => !q.gone && (q.x - x) ** 2 + (q.y - y) ** 2 < (q.r + r - 0.05) ** 2)) return -1; return this._node(x, y, r, parent); }
   hit(kind, x, y, speed, on, i) { if (this.hits.length < 80) this.hits.push({ kind, x, y, speed, on, size: i === undefined ? 1 : this.br[i] / BALL_R }); } // on: the nail or bumper that was struck
 
   // Fire the shooter. If a ball that fell back is sitting on the striker, the striker hits that ball instead of
@@ -341,6 +418,7 @@ export class Sim {
     const d = Math.sqrt(d2) || 1e-6, nx = dx / d, ny = dy / d;
     x[i] = c.x + nx * R; y[i] = c.y + ny * R;
     const vn = vx[i] * nx + vy[i] * ny;
+    if (c.sticky && this.grow?.on && (vn < -E_REST ? Math.random() < this.grow.stick : this.slow[i] > 0.06) && this._root(i, c)) return; // the tree: what strikes it may stay, what comes to rest on it does
     if (vn < 0) {
       const e = vn > -E_REST ? 0 : c.e * this.be[i] * (0.93 + Math.random() * 0.14), jn = -(1 + e) * vn;
       vx[i] += jn * nx; vy[i] += jn * ny;
@@ -371,6 +449,32 @@ export class Sim {
       this._friction(i, nx, ny, jn, s.mu);
       if (vn < -50) this.hit('wall', x[i], y[i], -vn, undefined, i);
     } else if (vn < 30) this._friction(i, nx, ny, 0, s.mu); // resting / rolling contact
+  }
+  // ---------------------------------------------------------------- a bell that swings
+  // It hangs from a pin and is a body of its own: what strikes it sets it swinging, and it pushes back. When it swings out past `toll` it rings, and a
+  // ring of sound runs out over the board from its mouth: every ball it passes is pushed away, less the farther it has come. auto: it is rung without rest
+  _swing(dt) {
+    const b = this.swing; b.w += (-b.k * Math.sin(b.a) - b.damp * b.w + (b.auto && Math.abs(b.a) < b.toll * 1.3 ? b.drive * (b.w >= 0 ? 1 : -1) : 0)) * dt; b.a += b.w * dt;
+    if (Math.abs(b.a) > b.max) { b.a = Math.sign(b.a) * b.max; if (b.a * b.w > 0) b.w *= -0.3; }
+    b.cool -= dt; const side = b.a > b.toll ? 1 : b.a < -b.toll ? -1 : 0; if (side && side !== b.side && b.cool <= 0) { b.cool = 0.4; this._toll(b, Math.abs(b.w)); } b.side = side;
+    if (!this.waves.length) return; const { x, y, vx, vy } = this;
+    for (const w of this.waves) { const r0 = w.r; w.r += w.c * dt; for (let i = 0; i < this.n; i++) { if (this.fly[i] || w.hit.has(this.bid[i])) continue; const dx = x[i] - w.x, dy = y[i] - w.y, d = Math.hypot(dx, dy); if (d < r0 || d >= w.r) continue; w.hit.add(this.bid[i]); if (d < 0.5) continue; const k = w.kick * (1 - d / w.max); vx[i] += dx / d * k; vy[i] += dy / d * k; } }
+    this.waves = this.waves.filter(w => w.r < w.max);
+  }
+  _toll(b, e) { const x = b.x + Math.sin(b.a) * b.len, y = b.y - Math.cos(b.a) * b.len; this.waves.push({ x, y, r: 0, c: b.c, kick: b.kick, max: b.reach, hit: new Set() }); this.events.push({ t: 'toll', id: b.id, x, y, e }); }
+  // a pull at the rope: enough to make it ring
+  ringBell(k = 1) { const b = this.swing; if (b) b.w += (b.a >= 0 ? 1 : -1) * k * Math.sqrt(b.k) * b.toll * 1.7; }
+  _toller(i) {
+    const b = this.swing, { x, y, vx, vy } = this, dx = x[i] - b.x, dy = y[i] - b.y, far = b.far + this.br[i]; if (dx * dx + dy * dy > far * far) return;
+    const s = Math.sin(b.a), c = Math.cos(b.a), lx = dx * c + dy * s, ly = -dx * s + dy * c; // where the ball is, as the bell sees it
+    for (const g of b.segs) {
+      const ex = g.bx - g.ax, ey = g.by - g.ay; let t = ((lx - g.ax) * ex + (ly - g.ay) * ey) / (ex * ex + ey * ey); t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const px = g.ax + ex * t, py = g.ay + ey * t, qx = lx - px, qy = ly - py, R = this.br[i] + g.r, d2 = qx * qx + qy * qy; if (d2 >= R * R) continue;
+      const d = Math.sqrt(d2) || 1e-6, nlx = qx / d, nly = qy / d, nx = nlx * c - nly * s, ny = nlx * s + nly * c, cx = px * c - py * s, cy = px * s + py * c; // the normal and the point struck, as the board sees them
+      x[i] = b.x + cx + nx * R; y[i] = b.y + cy + ny * R;
+      const svx = -b.w * cy, svy = b.w * cx, vn = (vx[i] - svx) * nx + (vy[i] - svy) * ny; if (vn >= 0) continue;
+      const rn = cx * ny - cy * nx, im = this.im[i], j = -(1 + b.e) * vn / (im + rn * rn / b.I); vx[i] += j * im * nx; vy[i] += j * im * ny; b.w -= j * rn / b.I; this._friction(i, nx, ny, j * im, 0.2, svx, svy); if (vn < -30) this.hit('wind', x[i], y[i], -vn);
+    }
   }
   _wind(i, m) {
     const { x, y, vx, vy } = this;

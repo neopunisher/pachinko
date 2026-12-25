@@ -160,6 +160,33 @@ export const audio = {
   portal() { if (!this.on) return; const t = this.ctx.currentTime; this._osc('sine', 300, t, 0.16, 0.12, 1500); this._osc('sine', 1500, t + 0.1, 0.22, 0.1, 420); this._noise(t, 0.2, 0.05, 2600, 1.2); },
   swallow() { if (!this.on) return; const t = this.ctx.currentTime; this._osc('sine', 420, t, 0.55, 0.22, 38); this._noise(t, 0.35, 0.08, 300, 0.8, 'lowpass'); },
   nova() { if (!this.on) return; const t = this.ctx.currentTime; this._osc('sine', 90, t, 1.8, 0.45, 26); this._noise(t, 1.6, 0.3, 240, 0.4, 'lowpass'); this._noise(t, 0.5, 0.16, 5200, 0.5, 'highpass'); [523, 784, 1175, 1568].forEach((f, i) => this._osc('sine', f, t + 0.12 + i * 0.05, 1.6, 0.05)); },
+  // ---- the second series of machines that no hall has
+  // a key turns one notch (k: how far the spring is wound, 0 to 1)
+  tick(k = 0) { if (!this.on) return; const t = this.ctx.currentTime; this._osc('square', 1500 + 1100 * k, t, 0.025, 0.03, 800); this._osc('sine', 330 * Math.pow(2, k), t + 0.01, 0.16, 0.05); },
+  // time runs back for T seconds: a tape pulled the wrong way, a scale climbing, and a bell where it stops
+  rewind(T = 2) { if (!this.on) return; const t = this.ctx.currentTime; this._osc('sawtooth', 60, t, T, 0.06, 480); this._osc('sine', 120, t, T, 0.1, 960); this._noise(t, T, 0.05, 2600, 0.8); for (let i = 0; i < 10; i++) this._osc('triangle', 330 * Math.pow(2, [0, 2, 4, 7, 9][i % 5] / 12 + Math.floor(i / 5)), t + T * i / 11, 0.16, 0.035); [784, 1175, 1568].forEach((f, i) => this._osc('sine', f, t + T + i * 0.05, 1.3, 0.05)); },
+  memory(n = 1) { if (!this.on) return; const t = this.ctx.currentTime, f = 523 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][(n - 1) % 8] / 12); this._osc('sine', f, t, 1.1, 0.09); this._osc('sine', f * 2.01, t + 0.02, 0.7, 0.035); this._osc('triangle', f * 1.5, t + 0.09, 0.5, 0.03); },
+  // a ball is drawn into the pipe of the ring
+  pipe(dir = 1) { if (!this.on) return; const t = this.ctx.currentTime; this._osc('sine', dir > 0 ? 220 : 277, t, 0.5, 0.11, dir > 0 ? 660 : 831); this._noise(t, 0.35, 0.07, 1800, 1.2); },
+  // two met head-on: a crack, a deep thud and gold dust ringing
+  smash(auto) { if (!this.on) return; const t = this.ctx.currentTime, g = auto ? 0.6 : 1; this._noise(t, 0.05, 0.4 * g, 5200, 0.6, 'highpass'); this._osc('sine', 150, t, 0.7, 0.4 * g, 32); this._noise(t, 0.5, 0.2 * g, 420, 0.5, 'lowpass'); for (let i = 0; i < 7; i++) this._osc('sine', 1568 * Math.pow(2, [0, 4, 7, 11, 14, 16, 19][i] / 12), t + 0.05 + i * 0.035, 0.9, 0.028 * g); },
+  // a bounty brought in: three chords on a muted horn, swung, each catch a step further round the changes
+  caught(n = 0) {
+    if (!this.on) return; const t = this.ctx.currentTime, root = [146.8, 196, 130.8, 220][n % 4], chords = [[0, 3, 7, 10, 14], [0, 4, 10, 14, 21], [0, 4, 7, 11, 14], [0, 3, 7, 10, 17]][n % 4], at = [0, 0.16, 0.24, 0.4, 0.48];
+    chords.forEach((s, i) => { const f = root * 2 * Math.pow(2, s / 12); this._osc('sawtooth', f, t + at[i], 0.2, 0.045, f * 0.995); this._osc('sine', f, t + at[i], 0.26, 0.06); }); this._osc('sine', root / 2, t, 0.55, 0.16); this._osc('sine', root / 2 * 1.5, t + 0.4, 0.4, 0.12); this._noise(t, 0.09, 0.06, 6000, 0.7, 'highpass'); this._noise(t + 0.24, 0.07, 0.05, 6000, 0.7, 'highpass'); this._noise(t + 0.4, 0.09, 0.06, 6000, 0.7, 'highpass');
+  },
+  // a ball wakes: breath in, then it is off
+  wake() { if (!this.on) return; const t = this.ctx.currentTime; this._noise(t, 0.5, 0.1, 700, 0.9); this._osc('sawtooth', 110, t, 0.5, 0.06, 440); this._osc('sine', 220, t, 0.6, 0.12, 880); this._osc('sine', 1320, t + 0.3, 0.6, 0.04, 1760); },
+  crest(n = 0) { if (!this.on) return; const t = this.ctx.currentTime, f = 196 * Math.pow(2, Math.min(n, 12) / 12); this._osc('sine', f, t, 1.4, 0.2); this._osc('sine', f * 1.5, t, 1.1, 0.1); this._osc('sine', f * 2.76, t, 0.5, 0.05); this._noise(t, 0.12, 0.12, 900, 0.8); },
+  // a ball freezes to the crystal: glass, higher the further out it is
+  frost(depth = 1) { if (!this.on) return; const t = this.ctx.currentTime, f = 880 * Math.pow(2, [0, 2, 5, 7, 9, 12, 14, 17, 19][Math.min(8, Math.floor(depth / 2.5))] / 12); this._osc('sine', f, t, 0.5, 0.06); this._osc('sine', f * 2.4, t, 0.18, 0.03); this._noise(t, 0.03, 0.08, 7000, 1.5, 'highpass'); },
+  shatter() { if (!this.on) return; const t = this.ctx.currentTime; this._osc('sine', 80, t, 1.2, 0.4, 28); this._noise(t, 0.12, 0.45, 4200, 0.5, 'highpass'); for (let i = 0; i < 26; i++) { const u = t + 0.03 + Math.random() * 1.7; this._osc('sine', 1800 + Math.random() * 5200, u, 0.25 + Math.random() * 0.4, 0.03); if (i % 3 === 0) this._noise(u, 0.05, 0.14, 5000 + Math.random() * 3000, 1.2, 'highpass'); } },
+  // a great bell: a strike, and the partials of cast bronze ringing down (e: how hard it swung)
+  toll(e = 1) { if (!this.on) return; const t = this.ctx.currentTime, g = Math.min(1, 0.55 + e * 0.25), f = 196; this._noise(t, 0.03, 0.3 * g, 2600, 0.7, 'bandpass'); [[0.5, 0.2, 3.2], [1, 0.26, 2.8], [1.19, 0.16, 2.2], [1.5, 0.1, 1.8], [2, 0.12, 1.5], [2.51, 0.06, 1.1], [3.01, 0.045, 0.8], [4.17, 0.03, 0.5]].forEach(([r, a, d]) => this._osc('sine', f * r, t, d, a * g)); },
+  press() { if (!this.on) return; const t = this.ctx.currentTime; this._osc('sine', 110, t, 0.16, 0.35, 55); this._noise(t, 0.05, 0.3, 700, 0.8, 'lowpass'); this._noise(t + 0.08, 0.22, 0.12, 5200, 0.6, 'highpass'); },
+  assemble() { if (!this.on) return; const t = this.ctx.currentTime; [392, 494, 587, 784].forEach((f, i) => this._osc('triangle', f, t + i * 0.07, 0.4, 0.09)); this._noise(t, 0.3, 0.1, 1800, 0.5, 'bandpass'); },
+  freedom(n = 1) { if (!this.on) return; const t = this.ctx.currentTime, f = 392 * Math.pow(2, [0, 4, 7, 12, 16][Math.max(0, Math.min(4, n - 1))] / 12); this._osc('triangle', f, t, 0.7, 0.14); this._osc('sine', f * 2, t + 0.06, 0.6, 0.07); this._osc('sine', f * 1.5, t + 0.12, 0.5, 0.05); },
+  redress() { if (!this.on) return; const t = this.ctx.currentTime; this._osc('sine', 140, t, 0.12, 0.4, 70); this._noise(t, 0.04, 0.35, 1200, 0.8, 'lowpass'); [523, 659, 784].forEach((f, i) => this._osc('triangle', f, t + 0.12 + i * 0.09, 0.5, 0.09)); },
   roll(time) { if (!this.on) return; const t = this.ctx.currentTime; this._osc('sawtooth', 44, t, time * 0.45, 0.09, 88); this._osc('sawtooth', 88, t + time * 0.55, time * 0.45, 0.09, 44); this._noise(t, time * 0.5, 0.07, 160, 0.7, 'lowpass'); this._noise(t + time * 0.5, time * 0.5, 0.07, 160, 0.7, 'lowpass'); },
   miss() { if (!this.on) return; const t = this.ctx.currentTime; this._osc('sine', 330, t, 0.25, 0.08, 220); },
   coin() { if (!this.on) return; const t = this.ctx.currentTime; this._osc('square', 988, t, 0.06, 0.05); this._osc('square', 1319, t + 0.06, 0.18, 0.05); },

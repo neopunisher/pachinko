@@ -133,7 +133,7 @@ const ui = { toastT: 0 };
 function toast(msg, kind = 'info', t = 2.4) { const el = $('toast'); el.textContent = msg; el.style.setProperty('--n', msg.length); el.className = 'show ' + kind; ui.toastT = t; }
 // a line of the machine's story (machines without a screen speak through this caption)
 function caption(msg, t = 2.6) { const el = $('caption'); el.textContent = msg; el.className = 'show'; ui.capT = t; }
-const KIND = { hane: 'winged feather machine', vslot: 'V-pocket mechanical', lineup: 'ball table', derby: 'race machine', lcd: 'LCD fever machine', drum: 'drum-reel fever machine', mech: 'Showa-era mechanical', clock: 'roulette clock mechanical', collect: 'card-collecting tulip machine', bowl: 'cruun bowl mechanical', orbit: 'black hole machine', tune: 'laser harp machine', forge: 'dragon fire machine', sizes: 'shrink and grow machine' };
+const KIND = { hane: 'winged feather machine', vslot: 'V-pocket mechanical', lineup: 'ball table', derby: 'race machine', lcd: 'LCD fever machine', drum: 'drum-reel fever machine', mech: 'Showa-era mechanical', clock: 'roulette clock mechanical', collect: 'card-collecting tulip machine', bowl: 'cruun bowl mechanical', orbit: 'black hole machine', tune: 'laser harp machine', forge: 'dragon fire machine', sizes: 'shrink and grow machine', collide: 'transmutation ring machine', rewind: 'time-reversing machine', bounty: 'gravity slingshot machine', aura: 'awakening machine', grow: 'growing crystal machine', liberty: 'swinging bell machine' };
 function yen(n) { return '¥' + Math.round(n).toLocaleString(); }
 function gameAt(rec) {
   let o = full.get(rec); if (o) return o; const model = MODELS[rec.modelId], k = kinds.get(rec.modelId);

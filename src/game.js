@@ -44,6 +44,12 @@ export class Game {
     this.race = R0(this.R, 'derby') ? part('track').runners.map(() => 0) : null; // steps each runner has made
     // machines that no hall has: the black hole and how many balls circle it, its fill for a roll and the roll under way
     this.hole = this.sim.fields.find(f => f.kind === 'well') || null; if (this.hole) this.reach = { r: this.hole.r, drift: this.hole.drift }; this.orbiting = 0; this.song = R0(this.R, 'tune') ? { line: 0, pos: 0, rest: 0, step: 0, clock: 0, last: null } : null; /* the laser harp: how far the tune has come */ this.ice = R0(this.R, 'forge') ? part('ice').hp : 0; this.blow = 0; /* the forge: what is left of the ice, and how long the bellows still fan the fire */ this.tubes = R0(this.R, 'sizes') ? this.R.fill.map(() => 0) : null; this.swapT = this.R.swap ?? 0; this.flip = 1; /* the sorter: balls of each size in it, and which way round the two rings work now */ this.fillUp = 0; this.roll = null; this.beat = 0.6; this.wait = 0; // beat: seconds from one shot to the next, lately
+    // the second series of them. Time that runs back: the kind of ball an echo is, how far the spring is wound, memories so far
+    const K = this.R.kind, F = k => this.sim.fields.find(f => f.kind === k) || null; this.echo = K === 'rewind' ? Math.max(0, (this.layout.matter || []).findIndex(m => m.id === 'echo')) : 0; this.spring = 0; this.mem = 0; if (K === 'rewind') this.sim.remember(Math.max(this.R.back, this.R.loop ?? 0) + 0.5);
+    this.lib = K === 'liberty' ? { mask: 0, sign: 0, crowd: 0, paper: Math.max(0, (this.layout.matter || []).findIndex(m => m.id === 'paper')) } : null; // the freedoms that are lit (bits), names on the petition, balls on the green, the kind of ball a printed sheet is
+    this.ring = K === 'collide' ? F('ring') : null; this.lamps = 0; this.caught = 0; // the ring and how many of its lamps are lit · bounties brought in
+    this.home = K === 'aura' ? F('home') : null; if (this.home) this.beacon = { x: this.home.x, y: this.home.y, need: this.home.need }; this.crest = 0; // where woken balls fly to, as the board has it · how many have come down the shaft
+    this.crystal = K === 'grow' ? this.sim.grow : null; if (this.crystal) this.crystal.on = true; this.shards = null; // the crystal · what is left of it to fall, in a jackpot
     this.disp = mach.display; this.auto = 0; this.autoT = 0; // auto: pull of the repeat shooter, 0 = off
     mach.fresh?.(); this._doors();
   }
@@ -55,6 +61,7 @@ export class Game {
     for (const id of this.filled) mach.signal?.('cell', { id, on: true });
     if (this.race) mach.signal?.('race', { at: [...this.race], of: R.laps });
     if (R.roll) mach.signal?.('fill', { n: this.fillUp, of: R.roll.need }); if (this.hole) mach.signal?.('orbit', { n: this.orbiting, of: R.need }); if (R.kind === 'forge') { mach.signal?.('melt', { k: this.ice / this._ice.hp }); mach.signal?.('blow', { on: this.blow > 0 }); } if (this.song) mach.signal?.('tune', { line: this.song.line, pos: this.song.pos, want: this.want, tune: R.tune }); if (this.tubes) { mach.signal?.('tubes', { at: [...this.tubes], of: R.fill }); mach.signal?.('rings', { on: !b, flip: this.flip }); }
+    if (R.kind === 'rewind') { mach.signal?.('spring', { n: this.spring, of: R.wind }); mach.signal?.('memory', { n: this.mem, of: R.need }); } if (this.ring) mach.signal?.('lamps', { n: this.lamps, of: R.need }); if (R.kind === 'bounty') mach.signal?.('caught', { n: this.caught, of: R.need, next: this.bounty }); if (this.lib) { mach.signal?.('freedom', { mask: this.lib.mask }); mach.signal?.('petition', { n: this.lib.sign, of: R.petition }); mach.signal?.('assemble', { n: this.lib.crowd, of: R.assemble ?? 3 }); } if (this.home) mach.signal?.('crest', { n: this.crest, of: R.need });
     if (this.spinning) d?.startSpin(this.lastPlan); else if (b) b.round ? d?.round?.(b.round, R.rounds, b.count, this.per, b.total, b.open) : d?.win?.(b.kind);
   }
   // balls that fill the round that is on
@@ -65,7 +72,7 @@ export class Game {
   // how far into a reach the display is (0 none, 1 reach, 2 super reach): drives the cabinet lights
   reachLevel() { const s = this.disp?.state; return s && s.phase === 'spin' && s.plan.reach && s.t > s.plan.stopT[1] ? s.plan.reach : this.suspense > 0 || this.inside > 0 && !this.big ? 1 : 0; }
   // nothing left to happen: no ball on its way, no spin, no jackpot, no payout still pouring
-  get idle() { return !this.sim.loose && !this.roll && !this.big && !this.spinning && !this.holds && !this.flaps && !this.flapOn && !(this.clearT > 0) && !(this.player.pourQ > 0); }
+  get idle() { return !this.sim.loose && !this.roll && !this.big && !this.spinning && !this.holds && !this.flaps && !this.flapOn && !(this.clearT > 0) && !(this.player.pourQ > 0) && !this.sim.rw && !this.shards; }
   // where the machine stands, for the panel in the corner: { badge, cls, stat }
   status() {
     const b = this.big, R = this.R, wins = `${this.hits} jackpot${this.hits === 1 ? '' : 's'}`;
@@ -74,6 +81,12 @@ export class Game {
     if (this.roll) return { badge: 'UPSIDE DOWN', cls: 'kakuhen', stat }; if (R.kind === 'orbit') return { badge: `IN ORBIT ${this.orbiting}/${R.need}` + (R.roll ? ` · ROLL ${this.fillUp}/${R.roll.need}` : ''), cls: this.orbiting >= R.need - 1 ? 'support' : 'normal', stat };
     if (this.tubes) return { badge: this.tubes.map((n, i) => `${'SML'[i]} ${n}/${R.fill[i]}`).join(' · '), cls: R.fill.reduce((q, n, i) => q + n - this.tubes[i], 0) < 3 ? 'support' : 'normal', stat };
     if (R.kind === 'forge') return { badge: `ICE ${Math.ceil(this.ice / this._ice.hp * 100)}%` + (this.blow > 0 ? ' · FULL BLAST' : ''), cls: this.ice < this._ice.hp * 0.2 ? 'support' : 'normal', stat };
+    if (R.kind === 'rewind') return this.sim.rw ? { badge: 'TIME RUNS BACK', cls: 'kakuhen', stat } : { badge: `SPRING ${this.spring}/${R.wind} · MEMORIES ${this.mem}/${R.need}`, cls: this.mem >= R.need - 2 ? 'support' : 'normal', stat };
+    if (this.ring) return { badge: `METALS ${this.lamps}/${R.need}` + (this.ring.n ? ` · ${this.ring.n} IN THE RING` : ''), cls: this.lamps >= R.need - 1 || this.ring.n > 1 ? 'support' : 'normal', stat };
+    if (this.lib) { const n = this.freedoms; return { badge: `FREEDOMS ${n}/5 · PETITION ${this.lib.sign}/${R.petition}`, cls: n >= 4 ? 'support' : 'normal', stat }; }
+    if (R.kind === 'bounty') return { badge: `BOUNTIES ${this.caught}/${R.need} · NEXT PAYS ${this.bounty}`, cls: this.caught >= R.need - 1 ? 'support' : 'normal', stat };
+    if (this.home) return { badge: `AWAKENED ${this.crest}/${R.need}` + (this.home.n ? ` · ${this.home.n} IN THE AIR` : ''), cls: this.crest >= R.need - 1 ? 'support' : 'normal', stat };
+    if (this.crystal) return { badge: `CRYSTAL ${Math.round(this.height * 100)}% · ${this.sim.nodes.length} FROZEN`, cls: this.height > 0.8 ? 'support' : 'normal', stat };
     if (this.song) return { badge: `LINE ${this.song.line + 1}/${R.tune.length} · NOTE ${this.song.pos + 1}/${R.tune[this.song.line].length}`, cls: this.song.line === R.tune.length - 1 ? 'support' : 'normal', stat };
     if (this.mode === 'kakuhen') return { badge: `FEVER MODE · ${this.stLeft} left`, cls: 'kakuhen', stat };
     if (this.supportLeft > 0) return { badge: `TIME SAVING · ${this.supportLeft} left`, cls: 'support', stat };
@@ -98,7 +111,7 @@ export class Game {
   }
   setAttacker(open) {
     const s = this.sim; if (this.hole) { this.hole.r = open ? this.R.reach : this.reach.r; if (open) this.hole.drift = this.reach.drift * 9; this._holeOn(!this.roll && !(this.big && !open)); this.mach.setAttacker('attacker', open); return; } // the hole is the jackpot door: open, it reaches much further
-    s.setGroup('attackerLid', !open); s.setGroup('attackerRamp', open);
+    s.setGroup('attackerLid', !open); s.setGroup('attackerRamp', open); this._door(open);
     const se = s.sensor('attacker'); if (se) se.active = open; this.mach.setAttacker('attacker', open);
   }
   // open wing pockets (tulips, denchu) for t seconds; one that is already open just has its time topped up
@@ -123,7 +136,7 @@ export class Game {
   toggleAuto() { if (!this.auto) this.power ||= 0.5; this.auto = this.auto ? 0 : this.power; this.autoT = 0; return !!this.auto; }
   release() { if (!this.charging) return; this.charging = false; this.power = this.charge; if (!this.shoot()) this.toast(this.player.tray < 1 ? 'Tray is empty: BUY balls (B)' : 'Board is full', 'info'); }
   shoot() {
-    const p = this.player; if (p.tray < 1) return false;
+    const p = this.player; if (p.tray < 1) return false; if (this.sim.rw) return true; // while time runs back the handle is held
     const l = this.layout.launch, v = launchSpeed(this.layout, this.power) * (1 + (Math.random() - 0.5) * (l.scatter ?? 0.012));
     const r = this.sim.launch(l, v, launchSpin(this.layout, v)); if (r.i < 0) return false;
     if (r.fresh) { p.tray--; p.shots++; this.beat += (Math.min(4, this.wait) - this.beat) * 0.3; this.wait = 0; this.hooks.shot?.(); track.shot(this, this.sim.bid[r.i], this.power, v); } this.last = this.power; this.mach.kick = 1; audio.launch(); return true;
@@ -197,12 +210,12 @@ export class Game {
     const b = this.big, R = this.R; b.round++;
     if (b.round > R.rounds) return this.endBig();
     b.count = 0; b.timer = 0; b.v = false; b.open = true; b.phase = 'open';
-    if (this.hane) this.flap(R.flapRound); else { this.setAttacker(true); audio.door(true); } this.cue('round', { n: b.round, of: R.rounds }); if (R.acts) this._act(b.round - 1);
+    if (this.hane) this.flap(R.flapRound); else { this.setAttacker(true); audio.door(true); } this.cue('round', { n: b.round, of: R.rounds }); if (R.acts) this._act(b.round - 1); if (this.crystal && b.round === 1) this._shatter();
     this.disp?.round?.(b.round, R.rounds, 0, this.per, b.total);
     if (b.round === 1) this.say('round');
   }
   closeRound() {
-    const b = this.big; b.open = false; b.phase = 'between'; b.t = 1.4;
+    const b = this.big; b.open = false; b.phase = 'between'; b.t = 1.4; if (this.R.kind === 'rewind' && b.round < this.R.rounds && this.R.loop) { const T = this.rewind(this.R.loop, this.R.split ?? 2, true); if (T) b.t = T + 0.05; } // the round runs back, and the door is open again as it ends
     if (this.hane) { this.flaps = 0; if (this.flapOn) { this._flapTo(false); this.flapT = this.R.flapGap; } } else { this.setAttacker(false); audio.door(false); this.disp?.round?.(b.round, this.R.rounds, b.count, this.per, b.total, false); }
   }
   // a ball in a V: the jackpot. On a winged machine a V during a round earns the next round
@@ -244,7 +257,7 @@ export class Game {
     if (this.cardSet.length) { this.got.clear(); for (const c of this.cardSet) this.mach.setLamp?.(c, false); } // the hand is dealt again
     if (this.race) { this.race.fill(0); this.mach.signal?.('race', { at: [...this.race], of: R.laps, reset: true }); }
     if (this.card && this.lines >= R.jackpotLines) this.clearT = 0.6; if (this.song) { this.song.rest = 0.5; this._sing(); audio.hush(); }
-    this.disp?.end?.(); this._modeSync(); this.hooks.stats?.(); this.say('end'); this.cue('over', { total: b.total }); if (R.acts) this._act(-1); if (this.tubes) { this._rings(true); this._full(); }
+    this.disp?.end?.(); this._modeSync(); this.hooks.stats?.(); this.say('end'); this.cue('over', { total: b.total }); if (R.acts) this._act(-1); if (this.tubes) { this._rings(true); this._full(); } if (this.crystal) { this.shards = null; this.sim.fell(); this.crystal.on = true; this.cue('crystal', { clear: true }); }
     if (this.holds > 0) this.startSpin();
   }
   // a pocket marked with a card lights it on the strip; the full set is the jackpot
@@ -314,11 +327,52 @@ export class Game {
   _swap() { this.swapT = this.R.swap; this.flip = -this.flip; for (const s of this.sim.sensors) if (s.by) s.by = -s.by; this.cue('rings', { on: true, flip: this.flip }); audio.swap(this.flip); }
   // what the nozzle at the end of the rail does to every shot in round k + 1 (below 0: nothing)
   _act(k) { const a = this.R.acts[k], q = this.sim.sensor('nozzle'); q.active = !!a; if (a) { q.to = this.layout.matter.findIndex(m => m.id === a.to); q.split = a.split ?? 1; this.say(a.to, a.split > 1 ? `Every shot is ${a.split} small ones!` : 'Giants!'); } this.cue('act', { n: k, to: a?.to, split: a?.split ?? 1 }); }
+  // ---------------------------------------------------------------- time that runs back
+  // Gates wind the spring. Wound up, time runs back for `back` seconds: what was lost in them is on the board again, what was shot in them is in the tray again,
+  // and every ball is an echo, which pays `echo` times as much. An echo in a pocket is a memory, `need` memories are the jackpot. There every round but the last
+  // ends by running back (loop seconds), and `split` balls come of each: what fell into the door falls into it again
+  wind(e) { const R = this.R; if (this.big || this.sim.rw) return; this.spring++; audio.tick(this.spring / R.wind); this.cue('spring', { n: this.spring, of: R.wind, x: e.x, y: e.y }); if (this.spring >= R.wind) this.rewind(R.back); else if (this.spring === R.wind - 1 && this.sayT <= 0) this.say('wound', 'One more turn of the key'); }
+  rewind(sec, split = 1, big = false) { const T = this.sim.rewind(sec, { form: this.echo, split, rate: this.R.rate ?? 1.8 }) / TIME_SCALE; if (!T) return 0; this.spring = 0; this.cue('rewind', { time: T, back: sec, split, big }); this.cue('spring', { n: 0, of: this.R.wind }); audio.rewind(T); if (!big) this.say('rewind', 'TIME RUNS BACK', T + 1); return T; }
+  memory(e) { const R = this.R; this.mem++; audio.memory(this.mem); this.cue('memory', { n: this.mem, of: R.need, x: e.x, y: e.y }); if (this.mem >= R.need) { this.mem = 0; this.beginBig('normal'); this.cue('memory', { n: 0, of: R.need }); } else if (this.mem === R.need - 1) { this.suspense = 2.5; this.say('oneLeft', 'One more memory!'); } }
+  // ---------------------------------------------------------------- the ring
+  // Two balls that meet head-on in it are gone in a spray of gold, which pays and lights the next lamp; all lamps are the jackpot. While its door is open the
+  // mouths of the ring stand wide, and every ball in it bursts by itself
+  // ---------------------------------------------------------------- five freedoms
+  // One of them is exercised: its lamp is lit, and there is no rule for putting one out. All five are the jackpot. 0 religion (a conscience gate),
+  // 1 speech (the bell rings), 2 press (a ball is printed), 3 assembly (enough stand on the green), 4 petition (enough have signed)
+  get freedoms() { let n = 0; for (let k = 0; k < 5; k++) n += this.lib.mask >> k & 1; return n; }
+  free(i, e = {}) {
+    const L = this.lib; if (this.big || L.mask >> i & 1) return; L.mask |= 1 << i; const n = this.freedoms; audio.freedom(n); this.cue('freedom', { i, mask: L.mask, n, x: e.x, y: e.y });
+    if (n >= 5) { L.mask = 0; this.beginBig('normal'); } else { if (n === 4) this.suspense = 2.5; this.say(n === 4 ? 'oneLeft' : 'free' + i, ['Free exercise', 'Free speech', 'A free press', 'Peaceably assembled', 'Petition granted'][i]); }
+  }
+  toll(e) { audio.toll(e.e); this.cue('toll', e); if (this.big) return; if (this.R.payToll) this.award(this.R.payToll, 'bell'); this.free(1, e); }
+  // a ball that is lost signs the petition. When enough have signed, the grievance is redressed: balls are given back
+  signed() { const L = this.lib, R = this.R; if (this.big) return; L.sign++; if (L.sign < R.petition) return this.cue('petition', { n: L.sign, of: R.petition }); L.sign = 0; this.award(R.redress ?? 0, 'petition'); audio.redress(); this.cue('petition', { n: R.petition, of: R.petition, granted: true }); this.say('redress', 'Grievance redressed'); this.free(4); this.cue('petition', { n: 0, of: R.petition }); }
+  smash(e) { const R = this.R; audio.smash(e.auto); this.sim.quake(e.auto ? 0.25 : 0.5, 0.5); if (this.big || e.auto) return this.cue('smash', { ...e, big: true }); this.lamps++; this.award(R.paySmash ?? 0, 'smash'); this.cue('smash', { ...e, lit: this.lamps, of: R.need }); this.cue('lamps', { n: this.lamps, of: R.need }); if (this.lamps >= R.need) { this.lamps = 0; this.beginBig('normal'); this.cue('lamps', { n: 0, of: R.need, won: true }); } else if (this.lamps === R.need - 1) { this.suspense = 2.5; this.say('oneLeft', 'One metal to go!'); } else if (this.sayT <= 0) this.say('smash'); }
+  // what else the jackpot door moves, on machines of the second series
+  _door(open) {
+    const s = this.sim, R = this.R; if (this.ring) { s.setGroup(this.ring.id + 'Wings', open); this.ring.auto = open; }
+    if (s.swing) s.swing.auto = open; // the bell is rung without rest
+    if (R.kind === 'bounty') for (const f of s.fields) if (f.kind === 'mass') { if (f.lens) f.on = open; else f.k = open ? R.boost ?? 1 : 1; }
+    if (this.home) { const a = s.sensor('attacker'), B = this.beacon; this.home.need = open ? R.wakeBig ?? 2 : B.need; this.home.x = open ? a.x : B.x; this.home.y = open ? a.y + (R.drop ?? 4.2) : B.y; }
+    this.cue('door', { open });
+  }
+  // ---------------------------------------------------------------- bounties
+  get bounty() { const l = this.R.bounties || [5]; return l[this.caught % l.length]; }
+  // ---------------------------------------------------------------- the crystal
+  // A ball that touches the crystal freezes to it. When it has grown up to the line it is the jackpot: it breaks, and all that froze falls into the open door
+  get height() { const G = this.crystal; let top = G.seed.y; for (const q of this.sim.nodes) if (!q.gone && q.y > top) top = q.y; return Math.min(1, (top + 0.55 - G.seed.y) / (G.line - G.seed.y)); }
+  _frozen(e) { const G = this.crystal, k = Math.min(1, (e.y + 0.55 - G.seed.y) / (G.line - G.seed.y)); this.cue('freeze', { x: e.x, y: e.y, node: e.node, parent: e.parent, depth: e.depth, k, graft: e.graft }); if (this.big) return; if (e.y + 0.55 >= G.line) this.beginBig('normal'); else if (k > 0.86 && this.sayT <= 0) { this.suspense = 2; this.say('oneLeft', 'The crystal is nearly there!'); } }
+  // it grows by itself: a new part on one of the upper ones
+  _sprout() { const s = this.sim, N = s.nodes.map((q, i) => i).filter(i => !s.nodes[i].gone).sort((a, b) => s.nodes[b].y - s.nodes[a].y), top = N.slice(0, Math.max(1, Math.ceil(N.length / 4))); for (let tries = 0; tries < 12; tries++) { const p = top.length ? top[(Math.random() * top.length) | 0] : -1, k = s.graft(p, (25 + Math.random() * 130) * Math.PI / 180); if (k >= 0) { const q = s.nodes[k]; audio.frost(q.depth); this._frozen({ x: q.x, y: q.y, node: k, parent: p, depth: q.depth, graft: true }); return true; } } return false; }
+  _shatter() { const s = this.sim; this.crystal.on = false; this.shards = { list: s.nodes.map((q, i) => i).sort((a, b) => s.nodes[b].y - s.nodes[a].y), t: 0, n: s.nodes.length }; s.quake(1, 1.1); audio.shatter(); this.cue('shatter', { n: s.nodes.length, time: this.R.fall ?? 1.8 }); }
+  _falling(dt) { const q = this.shards, s = this.sim, T = this.R.fall ?? 1.8; q.t += dt; const want = Math.min(q.n, Math.ceil(q.n * q.t / T)); while (q.n - q.list.length < want && q.list.length) { const k = q.list.shift(), o = s.nodes[k]; if (s.release(k, (Math.random() - 0.5) * 50, 10 + Math.random() * 30) >= 0) this.cue('shard', { x: o.x, y: o.y }); } if (!q.list.length) { this.shards = null; s.fell(); } }
   // what this machine alone can do, at once (debug)
-  trick() { const R = this.R; if (this.tubes && !this.big) { this.tubes = [...R.fill]; this.tubes[2]--; this.cue('tubes', { at: [...this.tubes], of: R.fill }); return true; } if (R.roll) this.startRoll(); if (R.kind === 'forge' && !this.big) { this.cue('strike', { id: this.layout.decor.find(d => d.type === 'hammer')?.of }); this.melt(this.ice - 0.5); return true; } if (this.song && !this.big) { this.song.line = R.tune.length - 1; this.song.pos = R.tune[this.song.line].length - 1; this.song.rest = 0; this._sing(); } return !!(R.roll || this.song); }
+  trick() { const R = this.R; if (this.lib) { this.sim.ringBell(1.2); const i = [0, 2, 3, 4].find(k => !(this.lib.mask >> k & 1)); if (i !== undefined) this.free(i); return true; } if (R.kind === 'rewind') return !!this.rewind(R.back); if (this.ring) { for (const d of [1, -1]) this.sim.inject(this.ring.id, d); return true; } if (R.kind === 'bounty') { this.onSensor({ t: 'sensor', id: this.sim.sensors.find(q => this.meta[q.id]?.role === 'bounty').id, x: 0, y: 0 }); return true; } if (this.home) { for (let i = 0; i < this.sim.n; i++) this.sim.nPin[i] = 99; return true; } if (this.crystal) { for (let k = 0; k < 14; k++) this._sprout(); return true; } if (this.tubes && !this.big) { this.tubes = [...R.fill]; this.tubes[2]--; this.cue('tubes', { at: [...this.tubes], of: R.fill }); return true; } if (R.roll) this.startRoll(); if (R.kind === 'forge' && !this.big) { this.cue('strike', { id: this.layout.decor.find(d => d.type === 'hammer')?.of }); this.melt(this.ice - 0.5); return true; } if (this.song && !this.big) { this.song.line = R.tune.length - 1; this.song.pos = R.tune[this.song.line].length - 1; this.song.rest = 0; this._sing(); } return !!(R.roll || this.song); }
   // ---------------------------------------------------------------- events
   onSensor(e) {
-    const R = this.R, s = this.sim, id = e.id, m = this.meta[id] || {}, role = m.role, pay = m.pay || 0; this.where = e;
+    const R = this.R, s = this.sim, id = e.id, m = this.meta[id] || {}, role = m.role, echo = this.echo > 0 && e.form === this.echo, pay = (m.pay || 0) * (echo ? R.echo ?? 2 : 1); this.where = e;
+    if (echo && e.end && !this.big && pay > 0) this.memory(e);
     this.disp?.poke?.(id, e); this.mach.poke?.(id, e);
     if (role === 'start') { // start pocket: pays, feeds the lottery, and may open tulips
       this.award(pay, id); audio.pocket(pay);
@@ -373,6 +427,30 @@ export class Game {
     else if (role === 'bowlV') { // the V in a jackpot counts as one more ball in the door
       const b = this.big; this.suspense = 0; this.award(pay, id); if (!b) this.beginBig('normal'); else { b.total += R.payRound; this.award(R.payRound, 'attacker'); audio.pocket(3); this.say('again', 'V again!'); }
     }
+    else if (role === 'wind') this.wind(e);
+    else if (role === 'inject') { this.award(pay, id); if (s.inject(m.of, m.dir) >= 0) { audio.pipe(m.dir); this.cue('inject', { id, dir: m.dir, x: e.x, y: e.y, n: this.ring.n + 1 }); if (this.ring.n === 0 && !this.big && this.sayT <= 0) this.say('inject'); } }
+    else if (role === 'ringOut') { audio.stop(); this.cue('ringOut', e); }
+    else if (role === 'bounty') { // a ball in a ship's hold: the bounty on the board is paid, and the next one goes up
+      const n = this.bounty; this.award(n, id); audio.caught(this.caught); this.caught++; this.cue('caught', { id, n: this.caught, of: R.need, pay: n, next: this.bounty, x: e.x, y: e.y }); if (this.big) return;
+      if (this.caught >= R.need) { this.caught = 0; this.beginBig('normal'); } else { if (this.caught === R.need - 1) this.suspense = 2; this.say(this.caught === R.need - 1 ? 'oneLeft' : 'caught', `Caught! ${n} balls`); }
+    }
+    else if (role === 'wake') { audio.wake(); this.cue('wake', e); if (!this.big && this.sayT <= 0) this.say('wake'); }
+    else if (role === 'land') this.cue('land', e);
+    else if (role === 'crest') { // a woken ball has come down the shaft
+      this.award(pay, id); audio.crest(this.crest); if (this.big) return; this.crest++; this.cue('crest', { n: this.crest, of: R.need, x: e.x, y: e.y });
+      if (this.crest >= R.need) { this.crest = 0; this.beginBig('normal'); } else if (this.crest === R.need - 1) { this.suspense = 2.5; this.say('oneLeft', 'One more awakening!'); }
+    }
+    else if (role === 'freeze') { this.award(pay, id); audio.frost(e.depth ?? 1); this._frozen(e); }
+    else if (role === 'chill') { if (pay) this.award(pay, id); if (this.big) return; audio.whoosh(); this.cue('chill', e); for (let k = 0; k < (R.sprout ?? 1); k++) this._sprout(); if (this.sayT <= 0) this.say('chill'); }
+    else if (role === 'conscience') { if (pay) { this.award(pay, id); audio.pocket(pay); } else audio.stop(); this.free(0, e); }
+    else if (role === 'press') { // the ball is printed: its copies come out below as sheets
+      this.award(pay, id); audio.press(); const L = this.lib, n = R.copies ?? 2, s = this.sim; for (let k = 0; k < n; k++) { const u = n > 1 ? k / (n - 1) * 2 - 1 : 0, j = s.spawn(m.ox + u * 0.7, m.oy, u * 16 + (Math.random() - 0.5) * 6, -8, 0); if (j >= 0 && L.paper) { s.become(j, L.paper); s.br[j] = s.matter[L.paper].r; } }
+      this.cue('press', { x: m.ox, y: m.oy, n }); this.free(2, e);
+    }
+    else if (role === 'assemble') { // one more on the green. When enough stand there they go on together
+      const L = this.lib, of = R.assemble ?? 3; L.crowd++; if (L.crowd < of) { audio.stop(); this.cue('assemble', { n: L.crowd, of, x: e.x, y: e.y }); if (!this.big && this.sayT <= 0) this.say('gather', `${of - L.crowd} more to assemble`); return; }
+      L.crowd = 0; this.award(R.payAssemble ?? 3, id); audio.assemble(); for (let k = 0; k < of; k++) { const u = k - (of - 1) / 2; this.sim.spawn(m.ox + u * 1.2, m.oy, u * 5, -6, 0); } this.cue('assemble', { n: 0, of, go: true, x: m.ox, y: m.oy }); this.free(3, e);
+    }
     else if (role === 'bowlMiss') { this.suspense = 0; this.award(pay, id); audio.miss(); if (!this.big) { if (R.missOpens) this.openWings(R.missOpens); this.say('lose'); } }
   }
   addStart() {
@@ -390,6 +468,7 @@ export class Game {
     for (const id of this.wings) if (this.wingT[id] > 0 && (this.wingT[id] -= dt) <= 0) { this.setWing(id, false); audio.door(false); }
     if (this.blow > 0 && (this.blow -= dt) <= 0) this._fan(false); if (R.kind === 'forge') this._freeze(); if (this.tubes && R.swap && !this.big && (this.swapT -= dt) <= 0) this._swap(); if (this.song?.rest > 0 && !this.big && (this.song.rest -= dt) <= 0) this._sing(); this.wait += dt; if (this.roll) this._rolling(dt); else if (this.hole) this._orbits();
     if (this.suspense > 0) this.suspense -= dt; if (this.sayT > 0) this.sayT -= dt; if (this.hane) this._flapping(dt);
+    if (this.ring) this.ring.hold = R.hold * Math.min(3, Math.max(1, this.beat / 0.6)); if (this.shards) this._falling(dt); // (whoever shoots slowly finds the ball in the ring for longer)
     if (this.clearT > 0 && !this.big && (this.clearT -= dt) <= 0) this.clearCard();
     if (this.big) {
       const b = this.big; b.t -= dt; if (this.song) this._dropping(dt);
@@ -411,7 +490,7 @@ export class Game {
     this.acc += dt * TIME_SCALE; const h = 1 / 720; let n = 0;
     while (this.acc >= h && n < 44) { s.step(h); this.acc -= h; n++; }
     if (this.acc > h * 44) this.acc = 0;
-    for (const e of s.events) { const w0 = this.player.won, b0 = this.bonus; if (e.t === 'sensor') this.onSensor(e); else if (e.t === 'out') this.miss(); else if (e.t === 'fire') { audio.cannon(); this.mach.poke?.(e.id, e); this.say('fire'); } else if (e.t === 'knock') { audio.knock(e.speed); this.mach.poke?.(e.id, e); if (e.speed > 1.3 && this.sayT <= 0 && this.meta[e.id + 'In']?.role === 'tipIn') { this.suspense = 1.6; this.say('tip'); } } if (e.ball !== undefined) track.event(this, e, this.player.won - w0, this.bonus - b0); }
+    for (const e of s.events) { const w0 = this.player.won, b0 = this.bonus; if (e.t === 'sensor') this.onSensor(e); else if (e.t === 'out') { this.miss(); if (this.lib) this.signed(); } else if (e.t === 'toll') this.toll(e); else if (e.t === 'smash') this.smash(e); else if (e.t === 'rewound') { this.cue('rewound', { n: e.n }); audio.land?.(2); } else if (e.t === 'fire') { audio.cannon(); this.mach.poke?.(e.id, e); this.say('fire'); } else if (e.t === 'knock') { audio.knock(e.speed); this.mach.poke?.(e.id, e); if (e.speed > 1.3 && this.sayT <= 0 && this.meta[e.id + 'In']?.role === 'tipIn') { this.suspense = 1.6; this.say('tip'); } } if (e.ball !== undefined) track.event(this, e, this.player.won - w0, this.bonus - b0); }
     s.events.length = 0;
     for (const h2 of s.hits) { audio.hit(h2.kind, h2.speed, h2.x, h2.size); if (h2.kind === 'pin') this.mach.nail?.(h2.on, h2.x, h2.y, h2.speed); }
     s.hits.length = 0;
@@ -419,7 +498,7 @@ export class Game {
     this._modeSync();
   }
   // the player leaves: hand back every ball still on the board or inside a part, and shut everything
-  clearBalls() { const n = this.sim.n + this.sim.pending.length; this.sim.clear(); this.sim.turn = this.sim.turnV = 0; if (this.roll) { this.roll = null; this._holeOn(!this.big); } this.inside = 0; this.suspense = 0; track.refund(this); this.mach.empty?.(); return n; }
+  clearBalls() { const n = this.sim.n + this.sim.pending.length; this.sim.clear(); if (this.shards) { this.shards = null; this.sim.fell(); } this.sim.turn = this.sim.turnV = 0; if (this.roll) { this.roll = null; this._holeOn(!this.big); } this.inside = 0; this.suspense = 0; track.refund(this); this.mach.empty?.(); return n; }
 }
 Game.uids = 0;
 // one frame of a machine: its rules, its moving parts, its lamps (the caller draws its screen)

@@ -2,6 +2,7 @@
 // at the seat, with haze, smoke, moving lights, lasers and sparks; the cabinet itself hovers, shakes and turns over.
 //   update(dt, …) every frame   cue(name, data) news from the rules (game.js: orbit, win, round, over, roll, swallow, …)
 //   pose(rec) how the cabinet stands   quake(camera) shakes the eye while a frame is drawn   on: the player can switch it all off (X)
+import { standing, stepAside } from './aside.js';
 import * as THREE from 'three';
 import { Haze, BEAMS, GLOWS } from './haze.js';
 import { makeSmoke } from './smoke.js';
@@ -11,7 +12,13 @@ import voidScene from './void.js';
 import harpScene from './harp.js';
 import forgeScene from './forge.js';
 import scaleScene from './scale.js';
-export const SCENES = { void: voidScene, harp: harpScene, forge: forgeScene, scale: scaleScene };
+import meadowScene from './meadow.js';
+import athanorScene from './athanor.js';
+import loungeScene from './lounge.js';
+import summitScene from './summit.js';
+import glacierScene from './glacier.js';
+import squareScene from './square.js';
+export const SCENES = { void: voidScene, harp: harpScene, forge: forgeScene, scale: scaleScene, meadow: meadowScene, athanor: athanorScene, lounge: loungeScene, summit: summitScene, glacier: glacierScene, square: squareScene };
 const PIVOT = -10, TAU = Math.PI * 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), calm = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const HEADS = [{ x: -86, y: 46, z: -44 }, { x: -58, y: 46, z: -44 }, { x: -33, y: 46, z: -44 }, { x: 33, y: 46, z: -44 }, { x: 58, y: 46, z: -44 }, { x: 86, y: 46, z: -44 }, { x: -76, y: -50, z: -40, up: 1 }, { x: 76, y: -50, z: -40, up: 1 }];
 
@@ -37,7 +44,7 @@ export function makeShow({ scene, camera, renderer, depth, envs, roomEnv }) {
   const pull = (s, dt) => { if (!S.pullSparks) return; v.subVectors(S.pullAt, s.p); const d = v.length() || 1; s.v.addScaledVector(v, S.pullSparks * dt / d); if (Math.abs(s.p.x) < 28 && s.p.z < 4) s.life = 0; }; // (what reaches the cabinet is gone)
   const make = model => {
     const o = SCENES[model.manifest.show.scene]({ env: envs.modern, pal: model.pal, model, show: model.manifest.show, S }); if (o.under) { o.under.matrixAutoUpdate = false; o.root.add(o.under); } o.root.traverse(q => { for (const w of [q.material].flat()) if (w) w.fog = false; if (q.isMesh) q.castShadow = q.receiveShadow = false; });
-    built.set(model.id, Object.assign(o, { id: model.id, room: o.reflect ? roomEnv(o.reflect) : null })); return o;
+    built.set(model.id, Object.assign(o, { id: model.id, room: o.reflect ? roomEnv(o.reflect) : null, aside: o.stepAside ? standing(o.root, o.under) : null })); return o;
   };
   const api = {
     haze, S, mirror, roomNow: () => now?.room, on: true, room, get power() { return power; }, get stand() { return stand; }, wide: 0, get plinth() { return now?.plinth ?? true; }, calm,
@@ -60,7 +67,7 @@ export function makeShow({ scene, camera, renderer, depth, envs, roomEnv }) {
       m.makeRotationZ(stand.angle).setPosition(stand.x - (-stand.s * mid), stand.y + mid - stand.c * mid, -17 * far);
       const mx = stand.x + stand.s * (mid - PIVOT), my = stand.y + mid - stand.c * (mid - PIVOT); // where the cabinet's own middle is now, for the smoke
       jolt = Math.max(0, jolt); joltT = Math.max(0, joltT - dt / (S.joltFor || 1)); glows = beams = 0; mirror.show(now?.room, power * power, now?.shine ?? 1); if (power <= 0) { smoke.puffs = 0; return; }
-      S.pullSparks = 0; now?.lights(S); now?.update(dt, S); if (now?.under) { now.under.matrix.copy(m); now.under.matrixWorldNeedsUpdate = true; }
+      S.pullSparks = 0; now?.lights(S); now?.update(dt, S); if (now?.aside) stepAside(now.aside, camera.position, dt); if (now?.under) { now.under.matrix.copy(m); now.under.matrixWorldNeedsUpdate = true; }
       rig.flares(camera.position); sparks.update(dt, time, pull); ribbons.uniforms.tall.value = renderer.domElement.height; ribbons.done(time);
       for (const q of [u, haze.lay]) { q.t.value = time % 600; q.power.value = power; q.cab.value.set(stand.c, stand.s, mx, my); } u.glows.value = glows; u.beams.value = beams;
       smoke.step(dt, { c: stand.c, s: stand.s, x: mx, y: my }, sim && !calm.matches ? sim.turnV * 1.15 : 0); u.tDye.value = haze.lay.tDye.value = smoke.texture;

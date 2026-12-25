@@ -9,15 +9,15 @@ export const MODELS = {}, ORDER = [];
 // what starts a jackpot: a draw on the screen, drums, digits or clock (lcd, drum, mech, clock), a full set of cards (collect), the V hole of
 // a bowl (bowl), a V under flapping wings (hane), a pocket that is hard to reach (vslot), lines of filled holes (lineup), a race (derby),
 // or, on machines that could not be built: enough balls circling a black hole at once (orbit)
-const KINDS = ['lcd', 'drum', 'mech', 'clock', 'collect', 'bowl', 'hane', 'vslot', 'lineup', 'derby', 'orbit', 'tune', 'forge', 'sizes'];
+const KINDS = ['lcd', 'drum', 'mech', 'clock', 'collect', 'bowl', 'hane', 'vslot', 'lineup', 'derby', 'orbit', 'tune', 'forge', 'sizes', 'rewind', 'collide', 'bounty', 'aura', 'grow', 'liberty'];
 const RULE_DEFAULTS = { odds: 99, support: 0, st: 0, kakuhenShare: 0, rounds: 3, perRound: 10, payRound: 15, roundTime: 30, wingOpen: 3, flapOpen: 0.45, flapGap: 0.35, flapRound: 18, payCatch: 0 };
 
 const isNum = v => typeof v === 'number' && Number.isFinite(v), within = (v, lo, hi) => isNum(v) && v >= lo && v <= hi;
 const SCREEN = { lcd: ['lcd', 'screen'], drum: ['lcd', 'frame for the drums'], mech: ['digits', 'digit window'], clock: ['clock', 'clock'] }; // the element that shows each kind's draw
-const ROLES = { sensor: ['prize', 'bin'], pocket: ['start', 'prize', 'side', 'jackpot', 'anvil', 'bin'], tulip: ['tulip', 'denchu'], gate: ['gate', 'charge', 'bellows'], popper: ['charge'] };
+const ROLES = { sensor: ['prize', 'bin', 'crest'], pocket: ['start', 'prize', 'side', 'jackpot', 'anvil', 'bin', 'crest'], tulip: ['tulip', 'denchu'], gate: ['gate', 'charge', 'bellows', 'wind', 'chill', 'conscience'], popper: ['charge'], ship: ['bounty'] };
 const COUNT = { notches: [3, 12], blades: [1, 12], rows: [1, 9], cols: [1, 9], holes: [1, 9], scale: [0.3, 1.5] }; // element settings that are counts or factors
 const NEEDS = { hex: ['x0', 'x1', 'y0', 'y1', 'dx', 'dy'], column: ['x', 'y0', 'y1', 'step'], sweep: ['cx', 'cy', 'r', 'a0', 'a1', 'step'], arc: ['cx', 'cy', 'r', 'a0', 'a1'], line: ['x0', 'y0', 'x1', 'y1'], pins: [], block: ['x', 'y', 'dx', 'dy', 'rows', 'cols'] };
-const RANGE = { odds: [1, 1e5], oddsHigh: [1, 1e5], support: [0, 1e4], st: [0, 1e4], kakuhenShare: [0, 1], rounds: [1, 50], perRound: [1, 99], payRound: [0, 999], roundTime: [0.5, 300], wingOpen: [0.1, 120], gateChance: [0, 1], payCatch: [0, 999], flapRound: [1, 99], flapOpen: [0.05, 9], flapGap: [0.05, 9], hours: [2, 60], miniChance: [0, 1], prize: [1, 5000], misses: [1, 999], jackpotLines: [1, 20], laps: [1, 99], need: [1, 50], reach: [1, 18] };
+const RANGE = { odds: [1, 1e5], oddsHigh: [1, 1e5], support: [0, 1e4], st: [0, 1e4], kakuhenShare: [0, 1], rounds: [1, 50], perRound: [1, 99], payRound: [0, 999], roundTime: [0.5, 300], wingOpen: [0.1, 120], gateChance: [0, 1], payCatch: [0, 999], flapRound: [1, 99], flapOpen: [0.05, 9], flapGap: [0.05, 9], hours: [2, 60], miniChance: [0, 1], prize: [1, 5000], misses: [1, 999], jackpotLines: [1, 20], laps: [1, 99], need: [1, 50], reach: [1, 18], wind: [1, 99], back: [0.5, 8], loop: [0.5, 8], split: [1, 4], echo: [1, 10], rate: [0.5, 6], paySmash: [0, 999], hold: [0.5, 60], boost: [0.1, 10], wakeBig: [1, 99], drop: [1, 12], sprout: [0, 9], fall: [0.2, 9], copies: [0, 6], assemble: [2, 6], petition: [5, 2000], redress: [0, 99], payAssemble: [0, 99], payToll: [0, 9] };
 // how many nails a run would place: checked before any is, as a spacing of nothing never ends
 function nailCount(n) {
   const deg = Math.PI / 180, long = (d, step) => d / step + 1;
@@ -25,7 +25,7 @@ function nailCount(n) {
   if (n.type === 'arc') return long(Math.abs(n.a1 - n.a0) * deg * n.r, n.gap ?? 0.8); if (n.type === 'line') return n.n ?? long(Math.hypot(n.x1 - n.x0, n.y1 - n.y0), n.gap ?? 0.8); return n.type === 'block' ? n.rows * n.cols : n.at.length;
 }
 
-const SCENES = ['void', 'harp', 'forge', 'scale']; // what can happen in the room round a machine (src/show/)
+const SCENES = ['void', 'harp', 'forge', 'scale', 'meadow', 'athanor', 'lounge', 'summit', 'glacier', 'square']; // what can happen in the room round a machine (src/show/)
 // Every problem found in a manifest, as plain sentences. `files` (optional) = names of the files in the pack.
 export function checkManifest(m, files) {
   if (!m || typeof m !== 'object') return ['machine.json is not an object'];
@@ -92,6 +92,12 @@ function inspect(m, files, bad, need) {
     need(Array.isArray(R.acts) && R.acts.length === R.rounds && R.acts.every(a => kinds.includes(a.to) && num(a.perRound)) && E.some(e => e.type === 'changer' && e.id === 'nozzle'), 'rules.acts must say for each round what every shot turns into (to, split) and how many balls fill it (perRound); the board needs a changer with the id "nozzle"');
   }
   else if (R.kind === 'tune') { const n = E.filter(e => e.type === 'string').map(e => e.n); need(n.length > 2 && num(R.perRound) && num(R.payRound) && num(R.linePay) && num(R.rest) && num(R.bpm), 'rules.kind "tune" needs string elements numbered n and the numbers perRound and payRound (notes in a jackpot and what each pays), linePay, bpm and rest (part of the time from shot to shot before the next note)'); need(Array.isArray(R.tune) && R.tune.length > 0 && R.tune.every(l => Array.isArray(l) && l.length > 0 && l.every(k => n.includes(k))), 'rules.tune must be lines of string numbers: [[0, 2, 4], [3, 1]]'); }
+  else if (R.kind === 'rewind') need(roles.includes('wind') && roles.includes('attacker') && num(R.wind) && num(R.back) && num(R.need) && b.matter?.echo, 'rules.kind "rewind" needs gates with the role wind, an attacker, a kind of board.matter called "echo" and the numbers wind (passes that wind the spring), back (seconds that time runs back) and need (echoes in pockets for the jackpot)');
+  else if (R.kind === 'collide') { const ring = part('ring'); need(ring && roles.includes('attacker') && num(R.need) && num(R.hold) && Array.isArray(ring.to) && ring.to.length > 0 && ring.to.every(k => b.matter?.[k]), 'rules.kind "collide" needs a ring element whose `to` names kinds of board.matter, an attacker and the numbers need (smashes for the jackpot) and hold (seconds a ball waits in the ring)'); }
+  else if (R.kind === 'bounty') need(roles.includes('bounty') && roles.includes('attacker') && num(R.need) && Array.isArray(R.bounties) && R.bounties.length > 0 && R.bounties.every(num), 'rules.kind "bounty" needs a ship element, an attacker, need (catches for the jackpot) and bounties (what the 1st, 2nd … catch pays)');
+  else if (R.kind === 'aura') need(part('beacon') && roles.includes('crest') && roles.includes('attacker') && num(R.need), 'rules.kind "aura" needs a beacon element (it has its own shaft and crest), an attacker and need (woken balls for the jackpot)');
+  else if (R.kind === 'grow') need(part('seed') && roles.includes('attacker'), 'rules.kind "grow" needs a seed element (the crystal) and an attacker');
+  else if (R.kind === 'liberty') need(part('greatbell') && part('commons') && part('press') && roles.includes('conscience') && roles.includes('attacker') && R.petition > 0, 'rules.kind "liberty" needs a greatbell, a commons, a press, a gate with role "conscience", an attacker and rules.petition (how many sign)');
   else if (R.kind === 'hane') need(part('hane'), 'rules.kind "hane" needs a hane element (the wings) on the board');
   else if (R.kind === 'lineup') { need(part('holes'), 'rules.kind "lineup" needs a holes element'); need(Array.isArray(R.linePays) && R.linePays.length > 0 && R.linePays.every(num) && num(R.misses) && num(R.jackpotLines) && num(R.prize), 'rules.kind "lineup" needs linePays (balls for the 1st, 2nd … line), misses, jackpotLines and prize'); }
   else if (R.kind === 'derby') { const run = part('track')?.runners || []; need(run.length > 1 && run.every(r => num(r.prize)), 'rules.kind "derby" needs a track element with at least two runners, each with a prize'); need(num(R.laps), 'rules.laps (steps to win) is required'); run.forEach((r, i) => need(Object.values(L.meta).some(m => m.runner === i), `no pocket moves runner ${i}`)); }

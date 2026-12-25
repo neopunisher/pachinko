@@ -387,6 +387,83 @@ const ELEMENTS = {
     const w = e.w ?? 4, h = e.h ?? 1.6, id = e.id ?? 'ice', { x, y } = e, roof = e.roof ?? 0.3, top = h / 2 + w / 2 * roof, o = { group: id, e: 0.2, mu: 0.02, r: 0.08 }; b.poly([[x - w / 2, y - h / 2], [x - w / 2, y + h / 2], [x, y + top], [x + w / 2, y + h / 2], [x + w / 2, y - h / 2], [x - w / 2, y - h / 2]], o);
     b.sensor({ id, kind: 'warm', x, y: y + w / 4 * roof, hw: w / 2 + 0.75, hh: h / 2 + 0.75 + w / 4 * roof, roof, top: top + 0.75 - w / 4 * roof }, { role: 'ice', hp: e.hp ?? 4 }); b.decor.push(clean({ type: 'ice', id, x, y, w, h, roof, hp: e.hp ?? 4, style: e.style })); if (e.keepOut !== false) b.zone(rect(x, y + (top - h / 2) / 2 + 0.6, w / 2 + 0.8, h / 2 + (top - h / 2) / 2 + 0.95));
   },
+  // ---- machines that no hall has, second series
+  // A round dais with a pipe on its rim (rules.kind "collide"). A ball that drops into one of its two mouths rides round it, the left one against the clock
+  // and the right one with it, faster with every lap. Two that meet head-on are gone in a spray of small pieces (to: what they are made of, from board.matter);
+  // one that meets nobody for `hold` seconds is let out at the foot
+  ring(b, e) {
+    const { x, y } = e, id = e.id ?? 'ring', r = e.r ?? 6, wall = r + 0.85, hw = e.hw ?? 0.72, f = e.funnel ?? 0.7, drop = e.drop ?? 0.6, gap = e.gap ?? 0.1, inA = []; // gap: how far the mouths stand off the wall. What rolls off the ring falls between
+    b.circs.push({ x, y, r: wall, e: e.e ?? 0.3, mu: 0.05, deco: true, plain: true }); b.poly([[x - 0.9, y + wall - 0.07], [x, y + wall + 0.55], [x + 0.9, y + wall - 0.07]], { e: 0.3 }); // a ridge on its crown: nothing balances on top of it
+    for (const k of [-1, 1]) {
+      const mx = x + k * (wall + hw + gap), my = y + drop, mid = id + (k < 0 ? 'L' : 'R'); inA.push(Math.atan2(my - y, mx - x));
+      b.poly([[mx + k * (hw + f), my + 1.3], [mx + k * hw, my + 0.2], [mx + k * hw, my - 0.9]], { e: 0.3 }); b.line(mx - k * hw, my + 0.2, mx - k * hw, my - 0.9, { e: 0.3 });
+      b.line(mx + k * (hw + (e.wide ?? 2.6)), my + 3.1, mx + k * hw, my + 0.2, { group: id + 'Wings', enabled: false }); // in a jackpot the mouths open wide
+      b.sensor({ id: mid, kind: 'pocket', x: mx, y: my - 0.3, hw: hw - 0.1, hh: 0.5 }, clean({ role: 'inject', of: id, dir: -k, pay: e.pay ?? 0 })); b.zone(rect(mx + k * 0.6, my + 0.9, hw + f + 1.5, 2.4));
+    }
+    b.field({ id, kind: 'ring', x, y, r, wall, inA, v0: e.v0 ?? 34, v1: e.v1 ?? 150, gain: e.gain ?? 26, grip: e.grip ?? 14, hold: e.hold ?? 6, out: e.out ?? 42, ox: 0, oy: -1, spray: e.spray ?? 5, sprayBig: e.sprayBig ?? e.spray ?? 5, curl: e.curl ?? 5, to: e.to ?? [], auto: false, autoT: e.autoT ?? 1.1 });
+    b.meta[id + 'Out'] = { role: 'ringOut', of: id }; b.decor.push(clean({ type: 'ring', id, x, y, r, wall, hw, drop, gap, lamps: e.lamps, style: e.style })); b.zone(disc(x, y, wall + 1.25));
+  },
+  // a planet: it pulls at what flies by (pull: how hard, reach: how far) and balls bounce off its ground. A ball swings round it and leaves another way than it came
+  planet(b, e) {
+    const { x, y } = e, r = e.r ?? 1.6, reach = e.reach ?? r + 5, id = e.id ?? `planet${b.fields.length}`;
+    b.circs.push({ x, y, r, e: e.e ?? 0.6, mu: 0.05, deco: true, plain: true }); b.field({ id, kind: 'mass', x, y, r: reach, gm: (e.pull ?? 7) * 1000, k: 1, core: r + 0.55 });
+    b.decor.push(clean({ type: 'planet', id, x, y, r, reach, color: e.color, rings: e.rings, look: e.look, style: e.style })); b.zone(disc(x, y, e.clear ?? r + 1.3));
+  },
+  // a pull without a body, switched on by the rules while the jackpot door stands open: it draws what falls past towards its middle
+  lens(b, e) { const id = e.id ?? 'lens', r = e.r ?? 7; b.field({ id, kind: 'mass', x: e.x, y: e.y, r, gm: (e.pull ?? 9) * 1000, k: 1, core: e.core ?? 2, on: false, lens: true }); b.decor.push(clean({ type: 'lens', id, x: e.x, y: e.y, r, color: e.color, style: e.style })); },
+  // a ship that goes round (x, y) at `orbit` cm, once in `period` seconds (below 0: the other way), hold upward: what drops into the hold is caught
+  ship(b, e) {
+    const { x, y } = e, id = e.id ?? 'ship', hw = e.hw ?? 0.8, f = e.funnel ?? 0.55, R = e.orbit ?? 4.4;
+    b.mover({ id: id + 'Hull', drive: 'orbit', x, y, R, period: e.period ?? 6, phase: (e.phase ?? 0) * D2R, segs: [{ ax: -hw - f, ay: 1.2, bx: -hw, by: 0.2, r: 0.1, e: 0.25 }, { ax: hw + f, ay: 1.2, bx: hw, by: 0.2, r: 0.1, e: 0.25 }, { ax: -hw, ay: 0.2, bx: -hw, by: -0.85, r: 0.1, e: 0.2 }, { ax: hw, ay: 0.2, bx: hw, by: -0.85, r: 0.1, e: 0.2 }, { ax: -hw, ay: -0.85, bx: 0, by: -1.25, r: 0.1, e: 0.2 }, { ax: 0, ay: -1.25, bx: hw, by: -0.85, r: 0.1, e: 0.2 }] });
+    b.sensor({ id, kind: 'pocket', m: id + 'Hull', x: 0, y: -0.2, hw: hw - 0.08, hh: 0.45 }, clean({ role: e.role ?? 'bounty', pay: e.pay ?? 0 }));
+    b.decor.push(clean({ type: 'ship', id, x, y, hw, funnel: f, orbit: R, period: e.period ?? 6, color: e.color, style: e.style })); b.zone((u, v) => Math.abs(Math.hypot(u - x, v - y) - R) < hw + f + 1.55);
+  },
+  // where balls that have woken fly to, and come down (rules.kind "aura"): one that has struck `wake` nails leaves the board and flies here. floor: below this it is too late
+  // Under it a shaft that is shut all round (shaft: how long): only what flies gets in, and is counted there
+  beacon(b, e) {
+    const id = e.id ?? 'beacon', { x, y } = e, hw = e.hw ?? 1.45, top = y + 1.7, foot = y - (e.shaft ?? 7); b.field({ id, kind: 'home', x, y, need: e.wake ?? 12, live: true, grip: e.grip ?? 10, v: e.v ?? 70, spread: e.spread ?? 6, floor: e.floor ?? -15.5 }); // v: how fast a woken ball flies
+    b.poly([[x - hw, top], [x, top + 0.9], [x + hw, top]], { e: 0.3, hidden: true }); b.poly([[x - hw, top], [x - hw, foot], [x + hw, foot], [x + hw, top]], { e: 0.2, hidden: true });
+    b.sensor({ id: id + 'Crest', kind: 'pocket', x, y: y - 1.3, hw: hw - 0.1, hh: 0.5 }, { role: 'crest', pay: e.pay ?? 0 });
+    b.meta[id + 'Up'] = { role: 'wake', of: id }; b.meta[id + 'In'] = { role: 'land', of: id }; b.decor.push(clean({ type: 'beacon', id, x, y, hw, top, foot, color: e.color, style: e.style })); b.zone(rect(x, (top + foot) / 2 + 0.45, hw + 1.5, (top - foot) / 2 + 1.95));
+  },
+  // the dial of a spell, flat in the board (rules.kind "rewind"): it shows how far the spring is wound and the memories so far
+  dial(b, e) { const r = e.r ?? 2.6; b.decor.push(clean({ type: 'dial', x: e.x, y: e.y, r, style: e.style })); b.zone(disc(e.x, e.y, r + 0.3)); },
+  // A great bell on a pin (rules.kind "liberty"): balls set it swinging, and when it swings out past `toll` degrees it rings. Its sound is a ring that
+  // runs over the board at `speed` and pushes every ball it meets (kick), as far as `reach`. inertia: how hard it is to move. size: 1 is 4.6 long
+  greatbell(b, e) {
+    const id = e.id ?? 'bell', { x, y } = e, s = e.size ?? 1, len = 4.6 * s, hw = 2.3 * s, sh = 1.1 * s, top = 0.55 * s, neck = 1.3 * s;
+    b.swing = { id, x, y, len, far: Math.hypot(hw, len) + 0.3, I: e.inertia ?? 380, k: e.k ?? 15, damp: e.damp ?? 0.35, e: 0.35, toll: (e.toll ?? 11) * D2R, max: 0.85, drive: e.drive ?? 9, c: e.speed ?? 55, kick: e.kick ?? 50, reach: e.reach ?? 26,
+      segs: [[-sh, -neck, 0, -top], [0, -top, sh, -neck], [-sh, -neck, -hw, -len], [sh, -neck, hw, -len], [-hw, -len, hw, -len]].map(([ax, ay, bx, by]) => ({ ax, ay, bx, by, r: 0.22 })) };
+    b.meta[id] = { role: 'toll' }; b.decor.push(clean({ type: 'greatbell', id, x, y, len, hw, sh, top, neck, reach: e.reach ?? 26, style: e.style })); b.zone((u, v) => Math.hypot(u - x, v - y) < Math.hypot(hw, len) + 1.3 && v < y + 2.2);
+  },
+  // the green where balls assemble (rules.kind "liberty"): a tray that keeps what comes in until `need` stand there. Then they go on together, from under it
+  commons(b, e) {
+    const id = e.id ?? 'commons', { x, y } = e, hw = e.hw ?? 1.9, f = e.funnel ?? 0.6;
+    b.poly([[x - hw - f, y + 1.3], [x - hw, y + 0.3], [x - hw, y - 0.9]], { e: 0.25 }); b.poly([[x + hw + f, y + 1.3], [x + hw, y + 0.3], [x + hw, y - 0.9]], { e: 0.25 });
+    b.sensor({ id, kind: 'pocket', x, y: y - 0.25, hw: hw - 0.1, hh: 0.5 }, clean({ role: 'assemble', pay: e.pay ?? 0, ox: x, oy: y - 1.9 }));
+    b.decor.push(clean({ type: 'commons', id, x, y, hw, need: e.need ?? 3, style: e.style })); b.zone(rect(x, y - 0.9, hw + f + 1.4, 3.4));
+  },
+  // the press (rules.kind "liberty"): a ball that goes in is printed, and its copies come out below as sheets
+  press(b, e) {
+    const id = e.id ?? 'press', { x, y } = e, hw = e.hw ?? 0.8, f = e.funnel ?? 0.6;
+    b.poly([[x - hw - f, y + 1.3], [x - hw, y + 0.3], [x - hw, y - 0.9]], { e: 0.25 }); b.poly([[x + hw + f, y + 1.3], [x + hw, y + 0.3], [x + hw, y - 0.9]], { e: 0.25 });
+    b.sensor({ id, kind: 'pocket', x, y: y - 0.25, hw: hw - 0.1, hh: 0.5 }, clean({ role: 'press', pay: e.pay ?? 0, ox: x, oy: y - 1.9 }));
+    b.decor.push(clean({ type: 'press', id, x, y, hw, style: e.style })); b.zone(rect(x, y - 0.9, hw + f + 1.5, 3.4));
+  },
+  // the petition, flat in the board: it fills with names (rules.kind "liberty")
+  scroll(b, e) { const w = e.w ?? 6, h = e.h ?? 3.2; b.decor.push(clean({ type: 'scroll', x: e.x, y: e.y, w, h, style: e.style })); b.zone(rect(e.x, e.y, w / 2 + 0.3, h / 2 + 0.3)); },
+  // five lamps for five freedoms, flat in the board on an arc round x, y (r, and the angles of the first and the last in degrees)
+  freedoms(b, e) { const r = e.r ?? 9, a0 = (e.a0 ?? 150) * D2R, a1 = (e.a1 ?? 30) * D2R, pts = [0, 1, 2, 3, 4].map(i => { const a = a0 + (a1 - a0) * i / 4; return [e.x + Math.cos(a) * r, e.y + Math.sin(a) * r]; }); b.decor.push({ type: 'freedoms', pts, r: e.lamp ?? 0.95 }); for (const [u, v] of pts) b.zone(disc(u, v, (e.lamp ?? 0.95) + 0.25)); },
+  // a row of `of` lamps in the board that the rules light one by one (signal: the name of what they count)
+  tally(b, e) { b.decor.push(clean({ type: 'tally', x: e.x, y: e.y, of: e.of ?? 8, dx: e.dx ?? 1.15, signal: e.signal ?? 'caught', color: e.color })); b.zone(rect(e.x, e.y, ((e.of ?? 8) * (e.dx ?? 1.15)) / 2 + 0.2, 0.75)); },
+  // the seed of a crystal (rules.kind "grow"): a ball that touches it freezes to it, and the next one to that one. It may grow w wide and h high above the seed;
+  // line: the height above the seed that it has to reach · stick: how often a ball that only strikes it stays (one that comes to rest on it always does)
+  seed(b, e) {
+    const { x, y } = e, id = e.id ?? 'crystal', r = e.r ?? 0.9, w = e.w ?? 16, h = e.h ?? 24, line = y + (e.line ?? h - 2);
+    b.circs.push({ x, y, r, e: 0.3, mu: 0.3, deco: true, plain: true, sticky: true }); b.poly([[x - 0.5, y - r + 0.1], [x, y - r - 2.2], [x + 0.5, y - r + 0.1]], { e: 0.3, hidden: true });
+    b.grow = { id, x0: x - w / 2, x1: x + w / 2, y0: y - r * 0.4, y1: y + h, line, stick: e.stick ?? 0.5, max: e.max ?? 240, seed: { x, y, r } }; b.meta[id] = { role: 'freeze', pay: e.pay ?? 0 };
+    b.decor.push(clean({ type: 'seed', id, x, y, r, w, h, line, style: e.style })); b.zone(rect(x, y + h / 2 - 1.2, w / 2 + 1.9, h / 2 + 3.1));
+  },
   // jewel dome lamp: lights with the machine's mood (pure decoration unless `solid`)
   dome(b, e) {
     const r = e.r ?? 1.6; b.decor.push(clean({ type: 'dome', x: e.x, y: e.y, r, color: e.color, id: e.id }));
@@ -436,12 +513,12 @@ export function buildLayout(board, physics = {}) {
   for (const e of board.elements || []) { const fn = ELEMENTS[e.type]; if (!fn) throw new Error('unknown board element type: ' + e.type); fn(b, e, frame); }
   for (const n of board.nails || []) { const fn = NAILS[n.type]; if (!fn) throw new Error('unknown nail type: ' + n.type); fn(b, n, frame); }
   for (const p of b.posts) p(); for (const q of b.sensors) if (q.kind === 'change') { if (q.to !== undefined) q.to = made(q.to); if (q.from !== undefined) q.from = made(q.from); } else if (q.kind === 'portal' && !b.sensors.some(o => o.kind === 'portal' && o.id === q.to)) throw new Error(`portal "${q.id}" leads to "${q.to}", which is not a portal`);
-  if (stuff?.some(m => m.pop)) b.meta.pop = { role: 'pop' };
+  if (stuff?.some(m => m.pop)) b.meta.pop = { role: 'pop' }; for (const q of b.fields) if (q.to) q.to = q.to.map(made);
   const shedded = shed(b, { segs: b.segs, circs: b.circs, sensors: b.sensors, outY: frame.outY, matter: stuff });
   // physics overrides: bounce / grip of nails and walls
   const pn = physics.nail, pw = physics.wall;
   if (pn) for (const c of b.circs) if (!c.deco) { if (pn.e !== undefined) c.e = pn.e; if (pn.mu !== undefined) c.mu = pn.mu; }
   if (pw) for (const s of b.segs) { if (pw.e !== undefined && s.e === undefined) s.e = pw.e; if (pw.mu !== undefined) s.mu = pw.mu; }
-  return { segs: b.segs, circs: b.circs, windmills: b.windmills, movers: b.movers, sensors: b.sensors, decor: b.decor, meta: b.meta, gravity: g, shed: shedded, ...(b.fields.length ? { fields: b.fields } : {}), ...(stuff ? { matter: stuff } : {}), ...(board.sizes ? { sizes: board.sizes.map(made) } : {}), ...(physics.cool !== undefined ? { cool: physics.cool } : {}), ...frame };
+  return { segs: b.segs, circs: b.circs, windmills: b.windmills, movers: b.movers, sensors: b.sensors, decor: b.decor, meta: b.meta, gravity: g, shed: shedded, ...(b.fields.length ? { fields: b.fields } : {}), ...(stuff ? { matter: stuff } : {}), ...(board.sizes ? { sizes: board.sizes.map(made) } : {}), ...(physics.cool !== undefined ? { cool: physics.cool } : {}), ...(b.grow ? { grow: b.grow } : {}), ...(b.swing ? { swing: b.swing } : {}), ...(board.glow ? { glow: board.glow } : {}), ...frame };
 }
 export const ELEMENT_TYPES = Object.keys(ELEMENTS), NAIL_TYPES = Object.keys(NAILS), FRAME_TYPES = Object.keys(FRAMES);

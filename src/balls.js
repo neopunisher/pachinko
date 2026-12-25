@@ -13,9 +13,9 @@ const LOOKS = { steel: '#ffffff', lead: '#59606e', gold: '#ffc95e', copper: '#ff
 // hot steel: dull red from about a quarter of the heat, yellow-white at the most
 function glowing(m) {
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float heat; varying float vHeat;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeat = heat;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHeat;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat hot = smoothstep( 0.12, 1.0, vHeat ); totalEmissiveRadiance += vec3( 1.9, 0.9 * hot * hot + 0.05, 0.34 * hot * hot * hot ) * hot * 1.15; diffuseColor.rgb *= 1.0 - 0.7 * hot;');
-  }; return m;
+    s.uniforms.aura = m.userData.aura; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float heat; varying float vHeat;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeat = heat;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHeat; uniform vec3 aura;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat hot = smoothstep( 0.12, 1.0, vHeat ); totalEmissiveRadiance += ( aura.r + aura.g + aura.b > 0.0 ? aura * ( 0.25 + 1.5 * hot * hot ) : vec3( 1.9, 0.9 * hot * hot + 0.05, 0.34 * hot * hot * hot ) ) * hot * 1.15; diffuseColor.rgb *= 1.0 - 0.7 * hot;');
+  }; m.userData.aura = { value: new THREE.Color(0, 0, 0) }; return m; // aura: on a board that has one, heat is not fire but this colour
 }
 // a soap bubble: clear in the middle, bright at the rim, with bands of colour where the film is thicker
 const film = () => {
@@ -54,9 +54,9 @@ export function makeBallView() {
     // sitting down: the tray is as it was, nothing falls
     reset(player, slots) { notes.clear(); lying = Math.min(player.tray, slots.length, IN_TRAY); falling = []; feed = 1; kick = 0; },
     update(dt, sim, player, api, onLand) {
-      notes.update(dt); const L = api.layout.launch, C = play.instanceColor.array, odd = sim.odd; let n = 0, b = 0, dyed = false, waiting = player.tray >= 1;
+      notes.update(dt); const L = api.layout.launch, C = play.instanceColor.array, odd = sim.odd; if (api.layout.glow) steel.userData.aura.value.set(api.layout.glow); else steel.userData.aura.value.setRGB(0, 0, 0); let n = 0, b = 0, dyed = false, waiting = player.tray >= 1;
       for (let i = 0; i < sim.n && n < IN_PLAY; i++) { // rolling: the ball turns as it travels, so its scratches and highlights move
-        const x = sim.x[i], y = sim.y[i], r = sim.br[i], k = 1 / r, s = r / BALL_R, z = 0.07 + r, look = odd ? sim.matter[sim.form[i]].look ?? 'steel' : 'steel';
+        const x = sim.x[i], y = sim.y[i], r = sim.br[i], k = 1 / r, s = r / BALL_R, fl = sim.fly[i], z = 0.07 + r + (fl ? 0.46 * Math.min(1, (Math.abs(fl) - 1) * 7 + 0.25) : 0), look = odd ? sim.matter[sim.form[i]].look ?? 'steel' : 'steel';
         if (look === 'bubble') { if (b < 160) put(bubbles, b++, x, y, z, 0, 0, sim.rot[i] * 0.2, s, 0.05 * Math.sin(sim.time * 9 + i * 2) + jolt(sim.made[i])); continue; }
         put(play, n, x, y, z, -y * k, x * k, sim.rot[i], s, odd && sim.made[i] < 0.5 ? jolt(sim.made[i]) : 0); if (hot.array[n] !== sim.heat[i]) { hot.array[n] = sim.heat[i]; hot.needsUpdate = true; } tint.set(LOOKS[look] ?? look); if (C[n * 3] !== tint.r || C[n * 3 + 1] !== tint.g || C[n * 3 + 2] !== tint.b) { tint.toArray(C, n * 3); dyed = true; }
         m4.compose(p.set(x + 0.12 * s, y - 0.16 * s, 0.04), q0, s === 1 ? one : sz.setScalar(s)); under.setMatrixAt(n++, m4);

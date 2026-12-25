@@ -6,7 +6,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { BALL_R } from './physics.js';
 import { boardCanvas, tex, mkCanvas, fineWood, ballRough, glassDirt, glassSheen, radialTex, BPX, bx, by } from './art.js';
 import { GIMMICKS, pathCurve } from './gimmicks.js';
-import { ODD } from './odd.js';
+import { ODD } from './odd.js'; import { ODD2 } from './odd2.js';
 import { PARTS, rails, nailGeo } from './parts.js';
 import { buildCabinet, buildFascia, buildHandle } from './cabinet.js';
 import { skin, tile, tileTextures, fromPrint, layOut, spun, drawn, moulding, bleed, field, blur, normalTex, coarse, alike } from './relief.js';
@@ -138,7 +138,7 @@ export function buildMachine(model, layout, env = null) {
   pins.forEach((p, i) => { tmp.makeTranslation(p.x, p.y, 0); pinMesh.setMatrixAt(i, tmp); }); group.add(pinMesh);
   const pinAt = new Map(pins.map((p, i) => [p.x + ',' + p.y, i])), shiver = new Map(), axis = new THREE.Vector3(); // struck nails: index → { x, y direction, a amount, t }
   // ---- everything else on the board
-  const parts = []; for (const d of layout.decor) { const q = PARTS[d.type]?.(d, ctx); if (q?.display) display = q.display; const g = (GIMMICKS[d.type] ?? ODD[d.type])?.(d, ctx); if (g) parts.push(g); }
+  const parts = []; for (const d of layout.decor) { const q = PARTS[d.type]?.(d, ctx); if (q?.display) display = q.display; const g = (GIMMICKS[d.type] ?? ODD[d.type] ?? ODD2[d.type])?.(d, ctx); if (g) parts.push(g); }
 
   // ---- shooter striker
   const sp = layout.launch;

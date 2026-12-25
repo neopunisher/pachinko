@@ -1,0 +1,258 @@
+{
+ "format": "pachinko-pack/1",
+ "era": "modern",
+ "id": "liberty",
+ "name": "FIVE FREEDOMS 2276",
+ "maker": "COMMON SENSE & CO.",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "CONGRESS SHALL MAKE NO LAW",
+ "palette": {
+  "a": "#ffd76a",
+  "b": "#ff4d4d",
+  "c": "#5aa8ff",
+  "bg1": "#14224a",
+  "bg2": "#060a18",
+  "led": [
+   "#ff4d4d",
+   "#ffffff",
+   "#5aa8ff",
+   "#ffd76a"
+  ]
+ },
+ "style": {
+  "cabinet": "#f4efe2",
+  "handle": "#b3262b",
+  "tray": "#1f3a7a"
+ },
+ "story": {
+  "premise": "Five hundred years on, the bell is still cracked and still loud. Nobody on this board needs a licence to speak, print, pray, gather or complain, and the management would like it noted that the complaints are read. What is lit here stays lit: there is no rule for putting a freedom out.",
+  "howto": "Light five freedoms · RELIGION: pass a conscience gate · SPEECH: ring the bell; its sound pushes every ball · PRESS: the press prints one ball into two · ASSEMBLY: three balls on the green leave together · PETITION: 200 lost balls sign it and 12 come back · all five → jackpot: the bell never stops and the door pays 6 a ball",
+  "cast": [
+   {
+    "name": "The printer",
+    "role": "sets type faster than anyone can object"
+   },
+   {
+    "name": "The bell-ringer",
+    "role": "has never asked permission"
+   }
+  ],
+  "lines": {
+   "win": [
+    "LET FREEDOM RING  大当り",
+    "WE THE PEOPLE  大当り"
+   ],
+   "round": [
+    "The bell will not be quiet!"
+   ],
+   "end": [
+    "Still free. Ring it again"
+   ],
+   "oneLeft": [
+    "One freedom to go!"
+   ],
+   "free0": [
+    "Free exercise"
+   ],
+   "free1": [
+    "Free speech!"
+   ],
+   "free2": [
+    "Hot off the press"
+   ],
+   "free3": [
+    "Peaceably assembled"
+   ],
+   "free4": [
+    "Petition granted"
+   ],
+   "gather": [
+    "The green is filling"
+   ],
+   "redress": [
+    "Grievance redressed"
+   ],
+   "start": []
+  }
+ },
+ "physics": {
+  "gravity": 400,
+  "launch": {
+   "rate": 0.7,
+   "scatter": 0.012
+  }
+ },
+ "show": {
+  "scene": "square"
+ },
+ "rules": {
+  "kind": "liberty",
+  "assemble": 3,
+  "copies": 2,
+  "petition": 200,
+  "redress": 12,
+  "payAssemble": 4,
+  "rounds": 4,
+  "perRound": 10,
+  "payRound": 6,
+  "roundTime": 14
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "matter": {
+   "steel": {},
+   "paper": {
+    "r": 0.42,
+    "mass": 0.35,
+    "drag": 0.5,
+    "look": "#fff1cf"
+   }
+  },
+  "elements": [
+   {
+    "type": "freedoms",
+    "x": 0.85,
+    "y": 8.2,
+    "r": 9.4,
+    "a0": 152,
+    "a1": 28
+   },
+   {
+    "type": "greatbell",
+    "id": "bell",
+    "x": 0.85,
+    "y": 10.6,
+    "toll": 12,
+    "inertia": 600
+   },
+   {
+    "type": "gate",
+    "id": "faithL",
+    "role": "conscience",
+    "x": -9.4,
+    "y": 6.6
+   },
+   {
+    "type": "gate",
+    "id": "faithR",
+    "role": "conscience",
+    "x": 11.1,
+    "y": 6.6
+   },
+   {
+    "type": "commons",
+    "id": "commons",
+    "x": -8.2,
+    "y": -1.2,
+    "need": 3
+   },
+   {
+    "type": "press",
+    "id": "press",
+    "x": 9.9,
+    "y": -1.2,
+    "pay": 1
+   },
+   {
+    "type": "scroll",
+    "x": 0.85,
+    "y": -9.4,
+    "w": 6.2,
+    "h": 3.2
+   },
+   {
+    "type": "pocket",
+    "id": "quillL",
+    "role": "side",
+    "pay": 2,
+    "x": -12.6,
+    "y": -7.2,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "quillR",
+    "role": "side",
+    "pay": 2,
+    "x": 14.3,
+    "y": -7.2,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "inkL",
+    "role": "side",
+    "pay": 1,
+    "x": -7.9,
+    "y": -13.2,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "pocket",
+    "id": "inkR",
+    "role": "side",
+    "pay": 1,
+    "x": 9.6,
+    "y": -13.2,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "attacker",
+    "x": 0.85,
+    "y": -16.2,
+    "hw": 2.9,
+    "ramp": 3.2
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.6,
+    "a0": 116,
+    "a1": 48,
+    "gap": 1.7
+   },
+   {
+    "type": "hex",
+    "x0": -17.2,
+    "x1": 18.4,
+    "y0": 17,
+    "y1": -19,
+    "dx": 3,
+    "dy": 2.2
+   }
+  ]
+ }
+}

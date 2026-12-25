@@ -1,0 +1,202 @@
+{
+ "format": "pachinko-pack/1",
+ "era": "modern",
+ "id": "rime",
+ "name": "WINTER MARSHAL 2350",
+ "maker": "HOARFROST ARMOURY",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "EVERYTHING STOPS",
+ "palette": {
+  "a": "#8fdcff",
+  "b": "#e9f7ff",
+  "c": "#ff5a7a",
+  "bg1": "#0d2440",
+  "bg2": "#03070f",
+  "led": [
+   "#8fdcff",
+   "#e9f7ff",
+   "#5b8cff",
+   "#ff5a7a"
+  ]
+ },
+ "style": {
+  "cabinet": "#dfe8f0",
+  "handle": "#b3123a",
+  "tray": "#33618f"
+ },
+ "story": {
+  "premise": "The Marshal took the northern provinces in one winter and has not had an order since. She keeps her hand in. Whatever touches her standard freezes to it, and she counts that as recruitment.",
+  "howto": "A ball that touches the crystal freezes to it, and the next one freezes to that · the FROST gates make it grow by itself · when it reaches the line it shatters: everything that froze falls at once, the door stands open and pays 3 a ball",
+  "cast": [
+   {
+    "name": "The Marshal",
+    "role": "commands the cold, and nothing else is left"
+   },
+   {
+    "name": "The standard",
+    "role": "a crystal, growing"
+   }
+  ],
+  "lines": {
+   "win": [
+    "SHATTER  大当り",
+    "ABSOLUTE ZERO  大当り"
+   ],
+   "round": [
+    "The whole army falls in!"
+   ],
+   "end": [
+    "One seed left. Begin again"
+   ],
+   "oneLeft": [
+    "The crystal is nearly at the line!"
+   ],
+   "chill": [
+    "Frost!"
+   ],
+   "start": []
+  }
+ },
+ "physics": {
+  "gravity": 400,
+  "launch": {
+   "rate": 0.7,
+   "scatter": 0.012
+  }
+ },
+ "show": {
+  "scene": "glacier"
+ },
+ "rules": {
+  "kind": "grow",
+  "sprout": 1,
+  "fall": 2,
+  "rounds": 1,
+  "perRound": 99,
+  "payRound": 3,
+  "roundTime": 12
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "elements": [
+   {
+    "type": "seed",
+    "id": "crystal",
+    "x": 0.85,
+    "y": -11.2,
+    "w": 15,
+    "h": 23.2,
+    "line": 21.5,
+    "stick": 0.28,
+    "pay": 0
+   },
+   {
+    "type": "attacker",
+    "x": 0.85,
+    "y": -16.6,
+    "hw": 2.9,
+    "ramp": 3.4
+   },
+   {
+    "type": "gate",
+    "id": "frostL",
+    "role": "chill",
+    "x": -11.1,
+    "y": 9.2
+   },
+   {
+    "type": "gate",
+    "id": "frostR",
+    "role": "chill",
+    "x": 12.8,
+    "y": 9.2
+   },
+   {
+    "type": "pocket",
+    "id": "floeL",
+    "role": "side",
+    "pay": 3,
+    "x": -11.6,
+    "y": -2.4,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "floeR",
+    "role": "side",
+    "pay": 3,
+    "x": 13.3,
+    "y": -2.4,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "driftL",
+    "role": "side",
+    "pay": 2,
+    "x": -9.6,
+    "y": -13.4,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "pocket",
+    "id": "driftR",
+    "role": "side",
+    "pay": 2,
+    "x": 11.3,
+    "y": -13.4,
+    "hw": 0.85,
+    "funnel": 0.7
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.6,
+    "a0": 116,
+    "a1": 48,
+    "gap": 1.7
+   },
+   {
+    "type": "hex",
+    "x0": -17.2,
+    "x1": 18.4,
+    "y0": 17,
+    "y1": -19,
+    "dx": 3.3,
+    "dy": 2.35
+   }
+  ]
+ }
+}

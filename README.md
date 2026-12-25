@@ -2,7 +2,7 @@
 
 # Pachinko Parlor
 
-A 3D pachinko hall in the browser, with 23 machines to sit down at. Click one, hold Space or the
+A 3D pachinko hall in the browser, with 29 machines to sit down at. Click one, hold Space or the
 handle to pull the shooter, and let go to fire a ball down through the nails. Every ball is simulated
 against every nail. The money is pretend.
 
@@ -63,6 +63,12 @@ Then open http://127.0.0.1:8765. It wants a keyboard, a desktop-sized window and
 | `starfall` | STARFALL 1976 | wooden, 1960s-70s | a ball in a silver bowl | Carter Cole |
 | `express` | NIGHT EXPRESS 1972 | wooden, 1950s-80s | every sixteenth ball through the railway points | Carter Cole |
 | `raijin` | CR RAIJIN GOLD 319 | modern | three reels on a screen, 1 in 319 | Carter Cole |
+| `magnum` | MAGNUM OPUS 2163 | far future | two balls meet head-on in a ring, seven times | Carter Cole |
+| `swingby` | SWINGBY BOUNTY 2244 | far future | twenty catches by ships that circle planets | Carter Cole |
+| `liberty` | FIVE FREEDOMS 2276 | far future | light five freedoms, one of them by ringing a bell | Carter Cole |
+| `aura` | AURA ASCENT 2311 | far future | nine balls that woke and flew off the board | Carter Cole |
+| `rime` | WINTER MARSHAL 2350 | far future | grow a crystal of frozen balls until it shatters | Carter Cole |
+| `memoria` | SLOW MAGIC 2470 | far future | time runs back and lost balls return as echoes | Carter Cole |
 
 ## What is in a pack
 

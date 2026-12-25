@@ -1,0 +1,256 @@
+{
+ "format": "pachinko-pack/1",
+ "era": "modern",
+ "id": "swingby",
+ "name": "SWINGBY BOUNTY 2244",
+ "maker": "TRITONE ORBITAL",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "CATCH THEM ON THE WAY ROUND",
+ "palette": {
+  "a": "#ff9a3c",
+  "b": "#39c6d6",
+  "c": "#ffe27a",
+  "bg1": "#20123a",
+  "bg2": "#06040e",
+  "led": [
+   "#ff9a3c",
+   "#39c6d6",
+   "#ffe27a",
+   "#ff5a8a"
+  ]
+ },
+ "style": {
+  "cabinet": "#232a3d",
+  "handle": "#ff9a3c",
+  "tray": "#8a3f2a"
+ },
+ "story": {
+  "premise": "The crew of the Tritone take whatever warrant is going, play a set in the bar afterwards, and are usually short of fuel by Thursday. The trick of the trade is never to burn any: you let a planet do the turning and arrive from the side nobody is watching.",
+  "howto": "Planets pull at every ball that passes and swing it round · a ball in the hold of a ship that circles one brings in the bounty on the board · 20 bounties → the Big Score: every planet pulls harder, a lens over the door draws everything in, and the door pays 5 a ball",
+  "cast": [
+   {
+    "name": "The Tritone",
+    "role": "a ship, and on Thursdays a quartet"
+   },
+   {
+    "name": "Slow Hand Lou",
+    "role": "wanted, mostly by creditors"
+   }
+  ],
+  "lines": {
+   "win": [
+    "THE BIG SCORE  大当り",
+    "ENCORE  大当り"
+   ],
+   "round": [
+    "Everything falls our way!"
+   ],
+   "end": [
+    "Paid, spent, broke again"
+   ],
+   "oneLeft": [
+    "One more warrant!"
+   ],
+   "caught": [
+    "Got him on the swing",
+    "In the hold",
+    "That one pays the fuel",
+    "Slow Hand Lou, at last"
+   ],
+   "start": []
+  }
+ },
+ "physics": {
+  "gravity": 400,
+  "launch": {
+   "rate": 0.7,
+   "scatter": 0.012
+  }
+ },
+ "show": {
+  "scene": "lounge"
+ },
+ "rules": {
+  "kind": "bounty",
+  "need": 20,
+  "bounties": [
+   1,
+   2,
+   1,
+   3,
+   2,
+   6
+  ],
+  "boost": 1.8,
+  "rounds": 3,
+  "perRound": 10,
+  "payRound": 5,
+  "roundTime": 14
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "elements": [
+   {
+    "type": "planet",
+    "id": "rosa",
+    "x": -5.7,
+    "y": 6.6,
+    "r": 2.3,
+    "pull": 9,
+    "reach": 8,
+    "color": "#ff7a4a",
+    "rings": true
+   },
+   {
+    "type": "ship",
+    "id": "shipA",
+    "x": -5.7,
+    "y": 6.6,
+    "orbit": 5.2,
+    "period": 7,
+    "hw": 0.72,
+    "funnel": 0
+   },
+   {
+    "type": "planet",
+    "id": "blu",
+    "x": 8.6,
+    "y": 1.4,
+    "r": 1.8,
+    "pull": 7,
+    "reach": 7,
+    "color": "#39c6d6"
+   },
+   {
+    "type": "ship",
+    "id": "shipB",
+    "x": 8.6,
+    "y": 1.4,
+    "orbit": 4.6,
+    "period": -5.5,
+    "phase": 90,
+    "hw": 0.72,
+    "funnel": 0
+   },
+   {
+    "type": "planet",
+    "id": "moon",
+    "x": -1.6,
+    "y": -6.2,
+    "r": 1.25,
+    "pull": 4.5,
+    "reach": 5.5,
+    "color": "#ffe27a"
+   },
+   {
+    "type": "lens",
+    "id": "lens",
+    "x": 0.85,
+    "y": -11.6,
+    "r": 8.5,
+    "pull": 12
+   },
+   {
+    "type": "tally",
+    "x": 0.85,
+    "y": 13.2,
+    "of": 10,
+    "dx": 1.15,
+    "signal": "caught"
+   },
+   {
+    "type": "pocket",
+    "id": "dockL",
+    "role": "side",
+    "pay": 2,
+    "x": -12.6,
+    "y": -4.4,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "dockR",
+    "role": "side",
+    "pay": 2,
+    "x": 14.4,
+    "y": -6.4,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "barL",
+    "role": "side",
+    "pay": 1,
+    "x": -8.2,
+    "y": -13.4,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "pocket",
+    "id": "barR",
+    "role": "side",
+    "pay": 1,
+    "x": 9.9,
+    "y": -13.4,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "attacker",
+    "x": 0.85,
+    "y": -16.2,
+    "hw": 2.9,
+    "ramp": 3.2
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.6,
+    "a0": 116,
+    "a1": 48,
+    "gap": 1.7
+   },
+   {
+    "type": "hex",
+    "x0": -17.2,
+    "x1": 18.4,
+    "y0": 17,
+    "y1": -19,
+    "dx": 3.3,
+    "dy": 2.35
+   }
+  ]
+ }
+}

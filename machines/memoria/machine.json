@@ -1,0 +1,254 @@
+{
+ "format": "pachinko-pack/1",
+ "era": "modern",
+ "id": "memoria",
+ "name": "SLOW MAGIC 2470",
+ "maker": "EVERGREEN GRIMOIRES",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "TAKE YOUR TIME · THEN TAKE IT BACK",
+ "palette": {
+  "a": "#9fd8ff",
+  "b": "#f3d48a",
+  "c": "#c9a6ff",
+  "bg1": "#1a2450",
+  "bg2": "#060814",
+  "led": [
+   "#9fd8ff",
+   "#f3d48a",
+   "#c9a6ff",
+   "#ffffff"
+  ]
+ },
+ "style": {
+  "cabinet": "#ece6d6",
+  "handle": "#6e59c7",
+  "tray": "#3d4a8a"
+ },
+ "story": {
+  "premise": "The oldest grimoire in the Evergreen library is nine hundred years overdue. Nobody minds. Whoever reads it far enough can turn the last few seconds round and lose nothing, the fine included.",
+  "howto": "Every PAGE gate winds the spell · 7 pages → time runs back 3½ seconds: balls that were lost are on the board again, as golden echoes that pay double · an echo in a pocket is a memory, 8 memories → jackpot: every round ends by running back, and two balls come of each · inside a blue glade time runs slowly",
+  "cast": [
+   {
+    "name": "The mage",
+    "role": "nine hundred and something, still learning"
+   },
+   {
+    "name": "The earring",
+    "role": "lost again"
+   }
+  ],
+  "lines": {
+   "win": [
+    "A THOUSAND SPRINGS  大当り",
+    "ONE MORE JOURNEY  大当り"
+   ],
+   "round": [
+    "The door is open. No hurry"
+   ],
+   "end": [
+    "The page turns"
+   ],
+   "oneLeft": [
+    "One more memory!"
+   ],
+   "rewind": [
+    "TIME RUNS BACK",
+    "ONCE MORE, FROM THERE"
+   ],
+   "wound": [
+    "One more page"
+   ],
+   "start": []
+  }
+ },
+ "physics": {
+  "gravity": 400,
+  "launch": {
+   "rate": 0.7,
+   "scatter": 0.012
+  }
+ },
+ "show": {
+  "scene": "meadow"
+ },
+ "rules": {
+  "kind": "rewind",
+  "wind": 7,
+  "back": 3.5,
+  "need": 8,
+  "echo": 2,
+  "loop": 2.6,
+  "split": 2,
+  "rounds": 4,
+  "perRound": 9,
+  "payRound": 5,
+  "roundTime": 18
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "matter": {
+   "steel": {},
+   "echo": {
+    "look": "gold"
+   }
+  },
+  "elements": [
+   {
+    "type": "chrono",
+    "id": "gladeL",
+    "x": -8.3,
+    "y": 2.2,
+    "r": 3.7,
+    "k": 0.3
+   },
+   {
+    "type": "chrono",
+    "id": "gladeR",
+    "x": 10,
+    "y": 2.2,
+    "r": 3.7,
+    "k": 0.3
+   },
+   {
+    "type": "gate",
+    "id": "pageL",
+    "role": "wind",
+    "x": -4.4,
+    "y": 12.4
+   },
+   {
+    "type": "gate",
+    "id": "pageR",
+    "role": "wind",
+    "x": 6.1,
+    "y": 12.4
+   },
+   {
+    "type": "gate",
+    "id": "pageC",
+    "role": "wind",
+    "x": 0.85,
+    "y": 4.6
+   },
+   {
+    "type": "dial",
+    "x": 0.85,
+    "y": 9.6,
+    "r": 2.7
+   },
+   {
+    "type": "pocket",
+    "id": "bloomL",
+    "role": "side",
+    "pay": 1,
+    "x": -8.3,
+    "y": -3.2,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "bloomR",
+    "role": "side",
+    "pay": 1,
+    "x": 10,
+    "y": -3.2,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "lantern",
+    "role": "prize",
+    "pay": 3,
+    "x": 0.85,
+    "y": -2.4,
+    "hw": 0.78,
+    "funnel": 0.5
+   },
+   {
+    "type": "windmill",
+    "x": -3.9,
+    "y": -8.2
+   },
+   {
+    "type": "windmill",
+    "x": 5.6,
+    "y": -8.2
+   },
+   {
+    "type": "pocket",
+    "id": "stoneL",
+    "role": "side",
+    "pay": 1,
+    "x": -11.9,
+    "y": -11.4,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "pocket",
+    "id": "stoneR",
+    "role": "side",
+    "pay": 1,
+    "x": 13.6,
+    "y": -11.4,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "attacker",
+    "x": 0.85,
+    "y": -15.9,
+    "hw": 2.9,
+    "ramp": 3.2
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.6,
+    "a0": 116,
+    "a1": 48,
+    "gap": 1.7
+   },
+   {
+    "type": "hex",
+    "x0": -17.2,
+    "x1": 18.4,
+    "y0": 17,
+    "y1": -19,
+    "dx": 3.3,
+    "dy": 2.35
+   }
+  ]
+ }
+}

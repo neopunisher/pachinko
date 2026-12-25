@@ -48,7 +48,7 @@ export const FIRE = `
   }`;
 // puffs of steam in front of the board. add(x, y, size)
 function steam(c, n = 14, z = 1.42) {
-  const geo = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), life = new THREE.InstancedBufferAttribute(new Float32Array(n * 2).fill(1), 2); geo.setAttribute('at', at); geo.setAttribute('life', life); geo.instanceCount = n;
+  const geo = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), life = new THREE.InstancedBufferAttribute(new Float32Array(n * 2).fill(1), 2); geo.setAttribute('at', at); geo.setAttribute('life', life); geo.instanceCount = n; geo.userData.live = true;
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uHall: THREE.ShaderLib.basic.uniforms.uHall },
     vertexShader: `attribute vec4 at; attribute vec2 life; varying vec2 p; varying vec2 l;\n#include <fog_pars_vertex>\nvoid main() { p = position.xy * 2.0; l = life; float a = life.x, r = at.w * ( 0.5 + 1.9 * sqrt( a ) ); vec4 mvPosition = modelViewMatrix * vec4( at.x + position.x * r * 2.0 + sin( life.y * 40.0 ) * a * 0.9, at.y + position.y * r * 2.0 + a * ( 2.0 + life.y * 2.4 ), at.z, 1.0 ); gl_Position = projectionMatrix * mvPosition; if ( a >= 1.0 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );\n#include <fog_vertex>\n}`,
     fragmentShader: `varying vec2 p; varying vec2 l;\n#include <fog_pars_fragment>\n${NOISE}\nvoid main() { float r = length( p ), n = fbm( p * 1.7 + l.y * 31.0 + vec2( 0.0, - l.x * 1.6 ) ), k = smoothstep( 1.0, 0.1, r + ( n - 0.5 ) * 1.3 ); gl_FragColor = vec4( vec3( 0.62, 0.68, 0.74 ) * ( 0.55 + 0.6 * n ), k * 0.42 * pow( 1.0 - l.x, 1.5 ) * smoothstep( 0.0, 0.08, l.x ) );\n#include <fog_fragment>\n}` });
@@ -67,7 +67,7 @@ function hoop(a, b, q, n = 56, m = 8) {
 }
 // bubbles that burst: a ring that flies apart in drops. add(x, y, size)
 function bursts(c, n = 10) {
-  const geo = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4).fill(1), 4); geo.setAttribute('at', at); geo.instanceCount = n;
+  const geo = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4).fill(1), 4); geo.setAttribute('at', at); geo.instanceCount = n; geo.userData.live = true; // its own, or alike() gives it the geometry of another such plane
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute vec4 at; varying vec2 p; varying float a;\nvoid main() { p = position.xy * 2.0; a = at.w; gl_Position = a >= 1.0 ? vec4( 2.0, 2.0, 2.0, 1.0 ) : projectionMatrix * modelViewMatrix * vec4( at.xy + position.xy * at.z * 5.0, 1.45, 1.0 ); }',
     fragmentShader: 'varying vec2 p; varying float a;\nvoid main() { float r = length( p ), q = 0.42 + 0.5 * sqrt( a ), n = 11.0, s = abs( fract( atan( p.y, p.x ) / 6.28319 * n ) - 0.5 ) * 2.0, k = exp( - pow( ( r - q ) / 0.05, 2.0 ) ) * mix( 1.0, smoothstep( 0.55, 0.95, s ), smoothstep( 0.0, 0.3, a ) ); gl_FragColor = vec4( vec3( 0.75, 0.93, 1.0 ) * k * ( 1.0 - a ) * 0.8, 1.0 ); }' });
   const q = new THREE.Mesh(geo, m); q.frustumCulled = false; q.renderOrder = 7; c.group.add(q); let k = 0, busy = false; return {
@@ -80,6 +80,7 @@ function pile(w, r, n) { const o = []; for (let i = 0; i < n; i++) { let best = 
 const SIZE = ['S', 'M', 'L'], bars = (x0, y0, x1, y1, fit) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(L / (fit * 2 + 0.2))), ux = (x1 - x0) / L, uy = (y1 - y0) / L; return Array.from({ length: n + 1 }, (_, i) => [x0 + (x1 - x0) * i / n + uy * 0.1, y0 + (y1 - y0) * i / n - ux * 0.1]); };
 const rods = (c, pts, color) => { c.add(join(pts.map(([x, y]) => new THREE.CylinderGeometry(0.1, 0.1, 1.3, 14).rotateX(Math.PI / 2).translate(x, y, 0.67))), c.S.trim); const m = c.lampMat(color, 0.85); c.add(join(pts.map(([x, y]) => new THREE.CircleGeometry(0.075, 16).translate(x, y, 1.326))), m, false, false); return m; };
 
+export { lit, col, inlay, bursts };
 export const ODD = {
   // A black hole. The board opens into a funnel of bent space: the shader follows the line of sight down into it, so it has real depth
   well(d, c) {

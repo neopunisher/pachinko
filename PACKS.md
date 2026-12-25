@@ -215,3 +215,45 @@ ball (1): `r` (radius in cm, 0.55), `mass`, `gravity` (below 0 it floats up), `d
 `void` (black hole, gyroscopes, the cabinet floats and turns over), `harp` (lasers and loudspeakers), `forge` (dragon, braziers, power hammers),
 `scale` (a city that grows and shrinks). Scenes are code in `src/show/`; a pack can only choose one. They play at the seat, the player can
 switch them off with X, and they keep still for people who ask their computer for less motion.
+
+## Far-future machines (added 2026-12-24)
+
+Six more kinds. Each of the six machines in `machines/` that uses one (`magnum`, `memoria`, `swingby`, `aura`, `rime`, `liberty`) is a worked example.
+
+### Rules
+
+| `rules.kind` | Needs on the board | Its own numbers |
+| --- | --- | --- |
+| `collide` | a `ring` whose `to` names kinds of `board.matter`, an attacker | `need` (smashes for the jackpot), `paySmash`, `hold` (seconds a ball waits in the ring) |
+| `rewind` | gates with role `wind`, an attacker, a matter called `echo` | `wind` (passes that wind the spring), `back` (seconds time runs back), `need` (echoes in pockets), `echo` (how many times an echo pays), `loop`, `split` (in the jackpot) |
+| `bounty` | a `ship` (with a `planet`), an attacker | `need` (catches), `bounties` (what the 1st, 2nd … catch pays, then round again), `boost` (pull in the jackpot) |
+| `aura` | a `beacon` (it builds its own shaft and the sensor `<id>Crest`), an attacker | `need` (woken balls down the shaft) |
+| `grow` | a `seed`, an attacker | `sprout` (parts a FROST gate adds), `fall` (seconds the shattered crystal takes to fall) |
+| `liberty` | a `greatbell`, a `commons`, a `press`, a gate with role `conscience`, an attacker | `petition` (5–2000 lost balls), `redress`, `assemble` (2–6), `payAssemble`, `copies` (0–6 sheets), `payToll` |
+
+### Elements
+
+- `ring` `{ id, x, y, r, to, gap }`: the pipe, two mouths (`<id>L`, `<id>R`, role `inject`) and the drain. `gap`: how far the mouths stand off the wall.
+- `planet` `{ id, x, y, r, pull, reach, color, rings }`: a disc with gravity (`pull` × 1000 at its surface, nothing beyond `reach`). `lens`: gravity without a body.
+- `ship` `{ id, x, y, orbit, period, hw, funnel }`: a hold that circles (x, y); a ball in it has role `bounty`. Keep `hw` at 0.72 or more, smaller wedges balls.
+- `beacon` `{ id, x, y, wake, shaft, pay, v }`: balls that have struck `wake` nails fly to it at `v` and come down its shaft.
+- `seed` `{ id, x, y, w, h, line, stick }`: the crystal's root, the box it may grow in, the height of THE LINE and the chance that a ball striking it stays.
+- `chrono` (a patch of slow time), `dial` `{ x, y, r }` (the rewind clock), `tally` `{ x, y, of, dx, signal }` (a row of lamps fed by a cue).
+- `greatbell` `{ id, x, y, size, toll, inertia, speed }`: a pendulum bell. `toll`: the angle in degrees at which it rings; `inertia`: how hard it is to swing (600 with toll 12 rings about once in 25 balls); `speed`: how fast its sound travels.
+- `commons` `{ id, x, y, hw, need }` and `press` `{ id, x, y, hw, pay }`: cups whose balls come out again below; `scroll` `{ x, y, w, h }`; `freedoms` `{ x, y, r, a0, a1 }`: five lamps on an arc, in the order religion, speech, press, assembly, petition.
+
+### What the room is told (`cue(name, data)`)
+
+All kinds: `win {kind, prize}`, `round {n, of}`, `door {open}`, `over {total}`.
+- `collide`: `inject`, `ringOut`, `smash {x, y, e, n, auto, lit, of, big}`, `lamps {n, of, won}`
+- `rewind`: `spring {n, of, x, y}`, `rewind {time, back, split, big}`, `rewound {n}`, `memory {n, of, x, y}`
+- `bounty`: `caught {id, n, of, pay, next, x, y}`
+- `aura`: `wake {x, y}`, `land`, `crest {n, of, x, y}`
+- `grow`: `freeze {x, y, node, parent, depth, k, graft}`, `chill`, `shatter {n, time}`, `shard {x, y}`, `crystal {clear}`
+- `liberty`: `toll {id, x, y, e}`, `freedom {i, mask, n, x, y}` (i: 0 religion … 4 petition), `press {x, y, n}`, `assemble {n, of, x, y, go}`, `petition {n, of, granted}`
+
+Scenes: `athanor`, `meadow`, `lounge`, `summit`, `glacier`, `square`.
+
+### Story lines they use
+
+`oneLeft`, `win`, `end` as everywhere, and: `inject` (collide) · `wound`, `rewind` (rewind) · `caught` (bounty) · `wake` (aura) · `chill` (grow) · `free0` … `free4`, `gather`, `redress` (liberty).

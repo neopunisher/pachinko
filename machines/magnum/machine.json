@@ -1,0 +1,214 @@
+{
+ "format": "pachinko-pack/1",
+ "era": "modern",
+ "id": "magnum",
+ "name": "MAGNUM OPUS 2163",
+ "maker": "ATHANOR & DAUGHTERS",
+ "author": { "name": "Carter Cole", "url": "https://cartercole.net" },
+ "tagline": "TWO GO IN · GOLD COMES OUT",
+ "palette": {
+  "a": "#ffb43c",
+  "b": "#ff4f3a",
+  "c": "#7ff0d0",
+  "bg1": "#2a1508",
+  "bg2": "#080402",
+  "led": [
+   "#ffb43c",
+   "#ff4f3a",
+   "#ffe9a8",
+   "#7ff0d0"
+  ]
+ },
+ "style": {
+  "cabinet": "#3a2a20",
+  "handle": "#c9962c",
+  "tray": "#7a4a1e"
+ },
+ "story": {
+  "premise": "Athanor & Daughters have made gold out of lead since 2101, at a loss. The process needs two of everything and gives back less than one. The daughters have asked that the sign over the door be read as a statement of intent.",
+  "howto": "A ball in SOL or LUNA rides round the circle, one against the clock and one with it · when two meet head-on they are gone in a spray of gold, 3 balls are paid and the next of the seven metals lights up · a ball that meets nobody is let out at the foot · all seven → the Great Work: the mouths stand wide, every ball in the circle bursts by itself and the door pays 3 for each piece",
+  "cast": [
+   {
+    "name": "Athanor",
+    "role": "a furnace; has opinions"
+   },
+   {
+    "name": "The daughters",
+    "role": "do the actual work"
+   }
+  ],
+  "lines": {
+   "win": [
+    "THE GREAT WORK  大当り",
+    "GOLD  大当り"
+   ],
+   "round": [
+    "Every ball in the circle turns to gold!"
+   ],
+   "end": [
+    "Lead again. Back to work"
+   ],
+   "oneLeft": [
+    "One metal to go!"
+   ],
+   "inject": [
+    "One is in the circle…"
+   ],
+   "smash": [
+    "Transmuted!"
+   ],
+   "start": []
+  }
+ },
+ "physics": {
+  "gravity": 400,
+  "launch": {
+   "rate": 0.7,
+   "scatter": 0.012
+  }
+ },
+ "show": {
+  "scene": "athanor"
+ },
+ "rules": {
+  "kind": "collide",
+  "need": 7,
+  "paySmash": 3,
+  "hold": 6,
+  "rounds": 3,
+  "perRound": 12,
+  "payRound": 3,
+  "roundTime": 14
+ },
+ "board": {
+  "art": "art/board.svg",
+  "frame": {
+   "type": "arch"
+  },
+  "matter": {
+   "steel": {},
+   "gold": {
+    "r": 0.36,
+    "mass": 0.3,
+    "drag": 0.1,
+    "look": "gold"
+   }
+  },
+  "elements": [
+   {
+    "type": "ring",
+    "id": "ring",
+    "x": 0.85,
+    "y": 2.8,
+    "r": 5.5,
+    "gap": 2.2,
+    "to": [
+     "gold"
+    ],
+    "spray": 5,
+    "sprayBig": 7,
+    "lamps": 7
+   },
+   {
+    "type": "pocket",
+    "id": "crucible",
+    "role": "prize",
+    "pay": 2,
+    "x": 0.85,
+    "y": -8.6,
+    "hw": 0.8,
+    "funnel": 0.55
+   },
+   {
+    "type": "pocket",
+    "id": "saltL",
+    "role": "side",
+    "pay": 2,
+    "x": -12.2,
+    "y": -3.2,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "saltR",
+    "role": "side",
+    "pay": 2,
+    "x": 13.9,
+    "y": -3.2,
+    "hw": 0.9,
+    "funnel": 0.9
+   },
+   {
+    "type": "pocket",
+    "id": "ashL",
+    "role": "side",
+    "pay": 1,
+    "x": -8.4,
+    "y": -12.8,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "pocket",
+    "id": "ashR",
+    "role": "side",
+    "pay": 1,
+    "x": 10.1,
+    "y": -12.8,
+    "hw": 0.85,
+    "funnel": 0.7
+   },
+   {
+    "type": "attacker",
+    "x": 0.85,
+    "y": -16.2,
+    "hw": 2.9,
+    "ramp": 3.2
+   }
+  ],
+  "nails": [
+   {
+    "type": "sweep",
+    "cx": 0,
+    "cy": 4,
+    "r": 19,
+    "a0": 40,
+    "a1": 0,
+    "step": 5.1
+   },
+   {
+    "type": "column",
+    "x": 19,
+    "y0": 3.7,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "column",
+    "x": -17.35,
+    "y0": 2.4,
+    "y1": -18.5,
+    "step": 1.7
+   },
+   {
+    "type": "arc",
+    "cx": 0,
+    "cy": 4,
+    "r": 15.6,
+    "a0": 116,
+    "a1": 48,
+    "gap": 1.7
+   },
+   {
+    "type": "hex",
+    "x0": -17.2,
+    "x1": 18.4,
+    "y0": 17,
+    "y1": -19,
+    "dx": 3.3,
+    "dy": 2.35
+   }
+  ]
+ }
+}
